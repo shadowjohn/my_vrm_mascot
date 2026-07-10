@@ -8,6 +8,11 @@ import bpy
 from mathutils import Quaternion, Vector
 
 
+COORDINATE_POLICY = (
+    "Pose JSON [x, y, z, w] quaternions are normalized local deltas "
+    "applied directly to T-pose pose bones."
+)
+
 BONE_MAP = {
     "hips": "Hips",
     "spine": "Spine",
@@ -94,6 +99,15 @@ def finite_number(value, label):
     return value
 
 
+def finite_positive_integer(value, label):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be a finite positive integer")
+    value = float(value)
+    if not math.isfinite(value) or value <= 0 or not value.is_integer():
+        raise ValueError(f"{label} must be a finite positive integer")
+    return int(value)
+
+
 def normalized_quaternion(value, label, previous=None):
     if not isinstance(value, list) or len(value) != 4:
         raise ValueError(f"{label} must be [x, y, z, w]")
@@ -145,6 +159,9 @@ def apply_pose_json(armature, pose):
         if not isinstance(keys, list) or not keys:
             skipped.append(f"{source_name}: no source track")
             continue
+        for index, key in enumerate(keys):
+            if not isinstance(key, dict):
+                raise ValueError(f"{source_name}[{index}] must be an object")
         if target is None:
             skipped.append(f"{source_name}: reference bone {target_name} is missing")
             continue
@@ -153,6 +170,7 @@ def apply_pose_json(armature, pose):
             frame = frame_for_time(key.get("time_ms", key.get("timeMs", 0)), fps)
             quat = normalized_quaternion(key.get("rot", key.get("rotation")), f"{source_name}[{index}]", previous)
             target.rotation_mode = "QUATERNION"
+            # Pose JSON 已是 T-pose 骨骼的 local delta，直接套用可避免重複轉換座標。
             target.rotation_quaternion = quat
             target.keyframe_insert("rotation_quaternion", frame=frame, group=target_name)
             previous = quat.copy()
@@ -171,7 +189,8 @@ def apply_pose_json(armature, pose):
 
     if not mapped:
         raise ValueError("Pose JSON has no mapped bone tracks")
-    frame_count = int(pose.get("frame_count") or pose.get("frameCount") or max_frame)
+    frame_count_value = pose.get("frame_count", pose.get("frameCount", max_frame))
+    frame_count = finite_positive_integer(frame_count_value, "frame_count")
     if frame_count < max_frame:
         frame_count = max_frame
     bpy.context.scene.render.fps = int(round(fps))
@@ -232,6 +251,8 @@ def bvh_structure(path):
     frame_line = next((line for line in lines if line.strip().startswith("Frames:")), "")
     if not channel_counts or not frame_line:
         raise ValueError("exported BVH is missing channels or frame count")
+    if channel_counts[0] != 6 or any(count != 3 for count in channel_counts[1:]):
+        raise ValueError("exported BVH must have 6 root channels and 3 channels per child")
     return {
         "frames": int(frame_line.split(":", 1)[1].strip()),
         "rootChannelLines": sum(count == 6 for count in channel_counts),
@@ -294,6 +315,7 @@ def main():
             and round_trip["maxAngularErrorDegrees"] <= 0.5
             and round_trip["maxRootError"] <= 0.001
         ),
+        "coordinatePolicy": COORDINATE_POLICY,
         "referenceFrames": reference_frames,
         "referenceHasNonZeroRotation": reference_has_rotation,
         "exportedFrames": structure.pop("frames"),
