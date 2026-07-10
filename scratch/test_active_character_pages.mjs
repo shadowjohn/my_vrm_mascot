@@ -2,6 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../character_pool.html', import.meta.url), 'utf8');
+const pages = {
+  runtime: readFileSync(new URL('../mascot_runtime.html', import.meta.url), 'utf8'),
+  demo: readFileSync(new URL('../demo.php', import.meta.url), 'utf8'),
+  training: readFileSync(new URL('../pose_training_lab.html', import.meta.url), 'utf8'),
+  motionCapture: readFileSync(new URL('../motion_capture_lab.html', import.meta.url), 'utf8'),
+  compare: readFileSync(new URL('../demo_vrma_vs_pose_json.html', import.meta.url), 'utf8'),
+};
 
 function getFunctionBody(source, name) {
   const signature = new RegExp(`(?:async\\s+)?(?:function\\s+)?${name}\\s*\\([^)]*\\)\\s*\\{`);
@@ -115,9 +122,102 @@ function testPreviewLoadCommitsOnlyLatestGeneration() {
   assert.ok(loadedGuard < play, 'failed or stale loads must not reach play');
 }
 
+function testPrimaryPagesUseActiveCharacter() {
+  for (const [name, source] of Object.entries(pages)) {
+    assert.match(
+      source,
+      /import \{[^}]*DEFAULT_CHARACTER[^}]*getActiveModelUrl[^}]*\} from ['"]\.\/js\/CharacterPoolClient\.js['"]/s,
+      `${name} should import the active-character client`
+    );
+    assert.match(source, /getActiveModelUrl\(\)/, `${name} should resolve the active model URL`);
+    assert.match(source, /DEFAULT_CHARACTER\.modelUrl/, `${name} should retain the Alicia fallback`);
+  }
+}
+
+function testRuntimeLoadsActiveCharacterWithOneFallback() {
+  const source = pages.runtime;
+  const body = getFunctionBody(source, 'loadRuntimeModel');
+
+  assert.match(source, /import \{ DEFAULT_CHARACTER, getActiveCharacter, getActiveModelUrl \}/);
+  assert.match(source, /const activeCharacter = getActiveCharacter\(\)/);
+  assert.match(source, /const activeModelUrl = getActiveModelUrl\(\)/);
+  assert.match(source, /selector\.options\[0\]\.value = activeModelUrl/);
+  assert.match(source, /selector\.options\[0\]\.textContent = activeCharacter\.name/);
+  assert.match(body, /await mascot\.load\(url\)/);
+  assert.match(body, /if \(url === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(body, /await mascot\.load\(DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.equal((source.match(/const selector\s*=\s*document\.getElementById\('modelSelector'\)/g) || []).length, 1);
+  assert.match(source, /loadRuntimeModel\(activeModelUrl\)/);
+  assert.match(source, /loadRuntimeModel\(selector\.value\)/);
+}
+
+function testDemoRetriesDefaultModelOnce() {
+  const source = pages.demo;
+
+  assert.match(source, /import \{ DEFAULT_CHARACTER, getActiveModelUrl \}/);
+  assert.match(source, /const activeModelUrl = getActiveModelUrl\(\)/);
+  assert.match(source, /model: new URL\(activeModelUrl, baseUrl\)\.href/);
+  assert.match(source, /if \(activeModelUrl !== DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.match(source, /appendLog\(`active model load failed:/);
+  assert.match(source, /urls\.model = new URL\(DEFAULT_CHARACTER\.modelUrl, baseUrl\)\.href/);
+  assert.match(source, /appendLog\(`\$\{urls\.model\} loaded`\)/);
+  assert.doesNotMatch(source, /appendLog\(['"]models\/mascot\.vrm loaded['"]\)/);
+}
+
+function testTrainingPreviewUsesLoadAsAuthority() {
+  const source = pages.training;
+  const body = getFunctionBody(source, 'bootAliciaPreview');
+
+  assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
+  assert.match(body, /async function loadTrainingModel\(modelUrl\)/);
+  assert.match(body, /await state\.mascot\.load\(modelUrl\)/);
+  assert.match(body, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(body, /await state\.mascot\.load\(DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.match(body, /await loadTrainingModel\(ACTIVE_VRM_MODEL_URL\)/);
+  assert.doesNotMatch(body, /fetch\([^)]*HEAD/);
+}
+
+function testMotionCaptureChecksActiveThenDefault() {
+  const source = pages.motionCapture;
+  const body = getFunctionBody(source, 'bootAliciaPreview');
+
+  assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
+  assert.match(body, /let previewModelUrl = ACTIVE_VRM_MODEL_URL/);
+  assert.match(body, /let hasModel = await checkModelAvailable\(previewModelUrl\)/);
+  assert.match(body, /if \(!hasModel && previewModelUrl !== DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.match(body, /previewModelUrl = DEFAULT_CHARACTER\.modelUrl/);
+  assert.match(body, /hasModel = await checkModelAvailable\(DEFAULT_VRM_MODEL_URL\)/);
+  assert.match(body, /await state\.mascot\.load\(previewModelUrl\)/);
+  assert.match(body, /Skeleton JSON export remains usable/);
+}
+
+function testCompareKeepsBothPanesOnOneModel() {
+  const source = pages.compare;
+  const loadBody = getFunctionBody(source, 'loadComparisonModel');
+  const initBody = getFunctionBody(source, 'init');
+
+  assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
+  assert.match(loadBody, /await Promise\.all\(\[\s*state\.vrmaPreview\.loadModel\(modelUrl\),\s*state\.poseMascot\.load\(modelUrl\),?\s*\]\)/);
+  assert.match(loadBody, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(loadBody, /await Promise\.all\(\[\s*state\.vrmaPreview\.loadModel\(DEFAULT_CHARACTER\.modelUrl\),\s*state\.poseMascot\.load\(DEFAULT_CHARACTER\.modelUrl\),?\s*\]\)/);
+  assert.match(initBody, /await Promise\.all\(\[\s*loadComparisonModel\(ACTIVE_VRM_MODEL_URL\),\s*loadRows\(\),?\s*\]\)/);
+}
+
 testCharacterActivationIsExplicit();
 testStaleSelectionCannotUpdateUi();
 testPreviewLoadCommitsOnlyLatestGeneration();
+testPrimaryPagesUseActiveCharacter();
+testRuntimeLoadsActiveCharacterWithOneFallback();
+testDemoRetriesDefaultModelOnce();
+testTrainingPreviewUsesLoadAsAuthority();
+testMotionCaptureChecksActiveThenDefault();
+testCompareKeepsBothPanesOnOneModel();
 console.log('PASS testCharacterActivationIsExplicit');
 console.log('PASS testStaleSelectionCannotUpdateUi');
 console.log('PASS testPreviewLoadCommitsOnlyLatestGeneration');
+console.log('PASS testPrimaryPagesUseActiveCharacter');
+console.log('PASS testRuntimeLoadsActiveCharacterWithOneFallback');
+console.log('PASS testDemoRetriesDefaultModelOnce');
+console.log('PASS testTrainingPreviewUsesLoadAsAuthority');
+console.log('PASS testMotionCaptureChecksActiveThenDefault');
+console.log('PASS testCompareKeepsBothPanesOnOneModel');

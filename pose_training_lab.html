@@ -994,9 +994,10 @@
   <script type="module">
     import { VrmMascot } from './js/VrmMascot.js';
     import { AliciaMotionPreviewAdapter } from './js/AliciaMotionPreviewAdapter.js';
+    import { DEFAULT_CHARACTER, getActiveModelUrl } from './js/CharacterPoolClient.js';
 
     const $ = (id) => document.getElementById(id);
-    const DEFAULT_VRM_MODEL_URL = 'models/mascot.vrm';
+    const ACTIVE_VRM_MODEL_URL = getActiveModelUrl();
     const DEFAULT_PROFILE_STORAGE_KEY = 'alicia.gvhmr.defaultProfile.v1';
     const TRAINING_DRAFT_STORAGE_PREFIX = 'alicia.poseTraining.postDraft.v1.';
     const ALICIA_GROUND_Y = -0.95;
@@ -2944,13 +2945,17 @@
 
     async function bootAliciaPreview() {
       try {
-        const response = await fetch(DEFAULT_VRM_MODEL_URL, { method: 'HEAD', cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error(`${DEFAULT_VRM_MODEL_URL} not found`);
-        }
         state.mascot = new VrmMascot($('aliciaPreview'), { orbitControls: true, grid: true });
         state.previewAdapter = new AliciaMotionPreviewAdapter({ mascot: state.mascot });
-        await state.mascot.load(DEFAULT_VRM_MODEL_URL);
+        async function loadTrainingModel(modelUrl) {
+          try {
+            await state.mascot.load(modelUrl);
+          } catch (error) {
+            if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+            await state.mascot.load(DEFAULT_CHARACTER.modelUrl);
+          }
+        }
+        await loadTrainingModel(ACTIVE_VRM_MODEL_URL);
         state.basePosePreset = state.mascot.motion?.getPosePreset?.() || null;
         placeAliciaOnGround(state.mascot);
         configureTrainingCamera(state.mascot);

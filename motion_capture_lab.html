@@ -1511,10 +1511,12 @@
     import { fuseAliciaWorldMotion } from './js/AliciaWorldMotionFusion.js';
     import { estimateHeadGaze } from './js/AliciaHeadGazeEstimator.js';
     import { estimateUpperBodyAlignment } from './js/AliciaUpperBodyAlignment.js';
+    import { DEFAULT_CHARACTER, getActiveModelUrl } from './js/CharacterPoolClient.js';
 
     const $ = (id) => document.getElementById(id);
     const phaseInputId = (phase) => `phase_${phase}`;
     const DEFAULT_VRM_MODEL_URL = 'models/mascot.vrm';
+    const ACTIVE_VRM_MODEL_URL = getActiveModelUrl();
     const SKELETON_BONES = Object.freeze([
       ['head', 'chest'],
       ['leftShoulder', 'chest'],
@@ -3326,7 +3328,12 @@
     async function bootAliciaPreview() {
       setPreviewAvailable(false);
       try {
-        const hasModel = await checkModelAvailable(DEFAULT_VRM_MODEL_URL);
+        let previewModelUrl = ACTIVE_VRM_MODEL_URL;
+        let hasModel = await checkModelAvailable(previewModelUrl);
+        if (!hasModel && previewModelUrl !== DEFAULT_CHARACTER.modelUrl) {
+          previewModelUrl = DEFAULT_CHARACTER.modelUrl;
+          hasModel = await checkModelAvailable(DEFAULT_VRM_MODEL_URL);
+        }
         if (!hasModel) {
           state.mascot = null;
           state.previewAdapter = new AliciaMotionPreviewAdapter();
@@ -3340,7 +3347,11 @@
         state.previewAdapter = new AliciaMotionPreviewAdapter({ mascot: state.mascot });
         state.traceOverlay.setMascot(state.mascot);
         if (typeof state.mascot.load === 'function') {
-          await state.mascot.load(DEFAULT_VRM_MODEL_URL);
+          if (previewModelUrl === DEFAULT_VRM_MODEL_URL) {
+            await state.mascot.load(DEFAULT_VRM_MODEL_URL);
+          } else {
+            await state.mascot.load(previewModelUrl);
+          }
         }
         setPreviewAvailable(true);
         setStatus('Alicia preview booted. Load a skeleton to export a motion clip.');

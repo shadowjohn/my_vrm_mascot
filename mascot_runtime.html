@@ -361,6 +361,7 @@
   <script type="module">
     import { VrmMascot } from './js/VrmMascot.js';
     import { POSE_CALIBRATION_BONES } from './js/MotionController.js';
+    import { DEFAULT_CHARACTER, getActiveCharacter, getActiveModelUrl } from './js/CharacterPoolClient.js';
     import {
       CHARACTER_INSPECTOR_SECTIONS,
       CHARACTER_INSPECTOR_BONE_GROUPS,
@@ -373,6 +374,11 @@
     const overlay    = document.getElementById('loadingOverlay');
     const loadingTxt = document.getElementById('loadingText');
     const bubble     = document.getElementById('speechBubble');
+    const selector   = document.getElementById('modelSelector');
+    const activeCharacter = getActiveCharacter();
+    const activeModelUrl = getActiveModelUrl();
+    selector.options[0].value = activeModelUrl;
+    selector.options[0].textContent = activeCharacter.name;
 
     const mascot = new VrmMascot(viewport);
 
@@ -805,16 +811,24 @@
       console.error('VRM load error:', err);
     };
 
-    const selector = document.getElementById('modelSelector');
-    loadInspectorPresetFromLocal();
-    mascot.load(selector.value);
+    async function loadRuntimeModel(url) {
+      try {
+        await mascot.load(url);
+      } catch (error) {
+        if (url === DEFAULT_CHARACTER.modelUrl) throw error;
+        await mascot.load(DEFAULT_CHARACTER.modelUrl);
+      }
+    }
 
-    selector.addEventListener('change', () => {
+    loadInspectorPresetFromLocal();
+    loadRuntimeModel(activeModelUrl);
+
+    selector.addEventListener('change', async () => {
       overlay.style.display = '';
       overlay.classList.remove('hidden');
       loadingTxt.textContent = '正在載入 VRM 模型...';
       loadInspectorPresetFromLocal();
-      mascot.load(selector.value);
+      await loadRuntimeModel(selector.value);
     });
 
     // ── 上傳 VRM ──────────────────────────

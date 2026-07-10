@@ -194,8 +194,9 @@
       createVRMAnimationClip,
     } from '@pixiv/three-vrm-animation';
     import { VrmMascot } from './js/VrmMascot.js';
+    import { DEFAULT_CHARACTER, getActiveModelUrl } from './js/CharacterPoolClient.js';
 
-    const MODEL_URL = 'models/mascot.vrm';
+    const ACTIVE_VRM_MODEL_URL = getActiveModelUrl();
     function getRequestedPoseId() {
       const params = new URLSearchParams(location.search);
       return Number(params.get('poseId') || params.get('postId') || params.get('id') || 0);
@@ -335,6 +336,21 @@
       }
     }
 
+    async function loadComparisonModel(modelUrl) {
+      try {
+        await Promise.all([
+          state.vrmaPreview.loadModel(modelUrl),
+          state.poseMascot.load(modelUrl),
+        ]);
+      } catch (error) {
+        if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+        await Promise.all([
+          state.vrmaPreview.loadModel(DEFAULT_CHARACTER.modelUrl),
+          state.poseMascot.load(DEFAULT_CHARACTER.modelUrl),
+        ]);
+      }
+    }
+
     async function loadSelected() {
       const id = Number($('itemSelect').value);
       const row = state.rows.find((item) => item.id === id);
@@ -371,8 +387,7 @@
       state.vrmaPreview = new DirectVrmaPreview($('vrmaStage'));
       state.poseMascot = new VrmMascot($('poseStage'), { cameraDistance: 3.1 });
       await Promise.all([
-        state.vrmaPreview.loadModel(MODEL_URL),
-        state.poseMascot.load(MODEL_URL),
+        loadComparisonModel(ACTIVE_VRM_MODEL_URL),
         loadRows(),
       ]);
       tunePosePreviewQuality(state.poseMascot);

@@ -1063,6 +1063,7 @@ $serverChecks = [
   <script type="module">
     import { AutoDirectorLite } from './js/AutoDirectorLite.js';
     import { SceneObjectAdapter } from './js/SceneObjectAdapter.js';
+    import { DEFAULT_CHARACTER, getActiveModelUrl } from './js/CharacterPoolClient.js';
     const stage = document.getElementById('alicia-stage');
     const bubble = document.getElementById('speech-bubble');
     const toyCards = Array.from(document.querySelectorAll('[data-topic]'));
@@ -1096,8 +1097,9 @@ $serverChecks = [
     const baseUrl = new URL('./', window.location.href);
     const query = new URLSearchParams(window.location.search);
     const noAutoDirector = query.has('noAuto') || query.has('manual');
+    const activeModelUrl = getActiveModelUrl();
     const urls = {
-      model: new URL('models/mascot.vrm', baseUrl).href,
+      model: new URL(activeModelUrl, baseUrl).href,
       semanticMotionLibrary: new URL('manifests/semantic_motion_library.json', baseUrl).href,
       showcaseEvents: new URL('manifests/showcase_events.json', baseUrl).href,
     };
@@ -3251,7 +3253,17 @@ $serverChecks = [
       const propLayer = new ScenePropLayer(stage, mascot);
       window.aliciaPropLayer = propLayer;
 
-      await mascot.load(urls.model);
+      try {
+        await mascot.load(urls.model);
+      } catch (error) {
+        if (activeModelUrl !== DEFAULT_CHARACTER.modelUrl) {
+          appendLog(`active model load failed: ${error?.message || error}; retrying Alicia`);
+          urls.model = new URL(DEFAULT_CHARACTER.modelUrl, baseUrl).href;
+          await mascot.load(urls.model);
+        } else {
+          throw error;
+        }
+      }
       mascot.enableHumanization?.({ profile: 'alicia', level: 4 });
       configureDemoCamera(mascot);
       // 模型檔載入完成後，仍保留幾個 render frame 給材質與第一張畫面完成。
@@ -3269,7 +3281,7 @@ $serverChecks = [
       setCheck('intent', 'ok', 'OK');
       updateVisibleCheck();
       refreshConsoleStatus();
-      appendLog('models/mascot.vrm loaded');
+      appendLog(`${urls.model} loaded`);
       appendLog(`motion showcase loaded: ${motionCatalog.length} families / ${motionAssets.length} assets / ${showcaseEvents.length} mined events`);
 
       const director = new AutoDirector(mascot, propLayer, walker, gazeDirector);
