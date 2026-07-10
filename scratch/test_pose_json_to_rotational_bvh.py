@@ -140,6 +140,28 @@ def run_converter(tmp, reference, pose, case_name):
     return result, output, report
 
 
+def assert_sign_invariant_angular_error():
+    expression = (
+        "import sys; "
+        f"sys.path.insert(0, {str(SCRIPT_PATH.parent)!r}); "
+        "from pose_json_to_rotational_bvh_blender import angular_error_degrees; "
+        "from mathutils import Quaternion; "
+        "value = angular_error_degrees(Quaternion((0.1, 0.2, 0.3, 0.9)), "
+        "Quaternion((-0.1, -0.2, -0.3, -0.9))); "
+        "print('ANGULAR_ERROR_Q_NEG_Q=' + str(value))"
+    )
+    result = subprocess.run([
+        str(BLENDER_EXE),
+        "--background",
+        "--python-expr", expression,
+    ], capture_output=True, text=True, timeout=120)
+    output = result.stdout + result.stderr
+    marker = "ANGULAR_ERROR_Q_NEG_Q="
+    assert marker in output, output
+    value = float(output.split(marker, 1)[1].splitlines()[0])
+    assert value < 1e-6, value
+
+
 def assert_known_bvh_frame(output):
     lines = [line.strip() for line in output.read_text(encoding="utf-8").splitlines() if line.strip()]
     channel_lines = [line for line in lines if line.startswith("CHANNELS ")]
@@ -161,12 +183,18 @@ def assert_known_bvh_frame(output):
     assert len(second_frame) == 18, second_frame
     for index, (actual, wanted) in enumerate(zip(second_frame, expected_prefix)):
         assert math.isclose(actual, wanted, abs_tol=0.0001), (second_frame, index, actual, wanted)
-    assert all(abs(value) > 0.001 for value in second_frame[9:15]), second_frame
+    expected_arm_channels = [
+        -56.017031, -36.104049, -44.142205,
+        30.127124, -31.007379, 42.291804,
+    ]
+    for index, (actual, wanted) in enumerate(zip(second_frame[9:15], expected_arm_channels), 9):
+        assert math.isclose(actual, wanted, abs_tol=0.0001), (second_frame, index, actual, wanted)
     assert all(abs(value) < 0.0001 for value in second_frame[15:]), second_frame
 
 
 def main():
     assert BLENDER_EXE.is_file(), f"Blender not found: {BLENDER_EXE}"
+    assert_sign_invariant_angular_error()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         reference = tmp / "reference.bvh"

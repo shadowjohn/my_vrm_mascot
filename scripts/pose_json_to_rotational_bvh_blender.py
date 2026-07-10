@@ -256,7 +256,12 @@ def export_bvh(armature, path, frame_count):
 def angular_error_degrees(expected, actual):
     a = Quaternion(expected)
     b = Quaternion(actual)
-    return math.degrees(a.rotation_difference(b).angle)
+    a.normalize()
+    b.normalize()
+    dot = max(-1.0, min(1.0, abs(a.dot(b))))
+    if dot >= 1.0 - 1e-7:
+        return 0.0
+    return math.degrees(2.0 * math.acos(dot))
 
 
 def vector_error(expected, actual):
