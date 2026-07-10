@@ -714,6 +714,8 @@ git commit -m "feat: use active character in primary pages"
 - Local-only: `local_assets/characters/sayo/`
 - Local-only: `local_assets/characters/maid_melonzzam/`
 - Local-only: `local_assets/characters/green_simple/`
+- Local-only: `local_assets/characters/maid-tianye/`
+- Local-only: `local_assets/characters/practice-07/`
 
 - [ ] **Step 1: Start the local server**
 
@@ -732,6 +734,8 @@ Open and re-check:
 - `https://booth.pm/en/items/7185501`
 - `https://booth.pm/en/items/4645887`
 - `https://booth.pm/en/items/4454689`
+- `https://hub.vroid.com/en/characters/5785172947945818920/models/3567585654559619816`
+- `https://hub.vroid.com/en/characters/9064953823652069028/models/6650520238696563313`
 
 Download only when the current page and included license match the design spec. Complete BOOTH login or confirmation in the normal user-visible flow. Do not automate around login, CAPTCHA, purchase, or disabled downloads.
 
@@ -741,6 +745,13 @@ Normalize the downloaded VRM files to these local staging paths before upload:
 D:\Downloads\character_pool\sayo.vrm
 D:\Downloads\character_pool\maid_melonzzam.vrm
 D:\Downloads\character_pool\green_simple.vrm
+```
+
+The two approved VRoid Hub files were acquired on 2026-07-11 through the normal terms-confirmation flow and staged directly under their ignored local directories:
+
+```text
+local_assets/characters/maid-tianye/maid-tianye.vrm
+local_assets/characters/practice-07/practice-07.vrm
 ```
 
 - [ ] **Step 3: Import through the Character Pool UI**
@@ -756,6 +767,28 @@ License: Commercial and modification allowed; redistribution prohibited; credit 
 Commercial: true
 Redistribution: false
 Modification: true
+```
+
+```text
+ID: maid_tianye
+Name: 田野／女僕裝
+Author: Location
+Source URL: https://hub.vroid.com/en/characters/5785172947945818920/models/3567585654559619816
+License: Avatar use allowed; corporate and individual commercial use, redistribution, and alterations prohibited; attribution not required. Rechecked 2026-07-11.
+Commercial: false
+Redistribution: false
+Modification: false
+```
+
+```text
+ID: practice_07
+Name: 練習07
+Author: 藪貓の星爆年糕
+Source URL: https://hub.vroid.com/en/characters/9064953823652069028/models/6650520238696563313
+License: Avatar use allowed; corporate and individual commercial use, redistribution, and alterations prohibited; attribution required. Rechecked 2026-07-11.
+Commercial: false
+Redistribution: false
+Modification: false
 ```
 
 ```text

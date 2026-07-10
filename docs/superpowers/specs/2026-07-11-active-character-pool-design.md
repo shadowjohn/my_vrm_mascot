@@ -133,15 +133,17 @@ const modelUrl = getActiveModelUrl();
 4. 禁止再散布的角色只可本機使用，不進 Git、release 或公開部署。
 5. VRoid Hub 顯示 `Can you use this model? No` 的模型不得下載、匯入或以其他方式擷取。
 
-第一批候選為 Alicia 加下列三個 BOOTH 免費 VRM：
+第一批候選為 Alicia 加下列三個 BOOTH 免費 VRM，以及兩個已確認可使用的 VRoid Hub VRM：
 
 | ID | 顯示名稱 | 來源 | 初步授權判讀 |
 | --- | --- | --- | --- |
 | `sayo` | さよ | [BOOTH item 7185501](https://booth.pm/en/items/7185501) | 可商用、可修改、禁止再散布；credit 非必要。 |
 | `maid_melonzzam` | Maid | [BOOTH item 4645887](https://booth.pm/en/items/4645887) | 可修改、禁止再散布；broadcast 需標註來源；商用未明示，先記 `false`。 |
 | `green_simple` | Green Simple Avatar | [BOOTH item 4454689](https://booth.pm/en/items/4454689) | 可修改、禁止轉售與再散布；影片使用需 credit；商用未明示，先記 `false`。 |
+| `maid_tianye` | 田野／女僕裝 | [VRoid Hub model 3567585654559619816](https://hub.vroid.com/en/characters/5785172947945818920/models/3567585654559619816) | 允許 avatar、暴力及性表現；禁止公司及個人商用、再散布與修改；credit 非必要。 |
+| `practice_07` | 練習07 | [VRoid Hub model 6650520238696563313](https://hub.vroid.com/en/characters/9064953823652069028/models/6650520238696563313) | 允許 avatar、暴力及性表現；禁止公司及個人商用、再散布與修改；必須標註作者。 |
 
-每筆在實際下載前必須重新核對商品頁與壓縮包內授權。若條款與上表衝突，以較嚴格條件記錄；若仍不清楚則跳過，不以「免費」代替授權。BOOTH 若要求登入或使用者確認，由使用者在正常網站流程完成，不做自動爬取或繞過。
+每筆在實際下載前必須重新核對商品頁與壓縮包內授權。若條款與上表衝突，以較嚴格條件記錄；若仍不清楚則跳過，不以「免費」代替授權。BOOTH 或 VRoid Hub 若要求登入或使用者確認，由使用者在正常網站流程完成，不做自動爬取或繞過。上述兩個 VRoid Hub 模型已於 2026-07-11 依網站正常流程確認條款並下載，本機檔案仍不得進 Git、release 或公開部署。
 
 ## 錯誤處理
 
