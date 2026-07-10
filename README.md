@@ -101,6 +101,29 @@ status_vrma 0 不處理 / 1 待轉 / 2 轉檔中 / 3 完成 / 4 失敗
 
 目前 M20.7 worker 只自動驗證既有 `pose_json` / `vrma` 登錄；GVHMR、圖片轉姿勢與手型偵測仍透過既有 Lab 頁面生成，再匯入 Pose Library。
 
+## Rotational BVH Control Path (UniVRM PoC)
+
+`scripts/pose_json_to_rotational_bvh_blender.py` 使用 Blender 4.5 原生 BVH importer/exporter，把 Pose JSON local quaternion 與 hips translation 輸出成 T-pose rotational BVH。Root 保留 6 channels，child bone 僅保留 3 個 rotation channels。
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe' `
+  --background `
+  --python scripts\pose_json_to_rotational_bvh_blender.py `
+  -- `
+  --reference-bvh local_assets\univrm_poc\univrm_reference.bvh `
+  --pose-json local_assets\pose_db\corrected\20260629_015250_be281857_pose_191_corrected_pose.json `
+  --output-bvh local_assets\univrm_poc\pose_191_rotational.bvh `
+  --report-json local_assets\univrm_poc\pose_191_report.json
+```
+
+目前控制組與 item `#191` 驗證結果：官方 UniVRM reference 為 4007 frames；`#191` 輸出 20 bones / 732 frames；抽樣 frames 1、366、732 的 BVH channel-space 最大角度誤差為 `0.0` degrees，root translation 最大誤差為 `1.6789656483866224e-09` Blender units。
+
+```powershell
+python scratch\test_pose_json_to_rotational_bvh.py
+```
+
+`local_assets/univrm_poc/` 維持 ignored。這條管線是後續轉檔的 golden reference，尚不代表 VRMA 視覺品質已通過。下一階段先用 Unity 2022.3 LTS + UniVRM BVH Converter、Importer、Viewer 產生官方 VRMA，再於 `demo_vrma_vs_pose_json.html` 與目前 Python converter 比較。
+
 ## API
 
 ### 基本用法
