@@ -19,6 +19,7 @@ build/
 
 # Local-only 3D/motion assets. Keep manifests and derived JSON in git instead.
 local_assets/
+.worktrees/
 .superpowers/
 models/
 conda_vm/*
