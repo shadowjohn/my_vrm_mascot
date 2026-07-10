@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../character_pool.html', import.meta.url), 'utf8');
 
 function getFunctionBody(source, name) {
-  const signature = new RegExp(`(?:async\\s+)?function\\s+${name}\\s*\\([^)]*\\)\\s*\\{`);
+  const signature = new RegExp(`(?:async\\s+)?(?:function\\s+)?${name}\\s*\\([^)]*\\)\\s*\\{`);
   const match = signature.exec(source);
   assert.ok(match, `function ${name} should exist`);
 
@@ -51,13 +51,14 @@ function testCharacterActivationIsExplicit() {
 function testStaleSelectionCannotUpdateUi() {
   const selectBody = getFunctionBody(html, 'selectCharacter');
   const guard = 'if (selectionToken !== selectionVersion) return;';
+  const loadGuardText = 'if (!loaded || selectionToken !== selectionVersion) return;';
 
   assert.match(html, /let selectionVersion = 0/);
   assert.match(selectBody, /const selectionToken = \+\+selectionVersion/);
 
   const disable = selectBody.indexOf("$('activateCharacterButton').disabled = true");
   const loadModel = selectBody.indexOf('await preview.loadModel');
-  const loadGuard = selectBody.indexOf(guard, loadModel);
+  const loadGuard = selectBody.indexOf(loadGuardText, loadModel);
   const play = selectBody.indexOf("await preview.play('')", loadGuard);
   const completionGuard = selectBody.indexOf(guard, play);
   const uiUpdates = [
@@ -82,7 +83,41 @@ function testStaleSelectionCannotUpdateUi() {
   );
 }
 
+function testPreviewLoadCommitsOnlyLatestGeneration() {
+  const loadBody = getFunctionBody(html, 'loadModel');
+  const selectBody = getFunctionBody(html, 'selectCharacter');
+
+  assert.match(html, /this\.loadGeneration = 0/);
+  assert.match(loadBody, /const loadGeneration = \+\+this\.loadGeneration/);
+
+  const loadAsync = loadBody.indexOf('await loader.loadAsync(url)');
+  const generationGuard = loadBody.indexOf(
+    'if (loadGeneration !== this.loadGeneration) return false;',
+    loadAsync
+  );
+  const vrmAssignment = loadBody.indexOf('this.vrm = gltf.userData.vrm');
+  const sceneAdd = loadBody.indexOf('this.scene.add(this.vrm.scene)');
+  const success = loadBody.indexOf('return true', sceneAdd);
+
+  assert.ok(loadAsync < generationGuard, 'generation must be checked after loadAsync');
+  assert.ok(generationGuard < vrmAssignment, 'stale load must not assign this.vrm');
+  assert.ok(generationGuard < sceneAdd, 'stale load must not add to the scene');
+  assert.ok(sceneAdd < success, 'latest load must report a successful commit');
+
+  const loaded = selectBody.indexOf('const loaded = await preview.loadModel(currentCharacter.modelUrl)');
+  const loadedGuard = selectBody.indexOf(
+    'if (!loaded || selectionToken !== selectionVersion) return;',
+    loaded
+  );
+  const play = selectBody.indexOf("await preview.play('')", loadedGuard);
+
+  assert.ok(loaded !== -1 && loaded < loadedGuard, 'selection must inspect the load result');
+  assert.ok(loadedGuard < play, 'failed or stale loads must not reach play');
+}
+
 testCharacterActivationIsExplicit();
 testStaleSelectionCannotUpdateUi();
+testPreviewLoadCommitsOnlyLatestGeneration();
 console.log('PASS testCharacterActivationIsExplicit');
 console.log('PASS testStaleSelectionCannotUpdateUi');
+console.log('PASS testPreviewLoadCommitsOnlyLatestGeneration');

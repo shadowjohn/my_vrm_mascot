@@ -286,12 +286,14 @@
         this.vrm = null;
         this.mixer = null;
         this.action = null;
+        this.loadGeneration = 0;
         new ResizeObserver(() => this.resize()).observe(container);
         this.resize();
         this.animate();
       }
 
       async loadModel(url) {
+        const loadGeneration = ++this.loadGeneration;
         if (this.action) this.action.stop();
         this.mixer = null;
         if (this.vrm) this.scene.remove(this.vrm.scene);
@@ -299,11 +301,13 @@
         loader.crossOrigin = 'anonymous';
         loader.register((parser) => new VRMLoaderPlugin(parser));
         const gltf = await loader.loadAsync(url);
+        if (loadGeneration !== this.loadGeneration) return false;
         this.vrm = gltf.userData.vrm;
         VRMUtils.removeUnnecessaryVertices(this.vrm.scene);
         this.vrm.scene.traverse((obj) => { obj.frustumCulled = false; });
         this.vrm.scene.rotation.y = Math.PI;
         this.scene.add(this.vrm.scene);
+        return true;
       }
 
       async play(url) {
@@ -406,8 +410,8 @@
       $('activateCharacterButton').disabled = true;
       setStatus(`載入角色 ${currentCharacter.name || currentCharacter.id}...`);
       try {
-        await preview.loadModel(currentCharacter.modelUrl);
-        if (selectionToken !== selectionVersion) return;
+        const loaded = await preview.loadModel(currentCharacter.modelUrl);
+        if (!loaded || selectionToken !== selectionVersion) return;
         await preview.play('');
         if (selectionToken !== selectionVersion) return;
         $('activateCharacterButton').disabled = false;
