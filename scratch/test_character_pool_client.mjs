@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import {
+  ACTIVE_CHARACTER_STORAGE_KEY,
+  DEFAULT_CHARACTER,
+  getActiveCharacter,
+  getActiveModelUrl,
+  setActiveCharacter,
+} from '../js/CharacterPoolClient.js';
+
+function createStorage(entries = []) {
+  const data = new Map(entries);
+
+  return {
+    getItem(key) {
+      return data.has(key) ? data.get(key) : null;
+    },
+    setItem(key, value) {
+      data.set(key, String(value));
+    },
+    removeItem(key) {
+      data.delete(key);
+    },
+    has(key) {
+      return data.has(key);
+    },
+  };
+}
+
+function createStoredCharacter(value) {
+  return createStorage([[ACTIVE_CHARACTER_STORAGE_KEY, value]]);
+}
+
+function testEmptyStorageReturnsFrozenDefault() {
+  const storage = createStorage();
+
+  assert.equal(ACTIVE_CHARACTER_STORAGE_KEY, 'vrmMascot.activeCharacter.v1');
+  assert.equal(Object.isFrozen(DEFAULT_CHARACTER), true);
+  assert.deepEqual(DEFAULT_CHARACTER, {
+    id: 'alicia',
+    name: 'Alicia',
+    modelUrl: 'models/mascot.vrm',
+  });
+  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
+  assert.equal(getActiveModelUrl(storage), 'models/mascot.vrm');
+}
+
+function testValidCharacterIsReturned() {
+  const character = {
+    id: 'mira',
+    name: 'Mira',
+    modelUrl: 'models/mira.vrm',
+  };
+  const storage = createStoredCharacter(JSON.stringify(character));
+
+  assert.deepEqual(getActiveCharacter(storage), character);
+  assert.equal(getActiveModelUrl(storage), 'models/mira.vrm');
+}
+
+function testSetNormalizesAndDoesNotPersistMetadata() {
+  const storage = createStorage();
+  const normalized = setActiveCharacter({
+    id: '  mira  ',
+    name: '  Mira  ',
+    modelUrl: '  models/mira.vrm  ',
+    license: 'CC-BY',
+  }, storage);
+
+  assert.deepEqual(normalized, {
+    id: 'mira',
+    name: 'Mira',
+    modelUrl: 'models/mira.vrm',
+  });
+  assert.deepEqual(
+    JSON.parse(storage.getItem(ACTIVE_CHARACTER_STORAGE_KEY)),
+    normalized
+  );
+}
+
+function testBrokenJsonIsRemovedAndReturnsDefault() {
+  const storage = createStoredCharacter('{broken');
+
+  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
+  assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
+}
+
+function testMissingFieldsAreRemovedAndReturnDefault() {
+  const storage = createStoredCharacter('{}');
+
+  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
+  assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
+}
+
+function testBlankNameIsRemovedAndReturnsDefault() {
+  const storage = createStoredCharacter(JSON.stringify({
+    id: 'mira',
+    name: '   ',
+    modelUrl: 'models/mira.vrm',
+  }));
+
+  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
+  assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
+}
+
+function testInvalidSetThrows() {
+  const storage = createStorage();
+
+  assert.throws(
+    () => setActiveCharacter({ id: 'mira', name: 'Mira' }, storage),
+    TypeError
+  );
+  assert.throws(
+    () => setActiveCharacter({ id: 'mira', name: ' ', modelUrl: 'models/mira.vrm' }, storage),
+    TypeError
+  );
+  assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
+}
+
+const tests = [
+  testEmptyStorageReturnsFrozenDefault,
+  testValidCharacterIsReturned,
+  testSetNormalizesAndDoesNotPersistMetadata,
+  testBrokenJsonIsRemovedAndReturnsDefault,
+  testMissingFieldsAreRemovedAndReturnDefault,
+  testBlankNameIsRemovedAndReturnsDefault,
+  testInvalidSetThrows,
+];
+
+for (const test of tests) {
+  test();
+  console.log(`PASS ${test.name}`);
+}
