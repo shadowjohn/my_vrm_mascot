@@ -110,6 +110,15 @@
       background: rgba(75, 145, 70, 0.3);
     }
 
+    .active-character-badge {
+      justify-self: start;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gold);
+      color: #182016;
+      font-size: 11px;
+    }
+
     .muted { color: var(--muted); font-size: 12px; }
     .gold { color: var(--gold); }
     .bad-text { color: var(--bad); }
@@ -211,6 +220,7 @@
         <button data-motion="attack">attack</button>
       </div>
 
+      <button id="activateCharacterButton" class="secondary" type="button" disabled>設為目前角色</button>
       <h3>Checklist: battle_basic_v1</h3>
       <div id="checklist" class="stack"></div>
       <button id="saveResultButton" type="button">儲存測試結果</button>
@@ -234,6 +244,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
     import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation';
+    import { getActiveCharacter, setActiveCharacter } from './js/CharacterPoolClient.js';
 
     const $ = (id) => document.getElementById(id);
     const MOTIONS = {
@@ -248,6 +259,7 @@
 
     let characters = [];
     let currentCharacter = null;
+    let activeCharacter = getActiveCharacter();
 
     class CharacterPreview {
       constructor(container) {
@@ -354,6 +366,7 @@
       list.innerHTML = characters.map((item) => `
         <button class="character-card ${currentCharacter?.id === item.id ? 'active' : ''}" data-character-id="${item.id}" type="button">
           <strong>${item.name || item.id}</strong>
+          ${activeCharacter?.id === item.id ? '<span class="active-character-badge">Active</span>' : ''}
           <span class="muted">${item.id} / ${item.status || 'testing'}</span>
           <span class="muted">${item.author || 'author 未填'}</span>
         </button>
@@ -380,18 +393,30 @@
       characters = body.characters || [];
       renderCharacters();
       if (!currentCharacter && characters[0]) await selectCharacter(characters[0].id);
+      const activeInPool = characters.find((item) => item.id === activeCharacter?.id);
+      if (activeInPool) setStatus(`目前角色：${activeInPool.name || activeInPool.id}`);
+      else setStatus('目前角色已移除，請重新選擇');
     }
 
     async function selectCharacter(id) {
       currentCharacter = characters.find((item) => item.id === id);
       if (!currentCharacter) return;
+      $('activateCharacterButton').disabled = true;
       setStatus(`載入角色 ${currentCharacter.name || currentCharacter.id}...`);
       await preview.loadModel(currentCharacter.modelUrl);
       await preview.play('');
+      $('activateCharacterButton').disabled = false;
       renderCharacters();
       renderChecklist();
       setDebug(currentCharacter);
       setStatus(`已載入 ${currentCharacter.name || currentCharacter.id}`);
+    }
+
+    async function activateCurrentCharacter() {
+      if (!currentCharacter) throw new Error('請先選角色');
+      activeCharacter = setActiveCharacter(currentCharacter);
+      renderCharacters();
+      setStatus(`目前角色：${activeCharacter.name}`);
     }
 
     async function importCharacter(event) {
@@ -451,11 +476,12 @@
     function init() {
       renderChecklist();
       $('uploadForm').addEventListener('submit', (event) => importCharacter(event).catch(showError));
+      $('activateCharacterButton').addEventListener('click', () => activateCurrentCharacter().catch(showError));
       $('saveResultButton').addEventListener('click', () => saveResults().catch(showError));
       document.querySelectorAll('[data-motion]').forEach((button) => {
         button.addEventListener('click', () => playMotion(button.dataset.motion).catch(showError));
       });
-      loadCharacters().then(() => setStatus('Ready')).catch(showError);
+      loadCharacters().catch(showError);
     }
 
     init();
