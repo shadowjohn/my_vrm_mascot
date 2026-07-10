@@ -18,17 +18,61 @@ def load_server_module():
     return module
 
 
+def prepare_pool(module, tmp_base):
+    module.BASE_DIR = tmp_base
+    module.CHARACTER_POOL_DIR = tmp_base / "local_assets" / "characters"
+    models_dir = tmp_base / "models"
+    models_dir.mkdir(parents=True)
+    (models_dir / "mascot.vrm").write_bytes(b"builtin-alicia")
+    return module.app.test_client()
+
+
 def test_character_pool_import_and_list():
     with TemporaryDirectory() as tmp_dir:
         tmp_base = Path(tmp_dir)
         module = load_server_module()
-        module.BASE_DIR = tmp_base
-        module.CHARACTER_POOL_DIR = tmp_base / "local_assets" / "characters"
-        client = module.app.test_client()
+        client = prepare_pool(module, tmp_base)
 
         empty_response = client.get("/api/characters")
         assert empty_response.status_code == 200
-        assert empty_response.get_json()["characters"] == []
+        empty_characters = empty_response.get_json()["characters"]
+        assert [item["id"] for item in empty_characters] == ["alicia"]
+        assert empty_characters[0]["modelUrl"] == "models/mascot.vrm"
+        assert empty_characters[0]["readOnly"] is True
+
+        reserved = client.post(
+            "/api/characters/import",
+            data={
+                "id": "alicia",
+                "name": "Duplicate Alicia",
+                "author": "tester",
+                "sourceUrl": "https://example.test/alicia",
+                "license": "test",
+                "model": (BytesIO(b"fake-vrm"), "alicia.vrm"),
+            },
+            content_type="multipart/form-data",
+        )
+        assert reserved.status_code == 409
+
+        for missing_field in ("author", "sourceUrl", "license"):
+            payload = {
+                "id": f"missing_{missing_field.lower()}",
+                "name": "Invalid Character",
+                "author": "tester",
+                "sourceUrl": "https://example.test/invalid",
+                "license": "test",
+                "model": (BytesIO(b"fake-vrm"), "invalid.vrm"),
+            }
+            payload.pop(missing_field)
+            response = client.post(
+                "/api/characters/import",
+                data=payload,
+                content_type="multipart/form-data",
+            )
+            assert response.status_code == 400
+
+        read_only = client.patch("/api/characters/alicia", json={"name": "Changed"})
+        assert read_only.status_code == 409
 
         response = client.post(
             "/api/characters/import",
@@ -36,6 +80,8 @@ def test_character_pool_import_and_list():
                 "id": "sample_001",
                 "name": "Sample Character",
                 "author": "tester",
+                "sourceUrl": "https://example.test/sample",
+                "license": "Local test only; redistribution prohibited",
                 "allowCommercialUse": "true",
                 "model": (BytesIO(b"fake-vrm"), "sample.vrm"),
             },
@@ -59,8 +105,8 @@ def test_character_pool_import_and_list():
         list_response = client.get("/api/characters")
         assert list_response.status_code == 200
         characters = list_response.get_json()["characters"]
-        assert len(characters) == 1
-        assert characters[0]["id"] == "sample_001"
+        assert [item["id"] for item in characters] == ["alicia", "sample_001"]
+        assert characters[1]["sourceType"] == "local"
 
 
 if __name__ == "__main__":

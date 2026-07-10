@@ -48,6 +48,7 @@ DEFAULT_MOTION_MINING_LOG_STORE_PATH = BASE_DIR / "examples" / "m6_7_vrma_sample
 VRMA_SAMPLE_DIR = BASE_DIR / "examples" / "m6_7_vrma_samples"
 LOCAL_VRMA_SAMPLE_DIR = BASE_DIR / "local_assets" / "vrma"
 CHARACTER_POOL_DIR = BASE_DIR / "local_assets" / "characters"
+BUILTIN_CHARACTER_ID = "alicia"
 POSE_DB_UPLOAD_DIR = BASE_DIR / "local_assets" / "pose_db" / "uploads"
 YOUTUBE_CAPTURE_MAX_FILE_SIZE_MB = 500
 YOUTUBE_CAPTURE_TIMEOUT_SEC = 180
@@ -260,10 +261,28 @@ def _read_character_file(path):
     return data
 
 
+def _builtin_character():
+    model_path = BASE_DIR / "models" / "mascot.vrm"
+    if not model_path.is_file():
+        return None
+    return {
+        "id": BUILTIN_CHARACTER_ID,
+        "name": "Alicia",
+        "model": "models/mascot.vrm",
+        "modelUrl": "models/mascot.vrm",
+        "sourceType": "builtin",
+        "status": "approved",
+        "readOnly": True,
+    }
+
+
 def _list_characters():
-    if not CHARACTER_POOL_DIR.is_dir():
-        return []
     characters = []
+    builtin = _builtin_character()
+    if builtin:
+        characters.append(builtin)
+    if not CHARACTER_POOL_DIR.is_dir():
+        return characters
     for path in sorted(CHARACTER_POOL_DIR.glob("*/character.json")):
         try:
             characters.append(_read_character_file(path))
@@ -2036,6 +2055,18 @@ def characters_import():
         return jsonify({"ok": False, "error": "只支援 .vrm 檔"}), 400
 
     character_id = _safe_character_id(request.form.get("id") or Path(model_file.filename).stem)
+    if character_id == BUILTIN_CHARACTER_ID:
+        return jsonify({"ok": False, "error": "角色 ID alicia 為內建保留值"}), 409
+
+    required_metadata = {
+        "author": request.form.get("author"),
+        "sourceUrl": request.form.get("sourceUrl"),
+        "license": request.form.get("license"),
+    }
+    missing = [name for name, value in required_metadata.items() if not str(value or "").strip()]
+    if missing:
+        return jsonify({"ok": False, "error": f"缺少角色來源欄位: {', '.join(missing)}"}), 400
+
     character_dir = CHARACTER_POOL_DIR / character_id
     if (character_dir / "character.json").exists():
         return jsonify({"ok": False, "error": f"角色已存在: {character_id}"}), 409
@@ -2046,6 +2077,7 @@ def characters_import():
         "id": character_id,
         "name": request.form.get("name") or character_id,
         "model": "model.vrm",
+        "sourceType": "local",
         "thumbnail": "thumbnail.png" if (character_dir / "thumbnail.png").is_file() else "",
         "sourceUrl": request.form.get("sourceUrl") or "",
         "author": request.form.get("author") or "",
@@ -2064,6 +2096,9 @@ def characters_import():
 
 @app.route('/api/characters/<character_id>', methods=['PATCH'])
 def characters_update(character_id):
+    if _safe_character_id(character_id) == BUILTIN_CHARACTER_ID:
+        return jsonify({"ok": False, "error": "內建角色不可修改"}), 409
+
     path = _character_json_path(character_id)
     if not path.is_file():
         return jsonify({"ok": False, "error": "character not found"}), 404
