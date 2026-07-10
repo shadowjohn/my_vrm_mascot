@@ -3346,12 +3346,18 @@
         state.mascot = new VrmMascot($('aliciaPreview'), { orbitControls: true, grid: true });
         state.previewAdapter = new AliciaMotionPreviewAdapter({ mascot: state.mascot });
         state.traceOverlay.setMascot(state.mascot);
-        if (typeof state.mascot.load === 'function') {
-          if (previewModelUrl === DEFAULT_VRM_MODEL_URL) {
-            await state.mascot.load(DEFAULT_VRM_MODEL_URL);
-          } else {
+        async function loadPreviewModel(previewModelUrl) {
+          try {
             await state.mascot.load(previewModelUrl);
+            return previewModelUrl;
+          } catch (error) {
+            if (previewModelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+            await state.mascot.load(DEFAULT_VRM_MODEL_URL);
+            return DEFAULT_VRM_MODEL_URL;
           }
+        }
+        if (typeof state.mascot.load === 'function') {
+          previewModelUrl = await loadPreviewModel(previewModelUrl);
         }
         setPreviewAvailable(true);
         setStatus('Alicia preview booted. Load a skeleton to export a motion clip.');

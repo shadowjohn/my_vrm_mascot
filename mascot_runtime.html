@@ -814,21 +814,26 @@
     async function loadRuntimeModel(url) {
       try {
         await mascot.load(url);
+        return url;
       } catch (error) {
         if (url === DEFAULT_CHARACTER.modelUrl) throw error;
+        console.warn(`Active VRM load failed, retrying ${DEFAULT_CHARACTER.name}:`, error);
+        selector.options[0].value = DEFAULT_CHARACTER.modelUrl;
+        selector.options[0].textContent = DEFAULT_CHARACTER.name;
         await mascot.load(DEFAULT_CHARACTER.modelUrl);
+        return DEFAULT_CHARACTER.modelUrl;
       }
     }
 
     loadInspectorPresetFromLocal();
-    loadRuntimeModel(activeModelUrl);
+    loadRuntimeModel(activeModelUrl).catch(error => mascot.onLoadError?.(error));
 
-    selector.addEventListener('change', async () => {
+    selector.addEventListener('change', () => {
       overlay.style.display = '';
       overlay.classList.remove('hidden');
       loadingTxt.textContent = '正在載入 VRM 模型...';
       loadInspectorPresetFromLocal();
-      await loadRuntimeModel(selector.value);
+      loadRuntimeModel(selector.value).catch(error => mascot.onLoadError?.(error));
     });
 
     // ── 上傳 VRM ──────────────────────────

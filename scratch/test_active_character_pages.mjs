@@ -144,11 +144,19 @@ function testRuntimeLoadsActiveCharacterWithOneFallback() {
   assert.match(source, /selector\.options\[0\]\.value = activeModelUrl/);
   assert.match(source, /selector\.options\[0\]\.textContent = activeCharacter\.name/);
   assert.match(body, /await mascot\.load\(url\)/);
+  assert.match(body, /return url/);
   assert.match(body, /if \(url === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(body, /console\.warn\(/);
+  assert.match(body, /selector\.options\[0\]\.value = DEFAULT_CHARACTER\.modelUrl/);
+  assert.match(body, /selector\.options\[0\]\.textContent = DEFAULT_CHARACTER\.name/);
   assert.match(body, /await mascot\.load\(DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.match(body, /return DEFAULT_CHARACTER\.modelUrl/);
   assert.equal((source.match(/const selector\s*=\s*document\.getElementById\('modelSelector'\)/g) || []).length, 1);
-  assert.match(source, /loadRuntimeModel\(activeModelUrl\)/);
-  assert.match(source, /loadRuntimeModel\(selector\.value\)/);
+  assert.equal(
+    (source.match(/loadRuntimeModel\((?:activeModelUrl|selector\.value)\)\.catch\(error => mascot\.onLoadError\?\.\(error\)\)/g) || []).length,
+    2
+  );
+  assert.doesNotMatch(source, /selector\.addEventListener\('change', async/);
 }
 
 function testDemoRetriesDefaultModelOnce() {
@@ -180,6 +188,7 @@ function testTrainingPreviewUsesLoadAsAuthority() {
 function testMotionCaptureChecksActiveThenDefault() {
   const source = pages.motionCapture;
   const body = getFunctionBody(source, 'bootAliciaPreview');
+  const loadBody = getFunctionBody(source, 'loadPreviewModel');
 
   assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
   assert.match(body, /let previewModelUrl = ACTIVE_VRM_MODEL_URL/);
@@ -187,19 +196,27 @@ function testMotionCaptureChecksActiveThenDefault() {
   assert.match(body, /if \(!hasModel && previewModelUrl !== DEFAULT_CHARACTER\.modelUrl\)/);
   assert.match(body, /previewModelUrl = DEFAULT_CHARACTER\.modelUrl/);
   assert.match(body, /hasModel = await checkModelAvailable\(DEFAULT_VRM_MODEL_URL\)/);
-  assert.match(body, /await state\.mascot\.load\(previewModelUrl\)/);
+  assert.match(loadBody, /await state\.mascot\.load\(previewModelUrl\)/);
+  assert.match(loadBody, /if \(previewModelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(loadBody, /await state\.mascot\.load\(DEFAULT_VRM_MODEL_URL\)/);
+  assert.match(body, /previewModelUrl = await loadPreviewModel\(previewModelUrl\)/);
   assert.match(body, /Skeleton JSON export remains usable/);
 }
 
 function testCompareKeepsBothPanesOnOneModel() {
   const source = pages.compare;
+  const panesBody = getFunctionBody(source, 'loadComparisonPanes');
   const loadBody = getFunctionBody(source, 'loadComparisonModel');
   const initBody = getFunctionBody(source, 'init');
 
   assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
-  assert.match(loadBody, /await Promise\.all\(\[\s*state\.vrmaPreview\.loadModel\(modelUrl\),\s*state\.poseMascot\.load\(modelUrl\),?\s*\]\)/);
+  assert.match(panesBody, /await Promise\.allSettled\(\[\s*state\.vrmaPreview\.loadModel\(modelUrl\),\s*state\.poseMascot\.load\(modelUrl\),?\s*\]\)/);
+  assert.match(panesBody, /results\.find\(\(result\) => result\.status === 'rejected'\)/);
+  assert.match(panesBody, /if \(failure\) throw failure\.reason/);
+  assert.match(panesBody, /return modelUrl/);
+  assert.match(loadBody, /return await loadComparisonPanes\(modelUrl\)/);
   assert.match(loadBody, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
-  assert.match(loadBody, /await Promise\.all\(\[\s*state\.vrmaPreview\.loadModel\(DEFAULT_CHARACTER\.modelUrl\),\s*state\.poseMascot\.load\(DEFAULT_CHARACTER\.modelUrl\),?\s*\]\)/);
+  assert.match(loadBody, /return loadComparisonPanes\(DEFAULT_CHARACTER\.modelUrl\)/);
   assert.match(initBody, /await Promise\.all\(\[\s*loadComparisonModel\(ACTIVE_VRM_MODEL_URL\),\s*loadRows\(\),?\s*\]\)/);
 }
 

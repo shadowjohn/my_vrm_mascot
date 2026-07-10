@@ -336,18 +336,22 @@
       }
     }
 
+    async function loadComparisonPanes(modelUrl) {
+      const results = await Promise.allSettled([
+        state.vrmaPreview.loadModel(modelUrl),
+        state.poseMascot.load(modelUrl),
+      ]);
+      const failure = results.find((result) => result.status === 'rejected');
+      if (failure) throw failure.reason;
+      return modelUrl;
+    }
+
     async function loadComparisonModel(modelUrl) {
       try {
-        await Promise.all([
-          state.vrmaPreview.loadModel(modelUrl),
-          state.poseMascot.load(modelUrl),
-        ]);
+        return await loadComparisonPanes(modelUrl);
       } catch (error) {
         if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
-        await Promise.all([
-          state.vrmaPreview.loadModel(DEFAULT_CHARACTER.modelUrl),
-          state.poseMascot.load(DEFAULT_CHARACTER.modelUrl),
-        ]);
+        return loadComparisonPanes(DEFAULT_CHARACTER.modelUrl);
       }
     }
 
