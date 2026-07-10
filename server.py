@@ -285,7 +285,10 @@ def _list_characters():
         return characters
     for path in sorted(CHARACTER_POOL_DIR.glob("*/character.json")):
         try:
-            characters.append(_read_character_file(path))
+            character = _read_character_file(path)
+            if _safe_character_id(character.get("id")) == BUILTIN_CHARACTER_ID:
+                continue
+            characters.append(character)
         except (OSError, json.JSONDecodeError, ValueError):
             continue
     return characters
@@ -2106,6 +2109,7 @@ def characters_update(character_id):
     if not isinstance(payload, dict):
         return jsonify({"ok": False, "error": "payload 必須是 JSON 物件"}), 400
     character = _read_character_file(path)
+    updated_character = dict(character)
     for key in (
         "name",
         "sourceUrl",
@@ -2119,11 +2123,18 @@ def characters_update(character_id):
         "testResults",
     ):
         if key in payload:
-            character[key] = payload[key]
-    character.pop("modelUrl", None)
-    character.pop("thumbnailUrl", None)
-    character["updatedAt"] = _now_iso()
-    _write_character(path.parent, character)
+            updated_character[key] = payload[key]
+    missing = [
+        name
+        for name in ("author", "sourceUrl", "license")
+        if not str(updated_character.get(name) or "").strip()
+    ]
+    if missing:
+        return jsonify({"ok": False, "error": f"缺少角色來源欄位: {', '.join(missing)}"}), 400
+    updated_character.pop("modelUrl", None)
+    updated_character.pop("thumbnailUrl", None)
+    updated_character["updatedAt"] = _now_iso()
+    _write_character(path.parent, updated_character)
     return jsonify({"ok": True, "character": _read_character_file(path)})
 
 

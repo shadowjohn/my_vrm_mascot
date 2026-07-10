@@ -33,11 +33,18 @@ def test_character_pool_import_and_list():
         module = load_server_module()
         client = prepare_pool(module, tmp_base)
 
+        legacy_alicia_dir = module.CHARACTER_POOL_DIR / "alicia"
+        legacy_alicia_dir.mkdir(parents=True)
+        (legacy_alicia_dir / "model.vrm").write_bytes(b"legacy-alicia")
+        with open(legacy_alicia_dir / "character.json", "w", encoding="utf-8") as f:
+            json.dump({"id": "alicia", "name": "Legacy Alicia", "model": "model.vrm"}, f)
+
         empty_response = client.get("/api/characters")
         assert empty_response.status_code == 200
         empty_characters = empty_response.get_json()["characters"]
         assert [item["id"] for item in empty_characters] == ["alicia"]
         assert empty_characters[0]["modelUrl"] == "models/mascot.vrm"
+        assert empty_characters[0]["sourceType"] == "builtin"
         assert empty_characters[0]["readOnly"] is True
 
         reserved = client.post(
@@ -101,6 +108,26 @@ def test_character_pool_import_and_list():
         with open(character_dir / "character.json", "r", encoding="utf-8") as f:
             disk_character = json.load(f)
         assert disk_character["name"] == "Sample Character"
+
+        for required_field in ("author", "sourceUrl", "license"):
+            for invalid_value in ("   ", None):
+                invalid_update = client.patch(
+                    "/api/characters/sample_001",
+                    json={required_field: invalid_value},
+                )
+                assert invalid_update.status_code == 400
+                with open(character_dir / "character.json", "r", encoding="utf-8") as f:
+                    assert json.load(f) == disk_character
+
+        partial_update = client.patch(
+            "/api/characters/sample_001",
+            json={"name": "Updated Sample"},
+        )
+        assert partial_update.status_code == 200
+        updated_character = partial_update.get_json()["character"]
+        assert updated_character["name"] == "Updated Sample"
+        for required_field in ("author", "sourceUrl", "license"):
+            assert updated_character[required_field] == disk_character[required_field]
 
         list_response = client.get("/api/characters")
         assert list_response.status_code == 200
