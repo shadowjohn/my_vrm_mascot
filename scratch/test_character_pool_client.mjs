@@ -30,6 +30,22 @@ function createStoredCharacter(value) {
   return createStorage([[ACTIVE_CHARACTER_STORAGE_KEY, value]]);
 }
 
+function withGlobalLocalStorage(descriptor, callback) {
+  const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+
+  try {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+    callback();
+  } finally {
+    if (originalDescriptor) {
+      Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
+    } else {
+      delete globalThis.localStorage;
+    }
+  }
+}
+
 function testEmptyStorageReturnsFrozenDefault() {
   const storage = createStorage();
 
@@ -57,27 +73,79 @@ function testValidCharacterIsReturned() {
 }
 
 function testUsesGlobalLocalStorageWhenStorageIsOmitted() {
-  const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const storage = createStorage();
   const character = { id: 'mira', name: 'Mira', modelUrl: 'models/mira.vrm' };
 
-  try {
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      writable: true,
-      value: storage,
-    });
-
+  withGlobalLocalStorage({ configurable: true, value: storage }, () => {
     assert.deepEqual(setActiveCharacter(character), character);
     assert.deepEqual(getActiveCharacter(), character);
     assert.equal(getActiveModelUrl(), character.modelUrl);
-  } finally {
-    if (originalDescriptor) {
-      Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
-    } else {
-      delete globalThis.localStorage;
-    }
-  }
+  });
+}
+
+function testGetReturnsDefaultWithoutGlobalLocalStorage() {
+  withGlobalLocalStorage(null, () => {
+    assert.equal(getActiveCharacter(), DEFAULT_CHARACTER);
+  });
+}
+
+function testGetReturnsDefaultWhenGlobalStorageGetterThrows() {
+  withGlobalLocalStorage({
+    configurable: true,
+    get() {
+      throw new DOMException('denied', 'SecurityError');
+    },
+  }, () => {
+    assert.equal(getActiveCharacter(), DEFAULT_CHARACTER);
+  });
+}
+
+function testGetReturnsDefaultWhenGetItemThrows() {
+  const storage = {
+    getItem() {
+      throw new Error('read failed');
+    },
+  };
+
+  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
+}
+
+function testGetReturnsDefaultWhenRemoveItemThrows() {
+  const storage = {
+    getItem() {
+      return '{broken';
+    },
+    removeItem() {
+      throw new Error('cleanup failed');
+    },
+  };
+
+  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
+}
+
+function testSetWithoutStorageThrowsClearTypeError() {
+  const character = { id: 'mira', name: 'Mira', modelUrl: 'models/mira.vrm' };
+
+  withGlobalLocalStorage(null, () => {
+    assert.throws(
+      () => setActiveCharacter(character),
+      { name: 'TypeError', message: 'Storage is unavailable' }
+    );
+  });
+}
+
+function testSetItemErrorIsPreserved() {
+  const storageError = new Error('quota exceeded');
+  const storage = {
+    setItem() {
+      throw storageError;
+    },
+  };
+
+  assert.throws(
+    () => setActiveCharacter({ id: 'mira', name: 'Mira', modelUrl: 'models/mira.vrm' }, storage),
+    (error) => error === storageError
+  );
 }
 
 function testSetNormalizesAndDoesNotPersistMetadata() {
@@ -147,6 +215,12 @@ const tests = [
   testEmptyStorageReturnsFrozenDefault,
   testValidCharacterIsReturned,
   testUsesGlobalLocalStorageWhenStorageIsOmitted,
+  testGetReturnsDefaultWithoutGlobalLocalStorage,
+  testGetReturnsDefaultWhenGlobalStorageGetterThrows,
+  testGetReturnsDefaultWhenGetItemThrows,
+  testGetReturnsDefaultWhenRemoveItemThrows,
+  testSetWithoutStorageThrowsClearTypeError,
+  testSetItemErrorIsPreserved,
   testSetNormalizesAndDoesNotPersistMetadata,
   testBrokenJsonIsRemovedAndReturnsDefault,
   testInvalidRequiredFieldsAreRemovedAndReturnDefault,
