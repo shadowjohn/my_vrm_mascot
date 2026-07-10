@@ -48,5 +48,41 @@ function testCharacterActivationIsExplicit() {
   assert.match(initBody, /showError/);
 }
 
+function testStaleSelectionCannotUpdateUi() {
+  const selectBody = getFunctionBody(html, 'selectCharacter');
+  const guard = 'if (selectionToken !== selectionVersion) return;';
+
+  assert.match(html, /let selectionVersion = 0/);
+  assert.match(selectBody, /const selectionToken = \+\+selectionVersion/);
+
+  const disable = selectBody.indexOf("$('activateCharacterButton').disabled = true");
+  const loadModel = selectBody.indexOf('await preview.loadModel');
+  const loadGuard = selectBody.indexOf(guard, loadModel);
+  const play = selectBody.indexOf("await preview.play('')", loadGuard);
+  const completionGuard = selectBody.indexOf(guard, play);
+  const uiUpdates = [
+    selectBody.indexOf("$('activateCharacterButton').disabled = false"),
+    selectBody.indexOf('renderCharacters()'),
+    selectBody.indexOf('renderChecklist()'),
+    selectBody.indexOf('setDebug(currentCharacter)'),
+    selectBody.indexOf('setStatus(`已載入'),
+  ];
+
+  assert.ok(disable !== -1 && disable < loadModel, 'latest selection must disable activation before loading');
+  assert.ok(loadModel < loadGuard && loadGuard < play, 'loadModel completion must be guarded');
+  assert.ok(play < completionGuard, 'preview completion must be guarded');
+  assert.ok(
+    uiUpdates.every((index) => index > completionGuard),
+    'stale completion must not enable or overwrite rendered UI'
+  );
+  assert.match(
+    selectBody,
+    /catch \(error\) \{\s*if \(selectionToken !== selectionVersion\) return;\s*throw error;\s*\}/,
+    'stale preview errors must not reach showError'
+  );
+}
+
 testCharacterActivationIsExplicit();
+testStaleSelectionCannotUpdateUi();
 console.log('PASS testCharacterActivationIsExplicit');
+console.log('PASS testStaleSelectionCannotUpdateUi');

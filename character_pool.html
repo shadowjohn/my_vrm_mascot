@@ -260,6 +260,7 @@
     let characters = [];
     let currentCharacter = null;
     let activeCharacter = getActiveCharacter();
+    let selectionVersion = 0;
 
     class CharacterPreview {
       constructor(container) {
@@ -401,15 +402,23 @@
     async function selectCharacter(id) {
       currentCharacter = characters.find((item) => item.id === id);
       if (!currentCharacter) return;
+      const selectionToken = ++selectionVersion;
       $('activateCharacterButton').disabled = true;
       setStatus(`載入角色 ${currentCharacter.name || currentCharacter.id}...`);
-      await preview.loadModel(currentCharacter.modelUrl);
-      await preview.play('');
-      $('activateCharacterButton').disabled = false;
-      renderCharacters();
-      renderChecklist();
-      setDebug(currentCharacter);
-      setStatus(`已載入 ${currentCharacter.name || currentCharacter.id}`);
+      try {
+        await preview.loadModel(currentCharacter.modelUrl);
+        if (selectionToken !== selectionVersion) return;
+        await preview.play('');
+        if (selectionToken !== selectionVersion) return;
+        $('activateCharacterButton').disabled = false;
+        renderCharacters();
+        renderChecklist();
+        setDebug(currentCharacter);
+        setStatus(`已載入 ${currentCharacter.name || currentCharacter.id}`);
+      } catch (error) {
+        if (selectionToken !== selectionVersion) return;
+        throw error;
+      }
     }
 
     async function activateCurrentCharacter() {
