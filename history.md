@@ -1,5 +1,17 @@
 # My VRM Mascot — 開發歷程
 
+## 2026-07-11
+
+- 完成 Task 3 UniVRM BVH PoC：以官方 UniVRM control 的 4007-frame T-pose BVH 為基準，使用 Blender 4.5 native importer/exporter 將 Pose Library item #191 轉出 732-frame rotational BVH。
+- Round-trip report `ok=true`；輸出含 20 組 mapped bone quaternion tracks 與 hips translation。Root 恰有 6 channels；每個 child 恰有 3 組 rotation-only channels。
+- 於 frames 1、366、732 取樣，BVH channel space 最大角度誤差為 0.0 degrees；root translation 最大誤差為 `1.6789656483866224e-09` Blender units。
+- Generated/control artifacts 仍留在 ignored `local_assets`；`scripts/gvhmr_pt_to_bvh.py` 未修改。此次僅證明 BVH channel round-trip，不宣稱 visual quality 或 VRMA quality 已經證明，兩者保留到後續驗證。
+- Deferred TODO：
+  1. 撰寫 pure-Python rotational BVH writer，以本次 Blender output 為 golden reference，沿用 0.5 degree / 0.001 unit acceptance。
+  2. 建立 Unity 2022.3 LTS + UniVRM BVH Converter、Importer、Viewer，再於 `demo_vrma_vs_pose_json.html` 比較官方 UniVRM VRMA 與目前 `pose_json_to_vrma.py`。
+  3. 建立 Unity Editor exporter，將 `manualCorrections`、`boneOffsets`、hand gestures / `handPoseOverride` bake 進 `VrmAnimationExporter` frames。
+  4. 僅在 standalone repeatability 完成後再連接 Pose Library。
+
 ## 2026-06-21
 
 - 新增 M20.7 Pose Library DB 設計與實作計畫，將 YouTube / local mp4 / image / VRMA / pose JSON 素材收斂到本機 SQLite 管理層。
