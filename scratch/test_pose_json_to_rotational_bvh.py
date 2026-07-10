@@ -179,6 +179,13 @@ def main():
         message = malformed.stdout + malformed.stderr
         assert malformed.returncode != 0, "malformed chest key accepted"
         assert "chest[0] must be an object" in message, message
+
+        malformed_pose = copy.deepcopy(pose)
+        malformed_pose["hips_position"][1] = 7
+        malformed, _, _ = run_converter(tmp, reference, malformed_pose, "malformed-hips-position-key")
+        message = malformed.stdout + malformed.stderr
+        assert malformed.returncode != 0, "malformed hips_position key accepted"
+        assert "hips_position[1] must be an object" in message, message
         assert payload["coordinatePolicy"] == COORDINATE_POLICY
     print("PASS test_pose_json_to_rotational_bvh")
 

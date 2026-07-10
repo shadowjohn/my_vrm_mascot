@@ -179,6 +179,8 @@ def apply_pose_json(armature, pose):
 
     hips = armature.pose.bones["Hips"]
     for index, key in enumerate(pose.get("hips_position") or []):
+        if not isinstance(key, dict):
+            raise ValueError(f"hips_position[{index}] must be an object")
         value = key.get("pos", key.get("position"))
         if not isinstance(value, list) or len(value) != 3:
             raise ValueError(f"hips_position[{index}] must have three values")
