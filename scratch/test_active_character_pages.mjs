@@ -205,6 +205,7 @@ function testMotionCaptureChecksActiveThenDefault() {
 
 function testCompareKeepsBothPanesOnOneModel() {
   const source = pages.compare;
+  const directLoadBody = getFunctionBody(source, 'loadModel');
   const panesBody = getFunctionBody(source, 'loadComparisonPanes');
   const loadBody = getFunctionBody(source, 'loadComparisonModel');
   const initBody = getFunctionBody(source, 'init');
@@ -218,6 +219,21 @@ function testCompareKeepsBothPanesOnOneModel() {
   assert.match(loadBody, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
   assert.match(loadBody, /return loadComparisonPanes\(DEFAULT_CHARACTER\.modelUrl\)/);
   assert.match(initBody, /await Promise\.all\(\[\s*loadComparisonModel\(ACTIVE_VRM_MODEL_URL\),\s*loadRows\(\),?\s*\]\)/);
+
+  const loadAsync = directLoadBody.indexOf('const gltf = await loader.loadAsync(url)');
+  const nextVrm = directLoadBody.indexOf('const nextVrm = gltf.userData.vrm', loadAsync);
+  const stopAction = directLoadBody.indexOf('if (this.action) this.action.stop()', nextVrm);
+  const clearMixer = directLoadBody.indexOf('this.mixer = null', stopAction);
+  const clearAction = directLoadBody.indexOf('this.action = null', clearMixer);
+  const removeCurrent = directLoadBody.indexOf('if (this.vrm) this.scene.remove(this.vrm.scene)', clearAction);
+  const assignNext = directLoadBody.indexOf('this.vrm = nextVrm', removeCurrent);
+  const normalizeNext = directLoadBody.indexOf('DirectVRMUtils.removeUnnecessaryVertices(this.vrm.scene)', assignNext);
+  const addNext = directLoadBody.indexOf('this.scene.add(this.vrm.scene)', normalizeNext);
+
+  assert.ok(loadAsync < nextVrm, 'replacement must start only after the next model loads');
+  assert.ok(nextVrm < stopAction && stopAction < clearMixer && clearMixer < clearAction, 'existing animation state must stop before replacement');
+  assert.ok(clearAction < removeCurrent && removeCurrent < assignNext, 'current model must be removed before assigning the next model');
+  assert.ok(assignNext < normalizeNext && normalizeNext < addNext, 'the next model must be normalized before it is added');
 }
 
 testCharacterActivationIsExplicit();

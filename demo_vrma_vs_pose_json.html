@@ -243,7 +243,12 @@
         loader.crossOrigin = 'anonymous';
         loader.register((parser) => new DirectVRMLoaderPlugin(parser));
         const gltf = await loader.loadAsync(url);
-        this.vrm = gltf.userData.vrm;
+        const nextVrm = gltf.userData.vrm;
+        if (this.action) this.action.stop();
+        this.mixer = null;
+        this.action = null;
+        if (this.vrm) this.scene.remove(this.vrm.scene);
+        this.vrm = nextVrm;
         DirectVRMUtils.removeUnnecessaryVertices(this.vrm.scene);
         this.vrm.scene.traverse((obj) => {
           obj.frustumCulled = false;
