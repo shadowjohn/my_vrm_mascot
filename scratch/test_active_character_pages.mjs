@@ -175,14 +175,25 @@ function testDemoRetriesDefaultModelOnce() {
 function testTrainingPreviewUsesLoadAsAuthority() {
   const source = pages.training;
   const body = getFunctionBody(source, 'bootAliciaPreview');
+  const loadBody = getFunctionBody(source, 'loadTrainingModel');
 
   assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
   assert.match(body, /async function loadTrainingModel\(modelUrl\)/);
-  assert.match(body, /await state\.mascot\.load\(modelUrl\)/);
-  assert.match(body, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
-  assert.match(body, /await state\.mascot\.load\(DEFAULT_CHARACTER\.modelUrl\)/);
-  assert.match(body, /await loadTrainingModel\(ACTIVE_VRM_MODEL_URL\)/);
+  assert.match(loadBody, /await state\.mascot\.load\(modelUrl\)/);
+  assert.match(loadBody, /return modelUrl/);
+  assert.match(loadBody, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(loadBody, /console\.warn\(/);
+  assert.match(loadBody, /await state\.mascot\.load\(DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.match(loadBody, /return DEFAULT_CHARACTER\.modelUrl/);
+  assert.match(body, /const loadedModelUrl = await loadTrainingModel\(ACTIVE_VRM_MODEL_URL\)/);
+  assert.match(body, /loadedModelUrl !== ACTIVE_VRM_MODEL_URL/);
+  assert.match(body, /已改用 Alicia/);
   assert.doesNotMatch(body, /fetch\([^)]*HEAD/);
+
+  const disposeMascot = body.indexOf("if (typeof state.mascot?.dispose === 'function') state.mascot.dispose()");
+  const clearMascot = body.indexOf('state.mascot = null', disposeMascot);
+  assert.ok(disposeMascot !== -1 && clearMascot !== -1, 'training failure must dispose and clear the mascot');
+  assert.ok(disposeMascot < clearMascot, 'training mascot must be disposed before its reference is cleared');
 }
 
 function testMotionCaptureChecksActiveThenDefault() {
@@ -198,8 +209,11 @@ function testMotionCaptureChecksActiveThenDefault() {
   assert.match(body, /hasModel = await checkModelAvailable\(DEFAULT_VRM_MODEL_URL\)/);
   assert.match(loadBody, /await state\.mascot\.load\(previewModelUrl\)/);
   assert.match(loadBody, /if \(previewModelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(loadBody, /console\.warn\(/);
   assert.match(loadBody, /await state\.mascot\.load\(DEFAULT_VRM_MODEL_URL\)/);
   assert.match(body, /previewModelUrl = await loadPreviewModel\(previewModelUrl\)/);
+  assert.match(body, /previewModelUrl !== ACTIVE_VRM_MODEL_URL/);
+  assert.match(body, /using Alicia/);
   assert.match(body, /Skeleton JSON export remains usable/);
 }
 
@@ -217,6 +231,7 @@ function testCompareKeepsBothPanesOnOneModel() {
   assert.match(panesBody, /return modelUrl/);
   assert.match(loadBody, /return await loadComparisonPanes\(modelUrl\)/);
   assert.match(loadBody, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(loadBody, /console\.warn\(/);
   assert.match(loadBody, /return loadComparisonPanes\(DEFAULT_CHARACTER\.modelUrl\)/);
   assert.match(initBody, /await Promise\.all\(\[\s*loadComparisonModel\(ACTIVE_VRM_MODEL_URL\),\s*loadRows\(\),?\s*\]\)/);
 
@@ -225,14 +240,22 @@ function testCompareKeepsBothPanesOnOneModel() {
   const stopAction = directLoadBody.indexOf('if (this.action) this.action.stop()', nextVrm);
   const clearMixer = directLoadBody.indexOf('this.mixer = null', stopAction);
   const clearAction = directLoadBody.indexOf('this.action = null', clearMixer);
-  const removeCurrent = directLoadBody.indexOf('if (this.vrm) this.scene.remove(this.vrm.scene)', clearAction);
-  const assignNext = directLoadBody.indexOf('this.vrm = nextVrm', removeCurrent);
+  const oldVrm = directLoadBody.indexOf('const oldVrm = this.vrm', clearAction);
+  const removeCurrent = directLoadBody.indexOf('this.scene.remove(oldVrm.scene)', oldVrm);
+  const disposeCurrent = directLoadBody.indexOf('DirectVRMUtils.deepDispose(oldVrm.scene)', removeCurrent);
+  const assignNext = directLoadBody.indexOf('this.vrm = nextVrm', disposeCurrent);
   const normalizeNext = directLoadBody.indexOf('DirectVRMUtils.removeUnnecessaryVertices(this.vrm.scene)', assignNext);
   const addNext = directLoadBody.indexOf('this.scene.add(this.vrm.scene)', normalizeNext);
 
+  assert.ok(
+    [loadAsync, nextVrm, stopAction, clearMixer, clearAction, oldVrm, removeCurrent, disposeCurrent, assignNext, normalizeNext, addNext]
+      .every((index) => index !== -1),
+    'comparison replacement lifecycle markers must all exist'
+  );
   assert.ok(loadAsync < nextVrm, 'replacement must start only after the next model loads');
   assert.ok(nextVrm < stopAction && stopAction < clearMixer && clearMixer < clearAction, 'existing animation state must stop before replacement');
-  assert.ok(clearAction < removeCurrent && removeCurrent < assignNext, 'current model must be removed before assigning the next model');
+  assert.ok(clearAction < oldVrm && oldVrm < removeCurrent, 'current model must be captured before scene removal');
+  assert.ok(removeCurrent < disposeCurrent && disposeCurrent < assignNext, 'current model must be disposed before assigning the next model');
   assert.ok(assignNext < normalizeNext && normalizeNext < addNext, 'the next model must be normalized before it is added');
 }
 

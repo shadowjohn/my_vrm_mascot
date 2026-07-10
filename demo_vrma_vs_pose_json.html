@@ -247,7 +247,11 @@
         if (this.action) this.action.stop();
         this.mixer = null;
         this.action = null;
-        if (this.vrm) this.scene.remove(this.vrm.scene);
+        const oldVrm = this.vrm;
+        if (oldVrm) {
+          this.scene.remove(oldVrm.scene);
+          DirectVRMUtils.deepDispose(oldVrm.scene);
+        }
         this.vrm = nextVrm;
         DirectVRMUtils.removeUnnecessaryVertices(this.vrm.scene);
         this.vrm.scene.traverse((obj) => {
@@ -356,6 +360,7 @@
         return await loadComparisonPanes(modelUrl);
       } catch (error) {
         if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+        console.warn('Active comparison model failed; using Alicia:', error);
         return loadComparisonPanes(DEFAULT_CHARACTER.modelUrl);
       }
     }

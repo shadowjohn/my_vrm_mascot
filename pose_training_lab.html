@@ -2950,18 +2950,24 @@
         async function loadTrainingModel(modelUrl) {
           try {
             await state.mascot.load(modelUrl);
+            return modelUrl;
           } catch (error) {
             if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+            console.warn('Active training model failed; using Alicia:', error);
             await state.mascot.load(DEFAULT_CHARACTER.modelUrl);
+            return DEFAULT_CHARACTER.modelUrl;
           }
         }
-        await loadTrainingModel(ACTIVE_VRM_MODEL_URL);
+        const loadedModelUrl = await loadTrainingModel(ACTIVE_VRM_MODEL_URL);
         state.basePosePreset = state.mascot.motion?.getPosePreset?.() || null;
         placeAliciaOnGround(state.mascot);
         configureTrainingCamera(state.mascot);
         bindAliciaBonePicker();
-        setStatus('Alicia 預覽已就緒。請載入影片或校正 JSON。');
+        setStatus(loadedModelUrl !== ACTIVE_VRM_MODEL_URL
+          ? '預覽已改用 Alicia。請載入影片或校正 JSON。'
+          : 'Alicia 預覽已就緒。請載入影片或校正 JSON。');
       } catch (error) {
+        if (typeof state.mascot?.dispose === 'function') state.mascot.dispose();
         state.mascot = null;
         state.previewAdapter = null;
         setStatus(`Alicia 預覽無法使用：${error.message}`, 'error');

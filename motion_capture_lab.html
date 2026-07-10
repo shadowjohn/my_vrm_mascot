@@ -3352,6 +3352,7 @@
             return previewModelUrl;
           } catch (error) {
             if (previewModelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+            console.warn('Active preview model failed; using Alicia:', error);
             await state.mascot.load(DEFAULT_VRM_MODEL_URL);
             return DEFAULT_VRM_MODEL_URL;
           }
@@ -3360,7 +3361,9 @@
           previewModelUrl = await loadPreviewModel(previewModelUrl);
         }
         setPreviewAvailable(true);
-        setStatus('Alicia preview booted. Load a skeleton to export a motion clip.');
+        setStatus(previewModelUrl !== ACTIVE_VRM_MODEL_URL
+          ? 'Active model failed; using Alicia. Load a skeleton to export a motion clip.'
+          : 'Alicia preview booted. Load a skeleton to export a motion clip.');
         syncPreviewToVideoTime({ force: true });
       } catch (error) {
         if (typeof state.mascot?.dispose === 'function') {
