@@ -28,12 +28,21 @@ ROOT Hips
       OFFSET 0.000000 10.000000 0.000000
     }
   }
+  JOINT LeftArm
+  {
+    OFFSET 0.000000 20.000000 0.000000
+    CHANNELS 3 Zrotation Xrotation Yrotation
+    End Site
+    {
+      OFFSET 10.000000 0.000000 0.000000
+    }
+  }
 }
 MOTION
 Frames: 2
 Frame Time: 0.03333333
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 10 0 0
+0 0 0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 10 0 0 0 0 0
 """
 
 COORDINATE_POLICY = (
@@ -113,6 +122,7 @@ def assert_known_bvh_frame(output):
     assert channel_lines == [
         "CHANNELS 6 Xposition Yposition Zposition Xrotation Yrotation Zrotation",
         "CHANNELS 3 Xrotation Yrotation Zrotation",
+        "CHANNELS 3 Xrotation Yrotation Zrotation",
     ], channel_lines
     motion_index = lines.index("MOTION")
     second_frame = [float(value) for value in lines[motion_index + 4].split()]
@@ -121,6 +131,7 @@ def assert_known_bvh_frame(output):
         1.2, -3.4, -2.3,
         -5.406379, -33.640051, -27.990645,
         -39.852429, 35.015791, 36.296038,
+        0.0, 0.0, 0.0,
     ]
     assert len(second_frame) == len(expected), second_frame
     for index, (actual, wanted) in enumerate(zip(second_frame, expected)):

@@ -231,7 +231,7 @@ def export_bvh(armature, path, frame_count):
         frame_start=1,
         frame_end=frame_count,
         rotate_mode="NATIVE",
-        root_transform_only=False,
+        root_transform_only=True,
     )
     if "FINISHED" not in result or not path.is_file():
         raise ValueError(f"Blender could not export BVH: {path}")
