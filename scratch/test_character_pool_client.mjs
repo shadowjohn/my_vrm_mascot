@@ -56,6 +56,30 @@ function testValidCharacterIsReturned() {
   assert.equal(getActiveModelUrl(storage), 'models/mira.vrm');
 }
 
+function testUsesGlobalLocalStorageWhenStorageIsOmitted() {
+  const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const storage = createStorage();
+  const character = { id: 'mira', name: 'Mira', modelUrl: 'models/mira.vrm' };
+
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      writable: true,
+      value: storage,
+    });
+
+    assert.deepEqual(setActiveCharacter(character), character);
+    assert.deepEqual(getActiveCharacter(), character);
+    assert.equal(getActiveModelUrl(), character.modelUrl);
+  } finally {
+    if (originalDescriptor) {
+      Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
+    } else {
+      delete globalThis.localStorage;
+    }
+  }
+}
+
 function testSetNormalizesAndDoesNotPersistMetadata() {
   const storage = createStorage();
   const normalized = setActiveCharacter({
@@ -83,22 +107,26 @@ function testBrokenJsonIsRemovedAndReturnsDefault() {
   assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
 }
 
-function testMissingFieldsAreRemovedAndReturnDefault() {
-  const storage = createStoredCharacter('{}');
+function testInvalidRequiredFieldsAreRemovedAndReturnDefault() {
+  const valid = { id: 'mira', name: 'Mira', modelUrl: 'models/mira.vrm' };
+  const cases = [
+    ['id', 'missing'],
+    ['id', 'blank'],
+    ['name', 'missing'],
+    ['name', 'blank'],
+    ['modelUrl', 'missing'],
+    ['modelUrl', 'blank'],
+  ];
 
-  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
-  assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
-}
+  for (const [field, state] of cases) {
+    const character = { ...valid };
+    if (state === 'missing') delete character[field];
+    else character[field] = '   ';
+    const storage = createStoredCharacter(JSON.stringify(character));
 
-function testBlankNameIsRemovedAndReturnsDefault() {
-  const storage = createStoredCharacter(JSON.stringify({
-    id: 'mira',
-    name: '   ',
-    modelUrl: 'models/mira.vrm',
-  }));
-
-  assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER);
-  assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false);
+    assert.equal(getActiveCharacter(storage), DEFAULT_CHARACTER, `${state} ${field}`);
+    assert.equal(storage.has(ACTIVE_CHARACTER_STORAGE_KEY), false, `${state} ${field}`);
+  }
 }
 
 function testInvalidSetThrows() {
@@ -118,10 +146,10 @@ function testInvalidSetThrows() {
 const tests = [
   testEmptyStorageReturnsFrozenDefault,
   testValidCharacterIsReturned,
+  testUsesGlobalLocalStorageWhenStorageIsOmitted,
   testSetNormalizesAndDoesNotPersistMetadata,
   testBrokenJsonIsRemovedAndReturnsDefault,
-  testMissingFieldsAreRemovedAndReturnDefault,
-  testBlankNameIsRemovedAndReturnsDefault,
+  testInvalidRequiredFieldsAreRemovedAndReturnDefault,
   testInvalidSetThrows,
 ];
 
