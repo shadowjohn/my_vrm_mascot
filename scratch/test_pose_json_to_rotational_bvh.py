@@ -30,19 +30,33 @@ ROOT Hips
   }
   JOINT LeftArm
   {
-    OFFSET 0.000000 20.000000 0.000000
+    OFFSET 10.000000 0.000000 0.000000
+    CHANNELS 3 Zrotation Xrotation Yrotation
+    JOINT LeftForeArm
+    {
+      OFFSET 10.000000 0.000000 0.000000
+      CHANNELS 3 Zrotation Xrotation Yrotation
+      End Site
+      {
+        OFFSET 5.000000 0.000000 0.000000
+      }
+    }
+  }
+  JOINT RightArm
+  {
+    OFFSET -10.000000 0.000000 0.000000
     CHANNELS 3 Zrotation Xrotation Yrotation
     End Site
     {
-      OFFSET 10.000000 0.000000 0.000000
+      OFFSET -10.000000 0.000000 0.000000
     }
   }
 }
 MOTION
 Frames: 2
 Frame Time: 0.03333333
-0 0 0 0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 10 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 10 0 0 0 0 0 0 0 0 0 0 0
 """
 
 COORDINATE_POLICY = (
@@ -89,6 +103,16 @@ def pose_payload():
                     0.9018725752830505,
                 ]},
             ],
+            "leftUpperArm": [
+                {"time_ms": 0, "rot": [0, 0, 0, 1]},
+                {"time_ms": 33, "rot": [0.18, -0.31, 0.42, 0.83]},
+                {"time_ms": 67, "rot": [-0.23, 0.37, -0.16, 0.88]},
+            ],
+            "leftLowerArm": [
+                {"time_ms": 0, "rot": [0, 0, 0, 1]},
+                {"time_ms": 33, "rot": [-0.27, 0.14, 0.33, 0.89]},
+                {"time_ms": 67, "rot": [0.31, -0.19, 0.28, 0.88]},
+            ],
         },
         "hips_position": [
             {"time_ms": 0, "pos": [0, 0, 0]},
@@ -123,19 +147,22 @@ def assert_known_bvh_frame(output):
         "CHANNELS 6 Xposition Yposition Zposition Xrotation Yrotation Zrotation",
         "CHANNELS 3 Xrotation Yrotation Zrotation",
         "CHANNELS 3 Xrotation Yrotation Zrotation",
+        "CHANNELS 3 Xrotation Yrotation Zrotation",
+        "CHANNELS 3 Xrotation Yrotation Zrotation",
     ], channel_lines
     motion_index = lines.index("MOTION")
     second_frame = [float(value) for value in lines[motion_index + 4].split()]
     # Blender-independent oracle: q_bvh=(x,-z,y,w), then intrinsic XYZ decomposition.
-    expected = [
+    expected_prefix = [
         1.2, -3.4, -2.3,
         -5.406379, -33.640051, -27.990645,
         -39.852429, 35.015791, 36.296038,
-        0.0, 0.0, 0.0,
     ]
-    assert len(second_frame) == len(expected), second_frame
-    for index, (actual, wanted) in enumerate(zip(second_frame, expected)):
+    assert len(second_frame) == 18, second_frame
+    for index, (actual, wanted) in enumerate(zip(second_frame, expected_prefix)):
         assert math.isclose(actual, wanted, abs_tol=0.0001), (second_frame, index, actual, wanted)
+    assert all(abs(value) > 0.001 for value in second_frame[9:15]), second_frame
+    assert all(abs(value) < 0.0001 for value in second_frame[15:]), second_frame
 
 
 def main():
@@ -155,7 +182,7 @@ def main():
         assert payload["referenceFrames"] == 2
         assert payload["referenceHasNonZeroRotation"] is True
         assert payload["exportedFrames"] == 3
-        assert payload["mappedBones"] == 2
+        assert payload["mappedBones"] == 4
         assert payload["rootChannelLines"] == 1
         assert payload["childChannelsAreRotationsOnly"] is True
         assert payload["hasNonZeroRotation"] is True

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 
 COORDINATE_POLICY = (
@@ -52,7 +52,7 @@ def reset_scene():
     bpy.ops.object.delete(use_global=False)
 
 
-def import_bvh(path):
+def import_bvh(path, axis_forward="-Z", axis_up="Y"):
     reset_scene()
     result = bpy.ops.import_anim.bvh(
         filepath=str(path),
@@ -63,8 +63,8 @@ def import_bvh(path):
         update_scene_fps=False,
         update_scene_duration=True,
         rotate_mode="NATIVE",
-        axis_forward="-Z",
-        axis_up="Y",
+        axis_forward=axis_forward,
+        axis_up=axis_up,
     )
     if "FINISHED" not in result:
         raise ValueError(f"Blender could not import BVH: {path}")
@@ -207,17 +207,33 @@ def select_armature(armature):
     bpy.context.view_layer.objects.active = armature
 
 
+def bvh_channel_transform(bone):
+    rest_inverse = bone.bone.matrix_local.inverted()
+    if bone.parent:
+        transform = (
+            bone.parent.bone.matrix_local
+            @ bone.parent.matrix.inverted()
+            @ bone.matrix
+            @ rest_inverse
+        )
+    else:
+        transform = bone.matrix @ rest_inverse
+    head = bone.bone.head_local
+    return Matrix.Translation(-head) @ transform @ Matrix.Translation(head)
+
+
 def capture_pose(armature, frames, bone_names):
     captured = {}
     for frame in frames:
         bpy.context.scene.frame_set(frame)
         bpy.context.view_layer.update()
+        hips = armature.pose.bones["Hips"]
         captured[frame] = {
             "rotations": {
-                name: tuple(armature.pose.bones[name].matrix_basis.to_quaternion())
+                name: tuple(bvh_channel_transform(armature.pose.bones[name]).to_quaternion())
                 for name in bone_names
             },
-            "hips": tuple(armature.pose.bones["Hips"].location),
+            "hips": tuple(bvh_channel_transform(hips).to_translation() + hips.bone.head),
         }
     return captured
 
@@ -263,7 +279,7 @@ def bvh_structure(path):
 
 
 def validate_round_trip(path, expected, sample_frames, mapped):
-    armature = import_bvh(path)
+    armature = import_bvh(path, axis_forward="Y", axis_up="Z")
     errors = []
     root_errors = []
     has_non_zero = False
@@ -271,11 +287,13 @@ def validate_round_trip(path, expected, sample_frames, mapped):
         bpy.context.scene.frame_set(frame)
         bpy.context.view_layer.update()
         for name in mapped:
-            actual = tuple(armature.pose.bones[name].matrix_basis.to_quaternion())
+            actual = tuple(bvh_channel_transform(armature.pose.bones[name]).to_quaternion())
             error = angular_error_degrees(expected[frame]["rotations"][name], actual)
             errors.append(error)
             has_non_zero = has_non_zero or Quaternion(actual).angle > 1e-6
-        root_errors.append(vector_error(expected[frame]["hips"], tuple(armature.pose.bones["Hips"].location)))
+        hips = armature.pose.bones["Hips"]
+        actual_hips = bvh_channel_transform(hips).to_translation() + hips.bone.head
+        root_errors.append(vector_error(expected[frame]["hips"], actual_hips))
     return {
         "maxAngularErrorDegrees": max(errors, default=0),
         "maxRootError": max(root_errors, default=0),
