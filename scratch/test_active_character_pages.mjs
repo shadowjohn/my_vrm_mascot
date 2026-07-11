@@ -55,6 +55,14 @@ function testCharacterActivationIsExplicit() {
   assert.match(initBody, /showError/);
 }
 
+function testCharacterPoolNormalizesVRM0Orientation() {
+  const loadBody = getFunctionBody(html, 'loadModel');
+  const normalizeVrm0 = loadBody.indexOf('VRMUtils.rotateVRM0(this.vrm)');
+
+  assert.ok(normalizeVrm0 !== -1, 'Character Pool must normalize VRM 0 orientation');
+  assert.doesNotMatch(loadBody, /this\.vrm\.scene\.rotation\.y\s*=\s*Math\.PI/);
+}
+
 function testStaleSelectionCannotUpdateUi() {
   const selectBody = getFunctionBody(html, 'selectCharacter');
   const guard = 'if (selectionToken !== selectionVersion) return;';
@@ -260,6 +268,7 @@ function testCompareKeepsBothPanesOnOneModel() {
 }
 
 testCharacterActivationIsExplicit();
+testCharacterPoolNormalizesVRM0Orientation();
 testStaleSelectionCannotUpdateUi();
 testPreviewLoadCommitsOnlyLatestGeneration();
 testPrimaryPagesUseActiveCharacter();

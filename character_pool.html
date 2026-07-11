@@ -303,9 +303,9 @@
         const gltf = await loader.loadAsync(url);
         if (loadGeneration !== this.loadGeneration) return false;
         this.vrm = gltf.userData.vrm;
+        VRMUtils.rotateVRM0(this.vrm);
         VRMUtils.removeUnnecessaryVertices(this.vrm.scene);
         this.vrm.scene.traverse((obj) => { obj.frustumCulled = false; });
-        this.vrm.scene.rotation.y = Math.PI;
         this.scene.add(this.vrm.scene);
         return true;
       }
