@@ -1,0 +1,165 @@
+import json
+import struct
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.inspect_vrm import inspect_vrm
+
+
+JSON_CHUNK = 0x4E4F534A
+
+
+def write_glb(path, document, chunk_type=JSON_CHUNK):
+    payload = json.dumps(document, separators=(",", ":")).encode("utf-8")
+    payload += b" " * (-len(payload) % 4)
+    chunk = struct.pack("<II", len(payload), chunk_type) + payload
+    path.write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(chunk)) + chunk)
+
+
+def vrm1_fixture():
+    return {
+        "asset": {"version": "2.0"},
+        "nodes": [{"name": "hips"}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+        "materials": [{}],
+        "textures": [{"source": 0}],
+        "images": [{"uri": "body.png"}],
+        "accessors": [{"min": [-0.2, 0.0, -0.1], "max": [0.2, 1.2, 0.1]}],
+        "extensions": {
+            "VRMC_vrm": {
+                "specVersion": "1.0",
+                "humanoid": {"humanBones": {"hips": {"node": 0}}},
+                "expressions": {
+                    "preset": {"happy": {"morphTargetBinds": [{}]}}
+                },
+            },
+            "VRMC_springBone": {
+                "specVersion": "1.0",
+                "colliders": [{"node": 0}],
+                "colliderGroups": [{"name": "Body", "colliders": [0]}],
+                "springs": [
+                    {
+                        "name": "Tail",
+                        "joints": [{"node": 0}],
+                        "colliderGroups": [0],
+                    }
+                ],
+            },
+        },
+    }
+
+
+def vrm0_fixture():
+    return {
+        "asset": {"version": "2.0"},
+        "nodes": [{"name": "hips"}],
+        "meshes": [],
+        "extensions": {
+            "VRM": {
+                "specVersion": "0.0",
+                "humanoid": {"humanBones": [{"bone": "hips", "node": 0}]},
+                "blendShapeMaster": {
+                    "blendShapeGroups": [
+                        {"name": "Joy", "presetName": "JOY", "binds": []}
+                    ]
+                },
+                "secondaryAnimation": {
+                    "boneGroups": [{"comment": "Tail", "bones": [0]}],
+                    "colliderGroups": [{"node": 0, "colliders": [{}]}],
+                },
+            }
+        },
+    }
+
+
+def assert_raises_value_error(path, message):
+    try:
+        inspect_vrm(path)
+    except ValueError as error:
+        assert message in str(error), error
+    else:
+        raise AssertionError(f"Expected ValueError containing {message!r}")
+
+
+def main():
+    with TemporaryDirectory() as directory:
+        directory = Path(directory)
+        vrm1_path = directory / "one.vrm"
+        vrm0_path = directory / "zero.vrm"
+        write_glb(vrm1_path, vrm1_fixture())
+        write_glb(vrm0_path, vrm0_fixture())
+
+        one = inspect_vrm(vrm1_path)
+        assert one["vrmVersion"] == "1.0"
+        assert one["humanoidBones"] == {"hips": "hips"}
+        assert one["expressionPresets"] == {"happy": 1}
+        assert one["springBone"] == {
+            "springs": 1,
+            "joints": 1,
+            "colliders": 1,
+            "colliderGroups": 1,
+            "names": ["Tail"],
+        }
+        assert one["bounds"]["height"] == 1.2
+        assert one["bytes"] == vrm1_path.stat().st_size
+        assert one["counts"] == {
+            "nodes": 1,
+            "meshes": 1,
+            "materials": 1,
+            "textures": 1,
+            "images": 1,
+        }
+
+        zero = inspect_vrm(vrm0_path)
+        assert zero["vrmVersion"] == "0.0"
+        assert zero["humanoidBones"] == {"hips": "hips"}
+        assert zero["expressionPresets"] == {"joy": 0}
+        assert zero["springBone"]["names"] == ["Tail"]
+
+        invalid_header = directory / "invalid.vrm"
+        invalid_header.write_bytes(b"not a glb")
+        assert_raises_value_error(invalid_header, "Invalid GLB header")
+
+        no_json = directory / "no-json.vrm"
+        write_glb(no_json, {}, chunk_type=0x004E4942)
+        assert_raises_value_error(no_json, "GLB JSON chunk not found")
+
+        not_vrm = directory / "not-vrm.vrm"
+        write_glb(not_vrm, {"asset": {"version": "2.0"}})
+        assert_raises_value_error(not_vrm, "VRM extension not found")
+
+        single = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "inspect_vrm.py"), str(vrm1_path)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        assert json.loads(single.stdout)["vrmVersion"] == "1.0"
+
+        report = directory / "report.json"
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "inspect_vrm.py"),
+                str(vrm1_path),
+                str(vrm0_path),
+                "--output",
+                str(report),
+            ],
+            check=True,
+        )
+        comparison = json.loads(report.read_text(encoding="utf-8"))
+        assert comparison["left"]["vrmVersion"] == "1.0"
+        assert comparison["right"]["vrmVersion"] == "0.0"
+
+    print("PASS test_nanachi_vrm")
+
+
+if __name__ == "__main__":
+    main()

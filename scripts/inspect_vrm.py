@@ -1,0 +1,171 @@
+import argparse
+import json
+import struct
+from pathlib import Path
+
+
+JSON_CHUNK = 0x4E4F534A
+
+
+def read_glb_json(path):
+    path = Path(path)
+    raw = path.read_bytes()
+    if len(raw) < 12:
+        raise ValueError(f"Invalid GLB header: {path}")
+
+    magic, version, length = struct.unpack_from("<4sII", raw, 0)
+    if magic != b"glTF" or version != 2 or length != len(raw):
+        raise ValueError(f"Invalid GLB header: {path}")
+
+    offset = 12
+    while offset < len(raw):
+        if offset + 8 > len(raw):
+            raise ValueError(f"Invalid GLB chunk: {path}")
+        size, chunk_type = struct.unpack_from("<II", raw, offset)
+        offset += 8
+        end = offset + size
+        if end > len(raw):
+            raise ValueError(f"Invalid GLB chunk: {path}")
+        if chunk_type == JSON_CHUNK:
+            try:
+                return json.loads(raw[offset:end].decode("utf-8").rstrip(" \t\r\n\0"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise ValueError(f"Invalid GLB JSON chunk: {path}") from error
+        offset = end
+
+    raise ValueError(f"GLB JSON chunk not found: {path}")
+
+
+def _node_name(document, index):
+    nodes = document.get("nodes", [])
+    if not isinstance(index, int) or not 0 <= index < len(nodes):
+        raise ValueError(f"Invalid humanoid node index: {index}")
+    return nodes[index].get("name") or f"node_{index}"
+
+
+def _bounds(document):
+    accessors = document.get("accessors", [])
+    positions = {
+        primitive.get("attributes", {}).get("POSITION")
+        for mesh in document.get("meshes", [])
+        for primitive in mesh.get("primitives", [])
+    }
+    pairs = [
+        (accessors[index].get("min"), accessors[index].get("max"))
+        for index in positions
+        if isinstance(index, int) and 0 <= index < len(accessors)
+    ]
+    pairs = [pair for pair in pairs if all(len(value or []) >= 3 for value in pair)]
+    if not pairs:
+        return {"min": None, "max": None, "height": None}
+
+    minimum = [min(pair[0][axis] for pair in pairs) for axis in range(3)]
+    maximum = [max(pair[1][axis] for pair in pairs) for axis in range(3)]
+    return {"min": minimum, "max": maximum, "height": maximum[1] - minimum[1]}
+
+
+def _vrm1_summary(document, vrm):
+    human_bones = vrm.get("humanoid", {}).get("humanBones", {})
+    humanoid = {
+        bone: _node_name(document, binding.get("node"))
+        for bone, binding in human_bones.items()
+    }
+    presets = vrm.get("expressions", {}).get("preset", {})
+    expressions = {
+        name: len(expression.get("morphTargetBinds", []))
+        for name, expression in presets.items()
+    }
+
+    spring = document.get("extensions", {}).get("VRMC_springBone", {})
+    springs = spring.get("springs", [])
+    return humanoid, expressions, {
+        "springs": len(springs),
+        "joints": sum(len(item.get("joints", [])) for item in springs),
+        "colliders": len(spring.get("colliders", [])),
+        "colliderGroups": len(spring.get("colliderGroups", [])),
+        "names": [item["name"] for item in springs if item.get("name")],
+    }
+
+
+def _vrm0_summary(document, vrm):
+    humanoid = {
+        binding["bone"]: _node_name(document, binding.get("node"))
+        for binding in vrm.get("humanoid", {}).get("humanBones", [])
+        if binding.get("bone")
+    }
+    groups = vrm.get("blendShapeMaster", {}).get("blendShapeGroups", [])
+    expressions = {
+        (group.get("presetName") or group.get("name", "")).lower(): len(
+            group.get("binds", [])
+        )
+        for group in groups
+        if group.get("presetName") or group.get("name")
+    }
+
+    secondary = vrm.get("secondaryAnimation", {})
+    springs = secondary.get("boneGroups", [])
+    collider_groups = secondary.get("colliderGroups", [])
+    return humanoid, expressions, {
+        "springs": len(springs),
+        "joints": sum(len(item.get("bones", [])) for item in springs),
+        "colliders": sum(len(item.get("colliders", [])) for item in collider_groups),
+        "colliderGroups": len(collider_groups),
+        "names": [
+            item.get("comment") or item.get("name")
+            for item in springs
+            if item.get("comment") or item.get("name")
+        ],
+    }
+
+
+def inspect_vrm(path):
+    path = Path(path)
+    document = read_glb_json(path)
+    extensions = document.get("extensions", {})
+    if "VRMC_vrm" in extensions:
+        version = "1.0"
+        humanoid, expressions, spring = _vrm1_summary(
+            document, extensions["VRMC_vrm"]
+        )
+    elif "VRM" in extensions:
+        version = "0.0"
+        humanoid, expressions, spring = _vrm0_summary(document, extensions["VRM"])
+    else:
+        raise ValueError(f"VRM extension not found: {path}")
+
+    return {
+        "vrmVersion": version,
+        "bytes": path.stat().st_size,
+        "counts": {
+            name: len(document.get(name, []))
+            for name in ("nodes", "meshes", "materials", "textures", "images")
+        },
+        "humanoidBones": humanoid,
+        "expressionPresets": expressions,
+        "springBone": spring,
+        "bounds": _bounds(document),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Inspect VRM metadata")
+    parser.add_argument("models", nargs="+", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if len(args.models) not in (1, 2):
+        parser.error("provide one or two VRM files")
+
+    summaries = [inspect_vrm(path) for path in args.models]
+    result = summaries[0] if len(summaries) == 1 else {
+        "left": summaries[0],
+        "right": summaries[1],
+    }
+    output = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(output, encoding="utf-8")
+    else:
+        print(output, end="")
+
+
+if __name__ == "__main__":
+    main()
