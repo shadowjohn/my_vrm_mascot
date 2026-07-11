@@ -96,7 +96,20 @@ def vrm1_fixture():
     return {
         "asset": {"version": "2.0"},
         "nodes": [{"name": "hips"}],
-        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+        "meshes": [
+            {
+                "primitives": [
+                    {
+                        "attributes": {"POSITION": 0},
+                        "targets": [{"POSITION": 0}, {"NORMAL": 0}],
+                    },
+                    {
+                        "attributes": {"POSITION": 0},
+                        "targets": [{"POSITION": 0}],
+                    },
+                ]
+            }
+        ],
         "materials": [{}],
         "textures": [{"source": 0}],
         "images": [{"uri": "body.png"}],
@@ -1070,6 +1083,8 @@ def main():
             "materials": 1,
             "textures": 1,
             "images": 1,
+            "primitives": 2,
+            "morphTargets": 3,
         }
 
         zero = inspect_vrm(vrm0_path)
@@ -1077,6 +1092,8 @@ def main():
         assert zero["humanoidBones"] == {"hips": "hips"}
         assert zero["expressionPresets"] == {"joy": 0}
         assert zero["springBone"]["names"] == ["Tail"]
+        assert zero["counts"]["primitives"] == 0
+        assert zero["counts"]["morphTargets"] == 0
 
         invalid_header = directory / "invalid.vrm"
         invalid_header.write_bytes(b"not a glb")
@@ -1117,6 +1134,52 @@ def main():
         malformed_vrm0 = directory / "malformed-vrm0.vrm"
         write_glb(malformed_vrm0, {"extensions": {"VRM": None}})
         assert_raises_value_error(malformed_vrm0, "VRM extension must be an object")
+
+        malformed_meshes = directory / "malformed-meshes.vrm"
+        document = vrm1_fixture()
+        document["meshes"] = {}
+        write_glb(malformed_meshes, document)
+        assert_raises_value_error(malformed_meshes, "GLB meshes must be an array")
+
+        malformed_mesh = directory / "malformed-mesh.vrm"
+        document = vrm1_fixture()
+        document["meshes"] = [None]
+        write_glb(malformed_mesh, document)
+        assert_raises_value_error(malformed_mesh, "GLB mesh 0 must be an object")
+
+        malformed_primitives = directory / "malformed-primitives.vrm"
+        document = vrm1_fixture()
+        document["meshes"][0]["primitives"] = {}
+        write_glb(malformed_primitives, document)
+        assert_raises_value_error(
+            malformed_primitives, "GLB mesh 0 primitives must be an array"
+        )
+
+        malformed_primitive = directory / "malformed-primitive.vrm"
+        document = vrm1_fixture()
+        document["meshes"][0]["primitives"] = [None]
+        write_glb(malformed_primitive, document)
+        assert_raises_value_error(
+            malformed_primitive, "GLB mesh 0 primitive 0 must be an object"
+        )
+
+        malformed_targets = directory / "malformed-targets.vrm"
+        document = vrm1_fixture()
+        document["meshes"][0]["primitives"][0]["targets"] = {}
+        write_glb(malformed_targets, document)
+        assert_raises_value_error(
+            malformed_targets,
+            "GLB mesh 0 primitive 0 targets must be an array",
+        )
+
+        malformed_target = directory / "malformed-target.vrm"
+        document = vrm1_fixture()
+        document["meshes"][0]["primitives"][0]["targets"] = [None]
+        write_glb(malformed_target, document)
+        assert_raises_value_error(
+            malformed_target,
+            "GLB mesh 0 primitive 0 target 0 must be an object",
+        )
 
         missing_vrm1_version = directory / "missing-vrm1-version.vrm"
         document = vrm1_fixture()

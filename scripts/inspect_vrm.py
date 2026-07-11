@@ -50,12 +50,49 @@ def _node_name(document, index):
     return nodes[index].get("name") or f"node_{index}"
 
 
-def _bounds(document):
+def _mesh_structure(document, path):
+    meshes = document.get("meshes", [])
+    if not isinstance(meshes, list):
+        raise ValueError(f"GLB meshes must be an array: {path}")
+
+    primitives = []
+    morph_targets = 0
+    for mesh_index, mesh in enumerate(meshes):
+        if not isinstance(mesh, Mapping):
+            raise ValueError(f"GLB mesh {mesh_index} must be an object: {path}")
+        mesh_primitives = mesh.get("primitives", [])
+        if not isinstance(mesh_primitives, list):
+            raise ValueError(
+                f"GLB mesh {mesh_index} primitives must be an array: {path}"
+            )
+        for primitive_index, primitive in enumerate(mesh_primitives):
+            if not isinstance(primitive, Mapping):
+                raise ValueError(
+                    f"GLB mesh {mesh_index} primitive {primitive_index} "
+                    f"must be an object: {path}"
+                )
+            targets = primitive.get("targets", [])
+            if not isinstance(targets, list):
+                raise ValueError(
+                    f"GLB mesh {mesh_index} primitive {primitive_index} "
+                    f"targets must be an array: {path}"
+                )
+            for target_index, target in enumerate(targets):
+                if not isinstance(target, Mapping):
+                    raise ValueError(
+                        f"GLB mesh {mesh_index} primitive {primitive_index} "
+                        f"target {target_index} must be an object: {path}"
+                    )
+            primitives.append(primitive)
+            morph_targets += len(targets)
+    return len(meshes), primitives, morph_targets
+
+
+def _bounds(document, primitives):
     accessors = document.get("accessors", [])
     positions = {
         primitive.get("attributes", {}).get("POSITION")
-        for mesh in document.get("meshes", [])
-        for primitive in mesh.get("primitives", [])
+        for primitive in primitives
     }
     pairs = [
         (accessors[index].get("min"), accessors[index].get("max"))
@@ -128,6 +165,7 @@ def _vrm0_summary(document, vrm):
 def inspect_vrm(path):
     path = Path(path)
     document = read_glb_json(path)
+    mesh_count, primitives, morph_targets = _mesh_structure(document, path)
     extensions = document.get("extensions", {})
     if not isinstance(extensions, Mapping):
         raise ValueError(f"GLB extensions must be an object: {path}")
@@ -158,13 +196,18 @@ def inspect_vrm(path):
         "vrmVersion": version,
         "bytes": path.stat().st_size,
         "counts": {
-            name: len(document.get(name, []))
-            for name in ("nodes", "meshes", "materials", "textures", "images")
+            "nodes": len(document.get("nodes", [])),
+            "meshes": mesh_count,
+            "materials": len(document.get("materials", [])),
+            "textures": len(document.get("textures", [])),
+            "images": len(document.get("images", [])),
+            "primitives": len(primitives),
+            "morphTargets": morph_targets,
         },
         "humanoidBones": humanoid,
         "expressionPresets": expressions,
         "springBone": spring,
-        "bounds": _bounds(document),
+        "bounds": _bounds(document, primitives),
     }
 
 
