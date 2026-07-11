@@ -1,3 +1,4 @@
+import argparse
 import json
 import struct
 import subprocess
@@ -13,6 +14,9 @@ from scripts.inspect_vrm import inspect_vrm
 
 
 JSON_CHUNK = 0x4E4F534A
+BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe")
+SOURCE = ROOT / "local_assets" / "characters" / "nanachi-source" / "nanachi_relinked.blend"
+BUILDER = ROOT / "scripts" / "build_nanachi_vrm.py"
 
 
 def write_glb(path, document, chunk_type=JSON_CHUNK):
@@ -87,7 +91,51 @@ def assert_raises_value_error(path, message):
         raise AssertionError(f"Expected ValueError containing {message!r}")
 
 
+def run_integration():
+    output_dir = SOURCE.parent
+    output_blend = output_dir / "nanachi_vrm_source.blend"
+    report = output_dir / "conversion_report.json"
+    output_blend.unlink(missing_ok=True)
+    report.unlink(missing_ok=True)
+    result = subprocess.run(
+        [
+            str(BLENDER),
+            "--background",
+            str(SOURCE),
+            "--python",
+            str(BUILDER),
+            "--",
+            "--prepare-only",
+            "--output-blend",
+            str(output_blend),
+            "--report",
+            str(report),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert report.is_file(), result.stdout + result.stderr
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    assert payload["ok"] is True
+    assert 1.15 <= payload["bounds"]["height"] <= 1.25
+    assert abs(payload["bounds"]["min"][2]) <= 0.01
+    assert payload["tPose"]["maxArmHorizontalErrorDegrees"] <= 5
+    assert payload["tPose"]["maxElbowBendDegrees"] <= 5
+    assert payload["tPose"]["maxLegVerticalErrorDegrees"] <= 8
+    assert payload["tPose"]["maxPoseBakeError"] <= 0.0001
+    assert payload["shapeKeys"]["body"] == ["Basis", "smile", "Key 2"]
+    assert payload["sourceSha256Before"] == payload["sourceSha256After"]
+    assert output_blend.is_file()
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--integration", action="store_true")
+    args = parser.parse_args()
+
     with TemporaryDirectory() as directory:
         directory = Path(directory)
         vrm1_path = directory / "one.vrm"
@@ -232,6 +280,9 @@ def main():
             assert rejected.returncode != 0
             assert "--output must not overwrite an input file" in rejected.stderr
             assert all(path.read_bytes() == data for path, data in original_bytes.items())
+
+    if args.integration:
+        run_integration()
 
     print("PASS test_nanachi_vrm")
 

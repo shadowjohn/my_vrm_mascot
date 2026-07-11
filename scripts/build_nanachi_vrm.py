@@ -1,0 +1,484 @@
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+
+
+IK_CONTROLS = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
+HUMANOID_MAP = {
+    "hips": "spine",
+    "spine": "spine.001",
+    "chest": "spine.002",
+    "upper_chest": "spine.003",
+    "neck": "neck",
+    "head": "head",
+    "left_eye": "eye.L",
+    "right_eye": "eye.R",
+    "left_shoulder": "shoulder.L",
+    "right_shoulder": "shoulder.R",
+    "left_upper_arm": "elbow.L",
+    "right_upper_arm": "elbow.R",
+    "left_lower_arm": "arm.L",
+    "right_lower_arm": "arm.R",
+    "left_hand": "hand.L",
+    "right_hand": "hand.R",
+    "left_upper_leg": "thigh.L",
+    "right_upper_leg": "thigh.R",
+    "left_lower_leg": "foot.L",
+    "right_lower_leg": "foot.R",
+    "left_foot": "top.L",
+    "right_foot": "top.R",
+    "left_toes": "top2.L",
+    "right_toes": "top2.R",
+    "left_thumb_metacarpal": "thumb1.L",
+    "left_thumb_proximal": "thumb2.L",
+    "right_thumb_metacarpal": "thumb1.R",
+    "right_thumb_proximal": "thumb2.R",
+}
+for side, suffix in (("left", "L"), ("right", "R")):
+    for finger, number in (("index", 1), ("middle", 2), ("ring", 3), ("little", 4)):
+        HUMANOID_MAP[f"{side}_{finger}_proximal"] = f"finger{number}1.{suffix}"
+        HUMANOID_MAP[f"{side}_{finger}_intermediate"] = f"finger{number}2.{suffix}"
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Prepare the Nanachi VRM source blend")
+    parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--output-blend", required=True, type=Path)
+    parser.add_argument("--report", required=True, type=Path)
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    args = parser.parse_args(argv)
+    if not args.prepare_only:
+        parser.error("only --prepare-only is implemented")
+    return args
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def update_scene():
+    bpy.context.view_layer.update()
+    bpy.context.evaluated_depsgraph_get().update()
+
+
+def mesh_objects():
+    return sorted((obj for obj in bpy.data.objects if obj.type == "MESH"), key=lambda obj: obj.name)
+
+
+def shape_key_names(obj):
+    if not obj.data.shape_keys:
+        return []
+    return [key.name for key in obj.data.shape_keys.key_blocks]
+
+
+def zero_shape_keys(objects):
+    for obj in objects:
+        if obj.data.shape_keys:
+            for key in obj.data.shape_keys.key_blocks:
+                key.value = 0.0
+    update_scene()
+
+
+def validate_source(source, armature, objects):
+    if armature.type != "ARMATURE":
+        raise RuntimeError("source contract failed: Armature must be an armature object")
+    body = bpy.data.objects.get("body")
+    if body is None or body.type != "MESH":
+        raise RuntimeError("source contract failed: missing mesh object body")
+    if shape_key_names(body) != ["Basis", "smile", "Key 2"]:
+        raise RuntimeError("source contract failed: body shape keys must be Basis, smile, Key 2")
+
+    bone_names = set(armature.data.bones.keys())
+    missing_bones = sorted(set(HUMANOID_MAP.values()) - bone_names)
+    if missing_bones:
+        raise RuntimeError(f"source contract failed: missing mapped bones: {missing_bones}")
+    missing_controls = sorted(IK_CONTROLS - bone_names)
+    if missing_controls:
+        raise RuntimeError(f"source contract failed: missing IK controls: {missing_controls}")
+
+    if len(objects) != 17:
+        raise RuntimeError(f"source contract failed: expected 17 meshes, found {len(objects)}")
+    for obj in objects:
+        modifiers = [modifier for modifier in obj.modifiers if modifier.type == "ARMATURE"]
+        if obj.parent != armature or len(modifiers) != 1 or modifiers[0].object != armature:
+            raise RuntimeError(
+                f"source contract failed: {obj.name} must be parented to Armature with one Armature modifier"
+            )
+
+    unavailable = []
+    for image in bpy.data.images:
+        path = Path(bpy.path.abspath(image.filepath)) if image.filepath else None
+        if image.packed_file is None and (path is None or not path.is_file()):
+            unavailable.append(image.name)
+    if unavailable:
+        raise RuntimeError(f"source contract failed: unavailable images: {sorted(unavailable)}")
+
+    weighted_helpers = {}
+    for name in ("arm.L.001", "arm.R.001"):
+        group = body.vertex_groups.get(name)
+        count = 0
+        if group:
+            count = sum(
+                1
+                for vertex in body.data.vertices
+                if any(item.group == group.index and item.weight > 0.0 for item in vertex.groups)
+            )
+        weighted_helpers[name] = count
+    expected = {"arm.L.001": 1708, "arm.R.001": 2318}
+    if weighted_helpers != expected:
+        raise RuntimeError(f"source contract failed: weighted helper counts changed: {weighted_helpers}")
+
+def clear_animation_and_scene(armature, objects):
+    for obj in list(bpy.data.objects):
+        if obj != armature and obj not in objects:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    for obj in [armature, *objects]:
+        obj.animation_data_clear()
+        if getattr(obj, "data", None):
+            obj.data.animation_data_clear()
+        if obj.type == "MESH" and obj.data.shape_keys:
+            obj.data.shape_keys.animation_data_clear()
+    for action in list(bpy.data.actions):
+        bpy.data.actions.remove(action)
+
+    removed = []
+    for pose_bone in armature.pose.bones:
+        for constraint in list(pose_bone.constraints):
+            if constraint.type in {"IK", "COPY_ROTATION"}:
+                removed.append((pose_bone.name, constraint.name, constraint.type))
+                pose_bone.constraints.remove(constraint)
+    if len(removed) != 10:
+        raise RuntimeError(f"source contract failed: expected 10 IK/copy-rotation constraints, found {len(removed)}")
+    for pose_bone in armature.pose.bones:
+        pose_bone.matrix_basis.identity()
+    zero_shape_keys(objects)
+
+
+def activate_object(obj):
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+
+
+def apply_pre_armature_modifiers(objects):
+    for obj in objects:
+        if obj.name == "NurbsPath.004" and shape_key_names(obj) == ["Basis"]:
+            obj.shape_key_remove(obj.data.shape_keys.key_blocks[0])
+        while obj.modifiers and obj.modifiers[0].type != "ARMATURE":
+            activate_object(obj)
+            name = obj.modifiers[0].name
+            result = bpy.ops.object.modifier_apply(modifier=name)
+            if "FINISHED" not in result:
+                raise RuntimeError(f"failed to apply modifier {obj.name}:{name}")
+            update_scene()
+
+
+def align_pose_bone(armature, bone_name, target_world_direction):
+    pose_bone = armature.pose.bones[bone_name]
+    head = armature.matrix_world @ pose_bone.head
+    tail = armature.matrix_world @ pose_bone.tail
+    direction = tail - head
+    if direction.length == 0.0:
+        raise RuntimeError(f"cannot align zero-length bone: {bone_name}")
+    rotation = direction.normalized().rotation_difference(Vector(target_world_direction).normalized())
+    pivot = Matrix.Translation(head)
+    pose_bone.matrix = armature.matrix_world.inverted_safe() @ (
+        pivot
+        @ rotation.to_matrix().to_4x4()
+        @ pivot.inverted_safe()
+        @ armature.matrix_world
+        @ pose_bone.matrix
+    )
+    update_scene()
+
+
+def pose_t(armature):
+    armature.matrix_world = Matrix.Rotation(-math.pi / 2.0, 4, "Z") @ armature.matrix_world
+    update_scene()
+    for suffix, direction in (("L", (1.0, 0.0, 0.0)), ("R", (-1.0, 0.0, 0.0))):
+        for name in ("shoulder", "elbow", "arm", "hand"):
+            align_pose_bone(armature, f"{name}.{suffix}", direction)
+    for suffix in ("L", "R"):
+        for name in ("thigh", "foot"):
+            align_pose_bone(armature, f"{name}.{suffix}", (0.0, 0.0, -1.0))
+
+
+def capture_evaluated_local(obj):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph)
+    try:
+        to_local = obj.matrix_world.inverted_safe() @ evaluated.matrix_world
+        return [tuple(to_local @ vertex.co) for vertex in mesh.vertices]
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def capture_evaluated_world(obj):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph)
+    try:
+        return [tuple(evaluated.matrix_world @ vertex.co) for vertex in mesh.vertices]
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def disable_non_armature_modifiers(objects):
+    states = []
+    for obj in objects:
+        for modifier in obj.modifiers:
+            if modifier.type != "ARMATURE":
+                states.append((modifier, modifier.show_viewport))
+                modifier.show_viewport = False
+    update_scene()
+    return states
+
+
+def restore_modifiers(states):
+    for modifier, show_viewport in states:
+        modifier.show_viewport = show_viewport
+    update_scene()
+
+
+def capture_shape_states(objects):
+    captured = {}
+    zero_shape_keys(objects)
+    for obj in objects:
+        states = {"Basis": capture_evaluated_local(obj)}
+        keys = obj.data.shape_keys.key_blocks if obj.data.shape_keys else []
+        for key in list(keys)[1:]:
+            zero_shape_keys(objects)
+            key.value = 1.0
+            update_scene()
+            states[key.name] = capture_evaluated_local(obj)
+        captured[obj.name] = states
+    zero_shape_keys(objects)
+    return captured
+
+
+def write_coordinates(objects, captured):
+    for obj in objects:
+        states = captured[obj.name]
+        basis = states["Basis"]
+        if len(basis) != len(obj.data.vertices):
+            raise RuntimeError(
+                f"pose capture changed vertex count for {obj.name}: {len(obj.data.vertices)} -> {len(basis)}"
+            )
+        obj.data.vertices.foreach_set("co", [value for co in basis for value in co])
+        if obj.data.shape_keys:
+            for key in obj.data.shape_keys.key_blocks:
+                coords = states[key.name]
+                if len(coords) != len(key.data):
+                    raise RuntimeError(f"shape-key capture changed vertex count for {obj.name}:{key.name}")
+                key.data.foreach_set("co", [value for co in coords for value in co])
+                key.value = 0.0
+        obj.data.update()
+    update_scene()
+
+
+def apply_pose_as_rest(armature):
+    activate_object(armature)
+    bpy.ops.object.mode_set(mode="POSE")
+    for bone in armature.data.bones:
+        bone.select = True
+    result = bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if "FINISHED" not in result:
+        raise RuntimeError("failed to apply T-pose as rest pose")
+    update_scene()
+
+
+def compare_geometry(before, objects):
+    maximum = 0.0
+    for obj in objects:
+        after = capture_evaluated_world(obj)
+        expected = before[obj.name]
+        if len(after) != len(expected):
+            raise RuntimeError(
+                f"pose bake changed evaluated vertex count for {obj.name}: {len(expected)} -> {len(after)}"
+            )
+        maximum = max(
+            maximum,
+            max(((Vector(left) - Vector(right)).length for left, right in zip(expected, after)), default=0.0),
+        )
+    if maximum > 0.0001:
+        raise RuntimeError(f"pose bake world-space error {maximum:.9f} exceeds 0.0001")
+    return maximum
+
+
+def validate_shape_deformation(objects):
+    body = next(obj for obj in objects if obj.name == "body")
+    keys = body.data.shape_keys.key_blocks
+    basis = keys["Basis"]
+    deformation = {}
+    for name in ("smile", "Key 2"):
+        deformation[name] = max(
+            (keys[name].data[index].co - basis.data[index].co).length
+            for index in range(len(basis.data))
+        )
+        if deformation[name] <= 0.0:
+            raise RuntimeError(f"body shape key lost deformation: {name}")
+    return deformation
+
+
+def remove_ik_controls(armature, objects):
+    used = set()
+    for obj in objects:
+        for vertex in obj.data.vertices:
+            for item in vertex.groups:
+                if item.weight > 0.0:
+                    used.add(obj.vertex_groups[item.group].name)
+    weighted = sorted(IK_CONTROLS & used)
+    if weighted:
+        raise RuntimeError(f"refusing to remove weighted IK controls: {weighted}")
+
+    activate_object(armature)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name in sorted(IK_CONTROLS):
+        armature.data.edit_bones.remove(armature.data.edit_bones[name])
+    bpy.ops.object.mode_set(mode="OBJECT")
+    update_scene()
+    return sorted(IK_CONTROLS)
+
+
+def visible_bounds(objects):
+    minimum = Vector((math.inf, math.inf, math.inf))
+    maximum = Vector((-math.inf, -math.inf, -math.inf))
+    for obj in objects:
+        for co in capture_evaluated_world(obj):
+            point = Vector(co)
+            minimum.x = min(minimum.x, point.x)
+            minimum.y = min(minimum.y, point.y)
+            minimum.z = min(minimum.z, point.z)
+            maximum.x = max(maximum.x, point.x)
+            maximum.y = max(maximum.y, point.y)
+            maximum.z = max(maximum.z, point.z)
+    if not math.isfinite(minimum.x):
+        raise RuntimeError("cannot normalize an empty model")
+    return minimum, maximum
+
+
+def normalize_root(armature, objects):
+    minimum, maximum = visible_bounds(objects)
+    height = maximum.z - minimum.z
+    if height <= 0.0:
+        raise RuntimeError("model has no visible height")
+    factor = 1.2 / height
+    armature.scale = Vector(armature.scale) * factor
+    update_scene()
+
+    minimum, maximum = visible_bounds(objects)
+    armature.location += Vector(
+        (-(minimum.x + maximum.x) / 2.0, -(minimum.y + maximum.y) / 2.0, -minimum.z)
+    )
+    update_scene()
+    minimum, maximum = visible_bounds(objects)
+    return {
+        "min": list(minimum),
+        "max": list(maximum),
+        "height": maximum.z - minimum.z,
+    }
+
+
+def bone_direction(armature, name):
+    bone = armature.pose.bones[name]
+    return (armature.matrix_world @ bone.tail - armature.matrix_world @ bone.head).normalized()
+
+
+def angle_degrees(left, right):
+    return math.degrees(left.angle(right))
+
+
+def t_pose_metrics(armature, pose_bake_error):
+    arm_errors = []
+    elbow_bends = []
+    leg_errors = []
+    for suffix, target in (("L", Vector((1.0, 0.0, 0.0))), ("R", Vector((-1.0, 0.0, 0.0)))):
+        directions = [bone_direction(armature, f"{name}.{suffix}") for name in ("shoulder", "elbow", "arm", "hand")]
+        arm_errors.extend(angle_degrees(direction, target) for direction in directions)
+        elbow_bends.append(angle_degrees(directions[1], directions[2]))
+        leg_errors.extend(
+            angle_degrees(bone_direction(armature, f"{name}.{suffix}"), Vector((0.0, 0.0, -1.0)))
+            for name in ("thigh", "foot")
+        )
+    return {
+        "maxArmHorizontalErrorDegrees": max(arm_errors),
+        "maxElbowBendDegrees": max(elbow_bends),
+        "maxLegVerticalErrorDegrees": max(leg_errors),
+        "maxPoseBakeError": pose_bake_error,
+    }
+
+
+def main():
+    args = parse_args()
+    source = Path(bpy.data.filepath)
+    if not source.is_file():
+        raise RuntimeError("open nanachi_relinked.blend before running this script")
+    if args.output_blend.resolve() == source.resolve():
+        raise RuntimeError("--output-blend must not overwrite the source blend")
+
+    source_hash_before = sha256(source)
+    armature = bpy.data.objects.get("Armature")
+    if armature is None:
+        raise RuntimeError("source contract failed: missing object Armature")
+    objects = mesh_objects()
+    validate_source(source, armature, objects)
+    clear_animation_and_scene(armature, objects)
+    apply_pre_armature_modifiers(objects)
+    pose_t(armature)
+
+    zero_shape_keys(objects)
+    pre_bake_geometry = {obj.name: capture_evaluated_world(obj) for obj in objects}
+    modifier_states = disable_non_armature_modifiers(objects)
+    captured = capture_shape_states(objects)
+    write_coordinates(objects, captured)
+    apply_pose_as_rest(armature)
+    restore_modifiers(modifier_states)
+    pose_bake_error = compare_geometry(pre_bake_geometry, objects)
+    shape_deformation = validate_shape_deformation(objects)
+    removed_controls = remove_ik_controls(armature, objects)
+    bounds = normalize_root(armature, objects)
+    t_pose = t_pose_metrics(armature, pose_bake_error)
+
+    args.output_blend.parent.mkdir(parents=True, exist_ok=True)
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(args.output_blend.resolve()))
+    source_hash_after = sha256(source)
+    if source_hash_before != source_hash_after:
+        raise RuntimeError("source blend changed during conversion")
+
+    report = {
+        "ok": True,
+        "sourceSha256Before": source_hash_before,
+        "sourceSha256After": source_hash_after,
+        "bounds": bounds,
+        "tPose": t_pose,
+        "shapeKeys": {obj.name: shape_key_names(obj) for obj in objects if obj.data.shape_keys},
+        "shapeKeyDeformation": {"body": shape_deformation},
+        "removedControls": removed_controls,
+        "humanoidMap": HUMANOID_MAP,
+    }
+    args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(f"ERROR build_nanachi_vrm: {error}", file=sys.stderr)
+        raise
