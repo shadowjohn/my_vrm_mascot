@@ -782,6 +782,11 @@ def validate_vrm_output(path):
     if spring_bone.get("specVersion") != "1.0":
         raise ValueError("VRM spring bone contract mismatch")
 
+    spring_bone_contract = {
+        "colliders": [],
+        "colliderGroups": [],
+        "springs": [],
+    }
     try:
         if [group["name"] for group in collider_groups] != [item[0] for item in COLLIDERS]:
             raise ValueError("VRM spring bone contract mismatch")
@@ -803,35 +808,77 @@ def validate_vrm_output(path):
                 or group.get("colliders") != [index]
             ):
                 raise ValueError("VRM spring bone contract mismatch")
+            spring_bone_contract["colliders"].append(
+                {
+                    "node": nodes[collider["node"]]["name"],
+                    "shape": "sphere",
+                    "offset": list(sphere["offset"]),
+                    "radius": sphere["radius"],
+                }
+            )
 
         group_names = [group["name"] for group in collider_groups]
+        spring_bone_contract["colliderGroups"] = [
+            {"name": group["name"], "colliders": list(group["colliders"])}
+            for group in collider_groups
+        ]
         for spring, expected in zip(springs, SPRINGS):
             name, chain, stiffness, drag_force, gravity_power, hit_radius, groups = expected
             joints = spring["joints"]
+            joint_names = [nodes[joint["node"]].get("name") for joint in joints]
+            assigned_groups = [
+                group_names[index] for index in spring.get("colliderGroups", [])
+            ]
             if (
                 spring.get("name") != name
-                or [nodes[joint["node"]].get("name") for joint in joints] != list(chain)
-                or [group_names[index] for index in spring.get("colliderGroups", [])] != list(groups)
+                or joint_names != list(chain)
+                or assigned_groups != list(groups)
             ):
                 raise ValueError("VRM spring bone contract mismatch")
-            for joint in joints:
-                if (
-                    not math.isclose(joint.get("stiffness", -1), stiffness, abs_tol=1e-6)
-                    or not math.isclose(joint.get("dragForce", -1), drag_force, abs_tol=1e-6)
-                    or not math.isclose(joint.get("gravityPower", -1), gravity_power, abs_tol=1e-6)
-                    or not math.isclose(joint.get("hitRadius", -1), hit_radius, abs_tol=1e-6)
-                    or len(joint.get("gravityDir", [])) != 3
-                    or not all(
-                        math.isclose(observed, expected, abs_tol=1e-6)
-                        for observed, expected in zip(
-                            joint["gravityDir"], EXPECTED_RAW_GRAVITY_DIR
+            contract_joints = []
+            for joint, joint_name in zip(joints, joint_names):
+                for field, expected_value in (
+                    ("stiffness", stiffness),
+                    ("dragForce", drag_force),
+                    ("gravityPower", gravity_power),
+                    ("hitRadius", hit_radius),
+                ):
+                    observed = joint.get(field, -1)
+                    if not math.isclose(observed, expected_value, abs_tol=1e-6):
+                        raise ValueError(
+                            f"VRM spring {name} joint {joint_name} {field} mismatch: "
+                            f"{observed!r} != {expected_value!r}"
                         )
+                gravity_dir = joint.get("gravityDir", [])
+                if len(gravity_dir) != 3 or not all(
+                    math.isclose(observed, expected, abs_tol=1e-6)
+                    for observed, expected in zip(
+                        gravity_dir, EXPECTED_RAW_GRAVITY_DIR
                     )
                 ):
-                    raise ValueError("VRM spring bone contract mismatch")
+                    raise ValueError(
+                        f"VRM spring {name} joint {joint_name} gravityDir mismatch"
+                    )
+                contract_joints.append(
+                    {
+                        "node": joint_name,
+                        "stiffness": joint["stiffness"],
+                        "dragForce": joint["dragForce"],
+                        "gravityPower": joint["gravityPower"],
+                        "gravityDir": list(gravity_dir),
+                        "hitRadius": joint["hitRadius"],
+                    }
+                )
+            spring_bone_contract["springs"].append(
+                {
+                    "name": name,
+                    "joints": contract_joints,
+                    "colliderGroups": assigned_groups,
+                }
+            )
     except (KeyError, IndexError, TypeError) as error:
         raise ValueError("VRM spring bone contract mismatch") from error
-    return summary
+    return summary, spring_bone_contract
 
 
 def export_temp_vrm(armature, objects, temp_vrm):
@@ -851,14 +898,14 @@ def export_temp_vrm(armature, objects, temp_vrm):
         if "FINISHED" not in result:
             raise RuntimeError(f"VRM exporter returned {sorted(result)}")
         retain_happy_expression_preset(temp_vrm)
-        summary = validate_vrm_output(temp_vrm)
+        summary, spring_bone_contract = validate_vrm_output(temp_vrm)
     except Exception as error:
         if temp_vrm.is_file():
             raise RuntimeError(
                 f"{error}; retained temporary VRM for diagnosis: {temp_vrm}"
             ) from error
         raise
-    return summary
+    return summary, spring_bone_contract
 
 
 def publish_report(report_path, temp_report, report_text):
@@ -951,11 +998,12 @@ def main():
     source_hash_after = sha256(source)
     if source_hash_before != source_hash_after:
         raise RuntimeError("source blend changed during conversion")
-    vrm_summary = (
-        export_temp_vrm(armature, objects, temp_vrm)
-        if not args.prepare_only
-        else None
-    )
+    if not args.prepare_only:
+        vrm_summary, spring_bone_contract = export_temp_vrm(
+            armature, objects, temp_vrm
+        )
+    else:
+        vrm_summary = spring_bone_contract = None
 
     report = {
         "ok": True,
@@ -973,6 +1021,7 @@ def main():
     if extension:
         report["addonVersion"] = list(extension.addon_version)
         report["vrm"] = vrm_summary
+        report["springBoneContract"] = spring_bone_contract
     report_output = json.dumps(report)
     previous_report = report_path.read_bytes() if report_path.is_file() else None
     try:

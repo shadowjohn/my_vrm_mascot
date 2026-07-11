@@ -306,6 +306,43 @@ def assert_task4_vrm_contract(document):
                 for a, b in zip(joint["gravityDir"], EXPECTED_RAW_GRAVITY_DIR)
             )
 
+    return {
+        "colliders": [
+            {
+                "node": nodes[collider["node"]]["name"],
+                "shape": "sphere",
+                "offset": collider["shape"]["sphere"]["offset"],
+                "radius": collider["shape"]["sphere"]["radius"],
+            }
+            for collider in colliders
+        ],
+        "colliderGroups": [
+            {"name": group["name"], "colliders": group["colliders"]}
+            for group in groups
+        ],
+        "springs": [
+            {
+                "name": spring["name"],
+                "joints": [
+                    {
+                        "node": nodes[joint["node"]]["name"],
+                        "stiffness": joint["stiffness"],
+                        "dragForce": joint["dragForce"],
+                        "gravityPower": joint["gravityPower"],
+                        "gravityDir": joint["gravityDir"],
+                        "hitRadius": joint["hitRadius"],
+                    }
+                    for joint in spring["joints"]
+                ],
+                "colliderGroups": [
+                    groups[index]["name"]
+                    for index in spring.get("colliderGroups", [])
+                ],
+            }
+            for spring in springs
+        ],
+    }
+
 
 def assert_raises_value_error(path, message):
     try:
@@ -609,29 +646,60 @@ def run_validator_negative_probe():
         cases.append(("invalid-happy.vrm", document, "VRM happy expression mismatch"))
 
         document = task4_vrm_fixture()
-        document["extensions"]["VRMC_springBone"]["springs"][-1]["joints"].pop()
-        cases.append(("invalid-springs.vrm", document, "VRM spring bone contract mismatch"))
+        document["extensions"]["VRMC_springBone"]["springs"][0]["joints"][0]["stiffness"] = 9.9
+        cases.append(
+            (
+                "invalid-springs.vrm",
+                document,
+                "VRM spring Ear.L joint ear1.L stiffness mismatch",
+            )
+        )
 
         for filename, document, expected_message in cases:
             path = directory / filename
             write_glb(path, document)
-            probe = f"""
+
+        serialized_cases = [
+            (str(directory / filename), expected_message)
+            for filename, _document, expected_message in cases
+        ]
+        probe = f"""
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, {str(ROOT)!r})
 from scripts.build_nanachi_vrm import validate_vrm_output
 
-validate_vrm_output(Path({str(path)!r}))
+evidence = []
+for raw_path, expected_message in {serialized_cases!r}:
+    try:
+        validate_vrm_output(Path(raw_path))
+    except ValueError as error:
+        assert expected_message in str(error), error
+        evidence.append({{"path": Path(raw_path).name, "error": str(error)}})
+    else:
+        raise AssertionError(f"Expected validation failure for {{raw_path}}")
+print("VALIDATOR_NEGATIVE_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
 """
-            result = run_blender(
-                "--python-expr",
-                f"exec({probe!r})",
-                timeout=60,
-            )
-            log = result.stdout + result.stderr
-            assert result.returncode != 0, log
-            assert expected_message in log, log
+        result = run_blender(
+            "--python-expr",
+            f"exec({probe!r})",
+            timeout=60,
+        )
+        log = result.stdout + result.stderr
+        assert result.returncode == 0, log
+        marker = next(
+            (
+                line
+                for line in result.stdout.splitlines()
+                if line.startswith("VALIDATOR_NEGATIVE_EVIDENCE=")
+            ),
+            None,
+        )
+        assert marker is not None, log
+        evidence = json.loads(marker.removeprefix("VALIDATOR_NEGATIVE_EVIDENCE="))
+        assert [item["path"] for item in evidence] == [item[0] for item in cases]
 
 
 def run_integration(output_dir):
@@ -700,7 +768,33 @@ def run_integration(output_dir):
     assert payload["vrm"] == summary
 
     document = read_glb_json(output_vrm)
-    assert_task4_vrm_contract(document)
+    spring_bone_contract = assert_task4_vrm_contract(document)
+    assert payload["springBoneContract"] == spring_bone_contract
+    head_collider = payload["springBoneContract"]["colliders"][0]
+    assert head_collider["node"] == "head"
+    assert head_collider["shape"] == "sphere"
+    assert all(
+        math.isclose(observed, expected, abs_tol=1e-6)
+        for observed, expected in zip(
+            head_collider["offset"], (0.0, -0.03, 0.1)
+        )
+    )
+    assert math.isclose(head_collider["radius"], 0.16, abs_tol=1e-6)
+    first_joint = payload["springBoneContract"]["springs"][0]["joints"][0]
+    assert first_joint["node"] == "ear1.L"
+    for field, expected in (
+        ("stiffness", 1.2),
+        ("dragForce", 0.35),
+        ("gravityPower", 0.1),
+        ("hitRadius", 0.02),
+    ):
+        assert math.isclose(first_joint[field], expected, abs_tol=1e-6)
+    assert all(
+        math.isclose(observed, expected, abs_tol=1e-6)
+        for observed, expected in zip(
+            first_joint["gravityDir"], EXPECTED_RAW_GRAVITY_DIR
+        )
+    )
     vrm = document["extensions"]["VRMC_vrm"]
     assert vrm["specVersion"] == "1.0"
     meta = vrm["meta"]
@@ -737,13 +831,18 @@ def run_integration(output_dir):
 
 def run_reopen_probe(output_blend):
     probe = (
+        f"root = {str(ROOT)!r}\n"
         f"expected_colliders = {EXPECTED_COLLIDERS!r}\n"
         f"expected_springs = {EXPECTED_SPRINGS!r}\n"
         + """
 import json
 import math
+import sys
 
 import bpy
+
+sys.path.insert(0, root)
+from scripts.build_nanachi_vrm import configure_vrm
 
 expected_images = {"eye", "hair", "hair_abm", "hair_back", "helmet", "nanachi_body", "pants"}
 generated_images = {"Render Result", "Viewer Node"}
@@ -753,6 +852,8 @@ assert all(source_images[name].packed_file is not None for name in expected_imag
 
 armature = bpy.data.objects["Armature"]
 assert bpy.context.view_layer.objects.active == armature
+configure_vrm(armature)
+configure_vrm(armature)
 extension = armature.data.vrm_addon_extension
 assert extension.spec_version == "1.0"
 happy = extension.vrm1.expressions.preset.happy
@@ -768,6 +869,10 @@ assert len(spring_bone.colliders) == 3
 assert len(spring_bone.collider_groups) == 3
 assert len(spring_bone.springs) == 6
 assert sum(len(spring.joints) for spring in spring_bone.springs) == 20
+empty_objects = {obj for obj in bpy.data.objects if obj.type == "EMPTY"}
+collider_objects = {collider.bpy_object for collider in spring_bone.colliders}
+assert None not in collider_objects
+assert empty_objects == collider_objects
 for collider, expected in zip(spring_bone.colliders, expected_colliders):
     _group_name, bone_name, offset, radius = expected
     assert collider.node.bone_name == bone_name
@@ -845,6 +950,9 @@ evidence = {
     "shapeKeyValues": key_values,
     "actions": len(bpy.data.actions),
     "constraints": sum(len(bone.constraints) for bone in armature.pose.bones),
+    "emptyObjects": sorted(obj.name for obj in empty_objects),
+    "colliderObjects": sorted(obj.name for obj in collider_objects),
+    "staleEmptyObjects": sorted(obj.name for obj in empty_objects - collider_objects),
     "height": height,
     "minZ": minimum_z,
 }
