@@ -130,6 +130,8 @@ python scratch\test_pose_json_to_rotational_bvh.py
 
 第三方 VRM 固定存放於 ignored `local_assets/characters/`，不得加入 Git 或 release。每筆角色必須保存來源、作者與授權條件。目前本機池含 `maid_tianye`、`practice_07` 與 `cunning_fox`；三者皆禁止商用與再散布，實際修改及署名條件以各筆 metadata 為準。
 
+Nanachi 轉檔 PoC 的來源為 [DimitriyArts / Nanachi | Made in abyss](https://sketchfab.com/3d-models/nanachi-made-in-abyss-081b710e909f4172af5b47ff7cba33e3)，模型頁標示可下載並採 CC Attribution（CC BY），使用時必須標註作者。此授權只涵蓋模型作者的作品；公開或商業發布前仍需另行確認《Made in Abyss》角色權利。
+
 ## API
 
 ### 基本用法
