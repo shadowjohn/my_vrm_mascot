@@ -524,6 +524,7 @@ Keep `testing` and record the exact failed feature if any check fails.
 
 ```powershell
 & 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe' `
+  --python-exit-code 1 `
   --background local_assets\characters\nanachi-source\nanachi_relinked.blend `
   --python scripts\build_nanachi_vrm.py -- `
   --output-blend local_assets\characters\nanachi-source\nanachi_vrm_source.blend `
