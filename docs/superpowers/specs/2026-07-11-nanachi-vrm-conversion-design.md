@@ -162,7 +162,7 @@ Write VRM 1.0 metadata with:
 - Authors: `DimitriyArts`; conversion attribution to `FeatherMountain / 3wa.tw`
 - Source URL: the Sketchfab source page
 - License URL: <https://creativecommons.org/licenses/by/4.0/>
-- Avatar permission: local testing
+- Avatar permission: `everyone`, matching CC BY 4.0; local-only handling is enforced by this project's storage and release policy rather than misrepresenting the upstream license
 - Commercial, modification, and redistribution flags reflect CC BY 4.0, while the free-text note states that character-IP clearance is outside this conversion and public release remains blocked by project policy.
 
 ## VRoid Hub Reference Comparison
