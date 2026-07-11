@@ -81,10 +81,10 @@ The conversion operates on a copy of the relinked scene:
 4. Rotate the model `-90 degrees` around Blender Z so its current `+X` front becomes Blender `-Y`, which the VRM Add-on exports as VRM 1.0 `+Z` front.
 5. Pose both arm chains horizontally from the shoulders, with straight elbows and neutral wrists.
 6. Straighten both leg chains while retaining the source foot/toe direction.
-7. Apply the evaluated pose as the new rest pose so meshes and bones overlap in the exported initial state.
+7. Bake every mesh and relative shape-key state through the posed Armature modifier, then apply the evaluated pose as the new rest pose so meshes and bones overlap in the exported initial state. Topology-changing modifiers before Armature are applied first; later modifiers are disabled only during coordinate capture.
 8. Scale uniformly until the final visible mesh height is `1.20 m`.
 9. Move the model so the lowest visible mesh point is `Z = 0` and the horizontal center is within `0.02 m` of the origin.
-10. Apply object rotation and scale. Exported model objects have unit scale and no compensating root rotation.
+10. Keep the uniform orientation/scale/grounding transform on the parent armature when applying it to data would shift parented meshes. Validate the exported VRM for normalized, positive transforms instead of forcing a destructive Blender object transform.
 
 T-Pose validation uses world-space bone vectors after conversion:
 

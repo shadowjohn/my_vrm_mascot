@@ -136,6 +136,8 @@ assert abs(payload["bounds"]["min"][2]) <= 0.01
 assert payload["tPose"]["maxArmHorizontalErrorDegrees"] <= 5
 assert payload["tPose"]["maxElbowBendDegrees"] <= 5
 assert payload["tPose"]["maxLegVerticalErrorDegrees"] <= 8
+assert payload["tPose"]["maxPoseBakeError"] <= 0.0001
+assert payload["shapeKeys"]["body"] == ["Basis", "smile", "Key 2"]
 assert payload["sourceSha256Before"] == payload["sourceSha256After"]
 assert output_blend.is_file()
 ```
@@ -197,16 +199,18 @@ def align_pose_bone(armature, bone_name, target_world_direction):
 
 Processing order is fixed:
 
-1. Clear actions, cameras, lights, and non-model objects.
-2. Apply every mesh's rotation and scale, including the negative-scale `teeth` mesh.
-3. Clear IK and copy-rotation constraints.
+1. Clear actions, shape-key animation, cameras, lights, and non-model objects. Zero every shape-key value and every pose bone `matrix_basis` after removing all ten IK/copy-rotation constraints.
+2. For each mesh, apply topology-changing modifiers that occur before its Armature modifier, in stack order. `NurbsPath.004` has only an unused Basis key, so remove that key before applying Solidify. Preserve the weighted `arm.L.001` and `arm.R.001` helper bones.
+3. Disable remaining non-Armature modifiers during pose-coordinate capture. This keeps evaluated vertex counts equal to writable mesh/key data.
 4. Rotate the model root `-90 degrees` around Blender Z.
 5. Align left shoulder/upper arm/lower arm/hand to `+X`; right chain to `-X`.
 6. Align both upper/lower legs to Blender `-Z`; retain source foot/toe direction.
-7. Select all pose bones and call `bpy.ops.pose.armature_apply(selected=False)`.
-8. Scan all vertex groups, then remove only zero-weight IK controls.
-9. Uniformly scale visible bounds to `1.20 m`, center horizontally, and set the lowest visible point to `Z = 0`.
-10. Save `nanachi_vrm_source.blend` and write bounds, angles, removed controls, and source hashes to the report.
+7. Before writing anything, capture every mesh's armature-only evaluated local coordinates for Basis and for each relative shape-key state. Obtain a fresh dependency-graph evaluation per state and call `to_mesh_clear()` every time.
+8. Write the captured Basis/key coordinates, restore key values to zero, then select all pose bones and call `bpy.ops.pose.armature_apply(selected=False)`. Re-enable the remaining non-Armature modifiers.
+9. Compare the pre-bake posed evaluated geometry with post-bake rest geometry. Fail if any mesh exceeds `0.0001` Blender units or loses vertices/shape keys.
+10. Scan all vertex groups, then remove only the four zero-weight IK controls.
+11. Keep global orientation/scale/grounding on the parent armature object: uniform height `1.20 m`, horizontal center at origin, lowest visible point `Z = 0`. Do not blindly `transform_apply()` the armature because it shifts parented meshes with nontrivial transforms; VRM export normalization is checked on the final binary.
+12. Save `nanachi_vrm_source.blend` and write bounds, angles, pose-bake errors, shape keys, removed controls, and source hashes to the report.
 
 - [ ] **Step 5: Run GREEN and commit**
 
