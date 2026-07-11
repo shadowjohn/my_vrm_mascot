@@ -130,9 +130,47 @@ def main():
         write_glb(no_json, {}, chunk_type=0x004E4942)
         assert_raises_value_error(no_json, "GLB JSON chunk not found")
 
+        non_object_root = directory / "non-object-root.vrm"
+        write_glb(non_object_root, [])
+        assert_raises_value_error(non_object_root, "GLB JSON root must be an object")
+
+        truncated_chunk = directory / "truncated-chunk.vrm"
+        write_glb(truncated_chunk, vrm1_fixture())
+        raw = bytearray(truncated_chunk.read_bytes())
+        raw.extend(struct.pack("<II", 4, 0x004E4942) + b"\0\0")
+        struct.pack_into("<I", raw, 8, len(raw))
+        truncated_chunk.write_bytes(raw)
+        assert_raises_value_error(truncated_chunk, "Invalid GLB chunk")
+
         not_vrm = directory / "not-vrm.vrm"
         write_glb(not_vrm, {"asset": {"version": "2.0"}})
         assert_raises_value_error(not_vrm, "VRM extension not found")
+
+        missing_vrm1_version = directory / "missing-vrm1-version.vrm"
+        document = vrm1_fixture()
+        document["extensions"]["VRMC_vrm"].pop("specVersion")
+        write_glb(missing_vrm1_version, document)
+        assert_raises_value_error(
+            missing_vrm1_version, "Unsupported VRMC_vrm specVersion"
+        )
+
+        unsupported_vrm1 = directory / "unsupported-vrm1.vrm"
+        document = vrm1_fixture()
+        document["extensions"]["VRMC_vrm"]["specVersion"] = "1.1"
+        write_glb(unsupported_vrm1, document)
+        assert_raises_value_error(unsupported_vrm1, "Unsupported VRMC_vrm specVersion")
+
+        unsupported_vrm0 = directory / "unsupported-vrm0.vrm"
+        document = vrm0_fixture()
+        document["extensions"]["VRM"]["specVersion"] = "1.0"
+        write_glb(unsupported_vrm0, document)
+        assert_raises_value_error(unsupported_vrm0, "Unsupported VRM specVersion")
+
+        legacy_vrm0 = directory / "legacy-vrm0.vrm"
+        document = vrm0_fixture()
+        document["extensions"]["VRM"].pop("specVersion")
+        write_glb(legacy_vrm0, document)
+        assert inspect_vrm(legacy_vrm0)["vrmVersion"] == "0.0"
 
         single = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "inspect_vrm.py"), str(vrm1_path)],
@@ -157,6 +195,27 @@ def main():
         comparison = json.loads(report.read_text(encoding="utf-8"))
         assert comparison["left"]["vrmVersion"] == "1.0"
         assert comparison["right"]["vrmVersion"] == "0.0"
+
+        original_bytes = {
+            vrm1_path: vrm1_path.read_bytes(),
+            vrm0_path: vrm0_path.read_bytes(),
+        }
+        for output_path in original_bytes:
+            rejected = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "inspect_vrm.py"),
+                    str(vrm1_path),
+                    str(vrm0_path),
+                    "--output",
+                    str(output_path),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            assert rejected.returncode != 0
+            assert "--output must not overwrite an input file" in rejected.stderr
+            assert all(path.read_bytes() == data for path, data in original_bytes.items())
 
     print("PASS test_nanachi_vrm")
 

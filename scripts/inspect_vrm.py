@@ -18,6 +18,7 @@ def read_glb_json(path):
         raise ValueError(f"Invalid GLB header: {path}")
 
     offset = 12
+    json_chunk = None
     while offset < len(raw):
         if offset + 8 > len(raw):
             raise ValueError(f"Invalid GLB chunk: {path}")
@@ -26,14 +27,19 @@ def read_glb_json(path):
         end = offset + size
         if end > len(raw):
             raise ValueError(f"Invalid GLB chunk: {path}")
-        if chunk_type == JSON_CHUNK:
-            try:
-                return json.loads(raw[offset:end].decode("utf-8").rstrip(" \t\r\n\0"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as error:
-                raise ValueError(f"Invalid GLB JSON chunk: {path}") from error
+        if chunk_type == JSON_CHUNK and json_chunk is None:
+            json_chunk = raw[offset:end]
         offset = end
 
-    raise ValueError(f"GLB JSON chunk not found: {path}")
+    if json_chunk is None:
+        raise ValueError(f"GLB JSON chunk not found: {path}")
+    try:
+        document = json.loads(json_chunk.decode("utf-8").rstrip(" \t\r\n\0"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError(f"Invalid GLB JSON chunk: {path}") from error
+    if not isinstance(document, dict):
+        raise ValueError(f"GLB JSON root must be an object: {path}")
+    return document
 
 
 def _node_name(document, index):
@@ -123,13 +129,21 @@ def inspect_vrm(path):
     document = read_glb_json(path)
     extensions = document.get("extensions", {})
     if "VRMC_vrm" in extensions:
+        vrm = extensions["VRMC_vrm"]
+        if vrm.get("specVersion") != "1.0":
+            raise ValueError(
+                f"Unsupported VRMC_vrm specVersion: {vrm.get('specVersion')!r}"
+            )
         version = "1.0"
-        humanoid, expressions, spring = _vrm1_summary(
-            document, extensions["VRMC_vrm"]
-        )
+        humanoid, expressions, spring = _vrm1_summary(document, vrm)
     elif "VRM" in extensions:
+        vrm = extensions["VRM"]
+        if vrm.get("specVersion") not in (None, "0.0"):
+            raise ValueError(
+                f"Unsupported VRM specVersion: {vrm.get('specVersion')!r}"
+            )
         version = "0.0"
-        humanoid, expressions, spring = _vrm0_summary(document, extensions["VRM"])
+        humanoid, expressions, spring = _vrm0_summary(document, vrm)
     else:
         raise ValueError(f"VRM extension not found: {path}")
 
@@ -154,6 +168,10 @@ def main():
     args = parser.parse_args()
     if len(args.models) not in (1, 2):
         parser.error("provide one or two VRM files")
+    if args.output and args.output.resolve() in {
+        model.resolve() for model in args.models
+    }:
+        parser.error("--output must not overwrite an input file")
 
     summaries = [inspect_vrm(path) for path in args.models]
     result = summaries[0] if len(summaries) == 1 else {
