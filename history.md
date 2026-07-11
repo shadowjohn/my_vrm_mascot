@@ -1,5 +1,10 @@
 # My VRM Mascot — 開發歷程
 
+## 2026-07-12
+
+- `GVHMR -> Alicia pose JSON -> VRM0/VRM1 basis -> 通過相容性 gate 的 target VRM -> pose JSON/VRMA comparison` 現為可重用角色管線；左右側遵循 humanoid 語意，目前 VRM1 target 對 Alicia VRM0 motion basis 使用 `[x, y, z, w] -> [-x, y, -z, w]`（Y 軸 180 度 quaternion 共軛）。
+- Phase A 已安裝全域 `vrm-character-pipeline` Skill 與 Embodied Avatar Research Pack，涵蓋 VirtualHome、UniHSI、SAMP、POSA、COINS 概念、授權邊界及專案映射；未下載任何 research code、model、data、weights，也未進入 runtime 或 release。
+
 ## 2026-07-11
 
 - 完成 Active Character Pool：Alicia 作為 read-only built-in record，外部角色保存在 ignored `local_assets/characters/`；preview 與「設為目前角色」分離，五個主流程頁面共用 `localStorage` active snapshot，模型失效時回退 Alicia。

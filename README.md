@@ -150,6 +150,31 @@ Nanachi 轉檔 PoC 的來源為 [DimitriyArts / Nanachi | Made in abyss](https:/
 
 目前 `character_pool.html` 的 three-vrm 3.x viewer 已通過 VRM 1.0 neutral、walk、attack、`happy`、Look At、Spring Bone 與缺檔 fallback QA。legacy `VrmMascot` 仍使用 three-vrm 0.6.7，只能解析 VRM 0.x；VRM 1.0 active runtime 支援留待後續 three-vrm 3.x migration，不包含在本 PoC 的 `approved` 範圍。
 
+## GVHMR to Reusable VRM Character Pipeline
+
+已驗證的可重用角色管線：
+
+```text
+video -> GVHMR world-grounded motion -> Alicia pose JSON
+-> normalized humanoid retarget -> VRM0/VRM1 basis conversion
+-> target VRM character -> pose JSON/VRMA visual comparison
+```
+
+- 角色匯入與動作相容性是兩道獨立 gate。
+- 套用動作前，先驗證來源與授權、neutral T-Pose、humanoid mapping、scale、facing、expressions、Look At、Spring Bone。
+- 左右側一律保留 VRM humanoid 語意名稱，不得依畫面空間 X 座標交換。
+- Alicia 的 VRM0-derived quaternion `[x, y, z, w]` 轉到目前 VRM1 target basis 時使用 `[-x, y, -z, w]`。
+- 最小回歸命令：
+
+```text
+node scratch/test_vrma_retarget_math.mjs
+node scratch/test_active_character_pages.mjs
+node scratch/test_vrma_preview_guard.mjs
+python scratch/test_nanachi_vrm.py
+```
+
+回歸後在固定 timestamp 檢查 `demo.html?poseId=1`、`demo.html?poseId=2`、`demo_vrma_vs_pose_json.html` 的視覺比較。全域 Codex Skill `vrm-character-pipeline` 包含完整角色匯入、retarget、故障分類與 Embodied Avatar research workflow。
+
 ## API
 
 ### 基本用法
