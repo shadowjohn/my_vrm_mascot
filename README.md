@@ -132,6 +132,24 @@ python scratch\test_pose_json_to_rotational_bvh.py
 
 Nanachi 轉檔 PoC 的來源為 [DimitriyArts / Nanachi | Made in abyss](https://sketchfab.com/3d-models/nanachi-made-in-abyss-081b710e909f4172af5b47ff7cba33e3)，模型頁標示可下載並採 CC Attribution（CC BY），使用時必須標註作者。此授權只涵蓋模型作者的作品；公開或商業發布前仍需另行確認《Made in Abyss》角色權利。
 
+### Nanachi Blender VRM Add-on 轉檔 PoC
+
+使用 Blender 4.5 LTS 與官方 Blender VRM Add-on，可由修復貼圖後的 immutable source 一次重建 T-Pose、VRM 1.0 humanoid、`happy`、Look At 與 Spring Bone。Blender 必須帶 `--python-exit-code 1`，否則 Python exception 仍可能回傳 process exit code 0。
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe' `
+  --python-exit-code 1 `
+  --background local_assets\characters\nanachi-source\nanachi_relinked.blend `
+  --python scripts\build_nanachi_vrm.py -- `
+  --output-blend local_assets\characters\nanachi-source\nanachi_vrm_source.blend `
+  --output-vrm local_assets\characters\nanachi-source\nanachi_dimitriyarts.vrm `
+  --report local_assets\characters\nanachi-source\conversion_report.json
+```
+
+輸入 `.blend`、輸出 `.blend/.vrm`、報告、VRoid Hub reference 與 QA screenshots 都保存在 ignored `local_assets/characters/`，不得加入 Git 或 release。來源模型採 CC BY 4.0，必須標註 `DimitriyArts`；此授權不授予《Made in Abyss》角色 IP 權利。
+
+目前 `character_pool.html` 的 three-vrm 3.x viewer 已通過 VRM 1.0 neutral、walk、attack、`happy`、Look At、Spring Bone 與缺檔 fallback QA。legacy `VrmMascot` 仍使用 three-vrm 0.6.7，只能解析 VRM 0.x；VRM 1.0 active runtime 支援留待後續 three-vrm 3.x migration，不包含在本 PoC 的 `approved` 範圍。
+
 ## API
 
 ### 基本用法
