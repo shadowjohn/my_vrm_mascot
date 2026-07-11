@@ -11,13 +11,31 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.inspect_vrm import inspect_vrm
+from scripts.inspect_vrm import inspect_vrm, read_glb_json
 
 
 JSON_CHUNK = 0x4E4F534A
 BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe")
 SOURCE = ROOT / "local_assets" / "characters" / "nanachi-source" / "nanachi_relinked.blend"
 BUILDER = ROOT / "scripts" / "build_nanachi_vrm.py"
+SOURCE_URL = "https://sketchfab.com/3d-models/nanachi-made-in-abyss-081b710e909f4172af5b47ff7cba33e3"
+REQUIRED_HUMANOID_BONES = {
+    "hips",
+    "spine",
+    "head",
+    "leftUpperArm",
+    "rightUpperArm",
+    "leftLowerArm",
+    "rightLowerArm",
+    "leftHand",
+    "rightHand",
+    "leftUpperLeg",
+    "rightUpperLeg",
+    "leftLowerLeg",
+    "rightLowerLeg",
+    "leftFoot",
+    "rightFoot",
+}
 
 
 def write_glb(path, document, chunk_type=JSON_CHUNK):
@@ -135,6 +153,39 @@ def run_path_collision_probes():
             assert source.read_bytes() == source_before, f"{name} overwrote source"
             assert output.read_bytes() == output_before, f"{name} overwrote output"
 
+        case = directory / "vrm-report"
+        case.mkdir()
+        source = case / "source.blend"
+        output_blend = case / "output.blend"
+        output_vrm = case / "output.vrm"
+        shutil.copyfile(SOURCE, source)
+        output_vrm.write_bytes(b"VRM_SENTINEL")
+        source_before = source.read_bytes()
+        result = subprocess.run(
+            [
+                str(BLENDER),
+                "--background",
+                str(source),
+                "--python",
+                str(BUILDER),
+                "--",
+                "--output-blend",
+                str(output_blend),
+                "--output-vrm",
+                str(output_vrm),
+                "--report",
+                str(output_vrm),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        log = result.stdout + result.stderr
+        assert "paths must be distinct" in log, log
+        assert source.read_bytes() == source_before
+        assert output_vrm.read_bytes() == b"VRM_SENTINEL"
+
 
 def run_missing_image_contract_probe():
     probe = f"""
@@ -213,8 +264,12 @@ print("PASS unpacked_image_contract")
 def run_integration():
     output_dir = SOURCE.parent
     output_blend = output_dir / "nanachi_vrm_source.blend"
+    output_vrm = output_dir / "nanachi_dimitriyarts.vrm"
+    temp_vrm = output_dir / "nanachi_dimitriyarts.tmp.vrm"
     report = output_dir / "conversion_report.json"
     output_blend.unlink(missing_ok=True)
+    output_vrm.unlink(missing_ok=True)
+    temp_vrm.unlink(missing_ok=True)
     report.unlink(missing_ok=True)
     result = subprocess.run(
         [
@@ -224,9 +279,10 @@ def run_integration():
             "--python",
             str(BUILDER),
             "--",
-            "--prepare-only",
             "--output-blend",
             str(output_blend),
+            "--output-vrm",
+            str(output_vrm),
             "--report",
             str(report),
         ],
@@ -260,7 +316,42 @@ def run_integration():
     assert payload["shapeKeys"]["body"] == ["Basis", "smile", "Key 2"]
     assert payload["sourceSha256Before"] == payload["sourceSha256After"]
     assert output_blend.is_file()
-    return output_blend
+    assert output_vrm.is_file() and output_vrm.stat().st_size > 0
+    assert not temp_vrm.exists()
+
+    summary = inspect_vrm(output_vrm)
+    assert summary["vrmVersion"] == "1.0"
+    assert REQUIRED_HUMANOID_BONES <= summary["humanoidBones"].keys()
+    assigned_nodes = list(summary["humanoidBones"].values())
+    assert len(assigned_nodes) == len(set(assigned_nodes))
+    assert payload["addonVersion"]
+    assert payload["vrm"] == summary
+
+    document = read_glb_json(output_vrm)
+    vrm = document["extensions"]["VRMC_vrm"]
+    assert vrm["specVersion"] == "1.0"
+    meta = vrm["meta"]
+    assert meta["name"] == "Nanachi - DimitriyArts conversion PoC"
+    assert meta["version"] == "1.0-local-poc"
+    assert meta["authors"] == ["DimitriyArts", "FeatherMountain / 3wa.tw"]
+    assert meta["references"] == [SOURCE_URL]
+    assert meta["copyrightInformation"] == "Nanachi | Made in abyss by DimitriyArts"
+    assert meta["thirdPartyLicenses"] == (
+        "CC BY 4.0 model license; Made in Abyss character rights are not granted."
+    )
+    assert meta["avatarPermission"] == "everyone"
+    assert meta["commercialUsage"] == "corporation"
+    assert meta["creditNotation"] == "required"
+    assert meta["allowRedistribution"] is True
+    assert meta["modification"] == "allowModificationRedistribution"
+    assert meta["otherLicenseUrl"] == "https://creativecommons.org/licenses/by/4.0/"
+    assert vrm["lookAt"]["type"] == "bone"
+    assert all(
+        component > 0
+        for node in document.get("nodes", [])
+        for component in node.get("scale", [])
+    )
+    return output_blend, output_vrm
 
 
 def run_reopen_probe(output_blend):
@@ -514,7 +605,7 @@ def main():
         run_path_collision_probes()
         run_missing_image_contract_probe()
         run_unpacked_image_contract_probe()
-        output_blend = run_integration()
+        output_blend, _output_vrm = run_integration()
         run_reopen_probe(output_blend)
 
     print("PASS test_nanachi_vrm")

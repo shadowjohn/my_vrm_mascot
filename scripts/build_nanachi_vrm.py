@@ -2,14 +2,21 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Matrix, Vector
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.inspect_vrm import inspect_vrm
+
 
 IK_CONTROLS = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
+SOURCE_URL = "https://sketchfab.com/3d-models/nanachi-made-in-abyss-081b710e909f4172af5b47ff7cba33e3"
 EXPECTED_SOURCE_IMAGES = {
     "eye",
     "hair",
@@ -60,11 +67,12 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Prepare the Nanachi VRM source blend")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--output-blend", required=True, type=Path)
+    parser.add_argument("--output-vrm", type=Path)
     parser.add_argument("--report", required=True, type=Path)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     args = parser.parse_args(argv)
-    if not args.prepare_only:
-        parser.error("only --prepare-only is implemented")
+    if not args.prepare_only and args.output_vrm is None:
+        parser.error("--output-vrm is required unless --prepare-only")
     return args
 
 
@@ -459,13 +467,116 @@ def t_pose_metrics(armature, pose_bake_error):
     }
 
 
+def ensure_positive_mesh_scales(objects):
+    applied = []
+    for obj in objects:
+        if all(component > 0 for component in obj.scale):
+            continue
+        before = capture_evaluated_world(obj)
+        activate_object(obj)
+        result = bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        if "FINISHED" not in result:
+            raise RuntimeError(f"failed to apply rotation/scale for {obj.name}")
+        update_scene()
+        after = capture_evaluated_world(obj)
+        if len(after) != len(before):
+            raise RuntimeError(f"rotation/scale apply changed vertex count for {obj.name}")
+        error = max(
+            ((Vector(left) - Vector(right)).length for left, right in zip(before, after)),
+            default=0.0,
+        )
+        if error > 0.0001:
+            raise RuntimeError(
+                f"rotation/scale apply shifted {obj.name} world geometry by {error:.9f}"
+            )
+        applied.append({"object": obj.name, "maxWorldError": error})
+
+    invalid = {obj.name: list(obj.scale) for obj in objects if any(value <= 0 for value in obj.scale)}
+    if invalid:
+        raise RuntimeError(f"export meshes must have positive scale: {invalid}")
+    return applied
+
+
+def configure_vrm(armature):
+    extension = armature.data.vrm_addon_extension
+    extension.spec_version = "1.0"
+    meta = extension.vrm1.meta
+    meta.vrm_name = "Nanachi - DimitriyArts conversion PoC"
+    meta.version = "1.0-local-poc"
+    meta.authors.clear()
+    meta.authors.add().value = "DimitriyArts"
+    meta.authors.add().value = "FeatherMountain / 3wa.tw"
+    meta.references.clear()
+    meta.references.add().value = SOURCE_URL
+    meta.copyright_information = "Nanachi | Made in abyss by DimitriyArts"
+    meta.third_party_licenses = (
+        "CC BY 4.0 model license; Made in Abyss character rights are not granted."
+    )
+    meta.avatar_permission = "everyone"
+    meta.commercial_usage = "corporation"
+    meta.credit_notation = "required"
+    meta.allow_redistribution = True
+    meta.modification = "allowModificationRedistribution"
+    meta.other_license_url = "https://creativecommons.org/licenses/by/4.0/"
+
+    human_bones = extension.vrm1.humanoid.human_bones
+    human_bones.filter_by_human_bone_hierarchy = True
+    for property_name, bone_name in HUMANOID_MAP.items():
+        getattr(human_bones, property_name).node.bone_name = bone_name
+    errors = list(human_bones.error_messages())
+    if errors:
+        raise ValueError("Invalid humanoid mapping: " + "; ".join(errors))
+
+    look_at = extension.vrm1.look_at
+    look_at.type = "bone"
+    look_at.offset_from_head_bone = (0.0, -0.08, 0.18)
+    return extension
+
+
+def export_vrm(armature, objects, temp_vrm, output_vrm):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    try:
+        result = bpy.ops.export_scene.vrm(
+            filepath=str(temp_vrm),
+            check_existing=False,
+            use_addon_preferences=False,
+            export_only_selections=True,
+            enable_advanced_preferences=False,
+            armature_object_name=armature.name,
+        )
+        if "FINISHED" not in result:
+            raise RuntimeError(f"VRM exporter returned {sorted(result)}")
+        summary = inspect_vrm(temp_vrm)
+    except Exception as error:
+        if temp_vrm.is_file():
+            raise RuntimeError(f"{error}; temporary VRM kept at {temp_vrm}") from error
+        raise
+    os.replace(temp_vrm, output_vrm)
+    return summary
+
+
 def main():
     args = parse_args()
     source = Path(bpy.data.filepath).resolve()
     output_blend = args.output_blend.resolve()
     report_path = args.report.resolve()
-    if len({source, output_blend, report_path}) != 3:
+    output_vrm = args.output_vrm.resolve() if args.output_vrm else None
+    temp_vrm = (
+        output_vrm.with_name(f"{output_vrm.stem}.tmp{output_vrm.suffix}")
+        if output_vrm
+        else None
+    )
+    paths = [source, output_blend, report_path]
+    paths.extend(path for path in (output_vrm, temp_vrm) if path is not None)
+    if len(set(paths)) != len(paths) and args.prepare_only:
         raise ValueError("source blend, output blend, and report paths must be distinct")
+    if len(set(paths)) != len(paths):
+        raise ValueError(
+            "source blend, output blend, report, output VRM, and temporary VRM paths must be distinct"
+        )
     if not source.is_file():
         raise RuntimeError("open nanachi_relinked.blend before running this script")
 
@@ -491,13 +602,20 @@ def main():
     removed_controls = remove_ik_controls(armature, objects)
     bounds = normalize_root(armature, objects)
     t_pose = t_pose_metrics(armature, pose_bake_error)
+    applied_mesh_transforms = ensure_positive_mesh_scales(objects)
+    if any(value <= 0 for value in armature.scale):
+        raise RuntimeError(f"Armature must have positive scale: {list(armature.scale)}")
+    extension = configure_vrm(armature) if not args.prepare_only else None
 
     output_blend.parent.mkdir(parents=True, exist_ok=True)
     report_path.parent.mkdir(parents=True, exist_ok=True)
+    if output_vrm:
+        output_vrm.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(output_blend))
     source_hash_after = sha256(source)
     if source_hash_before != source_hash_after:
         raise RuntimeError("source blend changed during conversion")
+    vrm_summary = export_vrm(armature, objects, temp_vrm, output_vrm) if output_vrm else None
 
     report = {
         "ok": True,
@@ -510,7 +628,11 @@ def main():
         "shapeKeyDeformation": {"body": shape_deformation},
         "removedControls": removed_controls,
         "humanoidMap": HUMANOID_MAP,
+        "appliedMeshTransforms": applied_mesh_transforms,
     }
+    if extension:
+        report["addonVersion"] = list(extension.addon_version)
+        report["vrm"] = vrm_summary
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report))
 
