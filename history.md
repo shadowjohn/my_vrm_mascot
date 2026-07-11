@@ -2,6 +2,10 @@
 
 ## 2026-07-11
 
+- 完成 Active Character Pool：Alicia 作為 read-only built-in record，外部角色保存在 ignored `local_assets/characters/`；preview 與「設為目前角色」分離，五個主流程頁面共用 `localStorage` active snapshot，模型失效時回退 Alicia。
+- 已依 VRoid Hub 條款匯入 `maid_tianye`、`practice_07`、`cunning_fox`。三者皆禁止商用與再散布；`cunning_fox` 可修改但須署名，目前因模型比例過小維持 `testing`。兩個標示 `download is not allowed` 的候選僅可供連動 App 使用，未繞過限制下載。
+- Nanachi ZIP 技術稽核：`.blend` 含 armature、手指、耳尾骨與 shape keys；修正貼圖路徑後已輸出 ignored `nanachi_poc.glb`（17 meshes、1 skin、6 morph target sets）並完成 Blender 回讀渲染。原包無授權檔、缺 `hair_back.png`，且骨架需 T-pose/humanoid remap；在授權確認前不匯入角色池。
+- Deferred TODO：複核 BOOTH `sayo` / `maid_melonzzam` / `green_simple` 的正常下載流程；Nanachi 待確認來源授權後，以 Blender VRM Add-on 或 Unity Humanoid + UniVRM 完成 VRM metadata、humanoid mapping、expressions 與 spring bones；Unity 配件素材池保留帽子、外套等 asset 的來源、授權與掛載點管理。
 - 完成 UniVRM 前置 rotational BVH PoC：以官方 UniVRM control 的 4007-frame T-pose BVH 為基準，使用 Blender 4.5 native importer/exporter 將 Pose Library item #191 轉出 732-frame rotational BVH。
 - 新增 `scripts/pose_json_to_rotational_bvh_blender.py` 與 `scratch/test_pose_json_to_rotational_bvh.py`，將 Blender 輸出固定為後續 UniVRM / pure-Python converter 的 golden reference。
 - Round-trip report `ok=true`；輸出含 20 組 mapped bone quaternion tracks 與 hips translation。Root 恰有 6 channels；每個 child 恰有 3 組 rotation-only channels。

@@ -124,6 +124,12 @@ python scratch\test_pose_json_to_rotational_bvh.py
 
 `local_assets/univrm_poc/` 維持 ignored。這條管線是後續轉檔的 golden reference，尚不代表 VRMA 視覺品質已通過。下一階段先用 Unity 2022.3 LTS + UniVRM BVH Converter、Importer、Viewer 產生官方 VRMA，再於 `demo_vrma_vs_pose_json.html` 與目前 Python converter 比較。
 
+## Active Character Pool
+
+`character_pool.html` 可預覽 local-only VRM，並以「設為目前角色」將 `id`、`name`、`modelUrl` 保存到 `localStorage`。`mascot_runtime.html`、`demo.php`、Pose Training、Motion Capture 與 VRMA/Pose JSON 比較頁會共用該角色；模型失效時只重試 Alicia 一次。
+
+第三方 VRM 固定存放於 ignored `local_assets/characters/`，不得加入 Git 或 release。每筆角色必須保存來源、作者與授權條件。目前本機池含 `maid_tianye`、`practice_07` 與 `cunning_fox`；三者皆禁止商用與再散布，實際修改及署名條件以各筆 metadata 為準。
+
 ## API
 
 ### 基本用法
