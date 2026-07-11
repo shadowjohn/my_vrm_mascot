@@ -173,7 +173,7 @@ node scratch/test_vrma_preview_guard.mjs
 python scratch/test_nanachi_vrm.py
 ```
 
-回歸後在固定 timestamp 檢查 `demo.html?poseId=1`、`demo.html?poseId=2`、`demo_vrma_vs_pose_json.html` 的視覺比較。全域 Codex Skill `vrm-character-pipeline` 包含完整角色匯入、retarget、故障分類與 Embodied Avatar research workflow。
+回歸後以 Alicia 與 active `nanachi_dimitriyarts` 作固定視覺比較：`demo.html?poseId=1` 停在 `5000 ms`，兩者皆面向正面、左右語意一致且肩膀不塌；`demo.html?poseId=2` 停在 `3000 ms`，肩膀不互疊、手不因基底錯誤擠進胸口、hips/feet 站姿一致。再以 `demo_vrma_vs_pose_json.html` 檢查 pose JSON/VRMA 同時間畫格與 browser warning/error。全域 Codex Skill `vrm-character-pipeline` 包含完整角色匯入、retarget、故障分類與 Embodied Avatar research workflow。
 
 ## API
 
