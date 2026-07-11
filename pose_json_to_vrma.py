@@ -7,6 +7,7 @@ from pathlib import Path
 GLB_MAGIC = 0x46546C67
 GLB_JSON = 0x4E4F534A
 GLB_BIN = 0x004E4942
+HIPS_REST_Y = 1.0
 
 VRM_BONES = [
     "hips", "spine", "chest", "upperChest", "neck", "head",
@@ -44,6 +45,11 @@ def _flip_vrm0_quat(quat):
 def _flip_vrm0_pos(pos):
     x, y, z = [float(v) for v in pos[:3]]
     return [-x, y, -z]
+
+
+def _hips_translation(pos):
+    x, y, z = _flip_vrm0_pos(pos)
+    return [x, HIPS_REST_Y + y, z]
 
 
 def _pack_accessor(blob, values, accessor_type):
@@ -145,7 +151,10 @@ def convert_pose_json_to_vrma(pose_json, output_path):
                 },
             },
         },
-        "nodes": [{"name": bone} for bone in bone_names],
+        "nodes": [
+            {"name": bone, **({"translation": [0, HIPS_REST_Y, 0]} if bone == "hips" else {})}
+            for bone in bone_names
+        ],
         "scenes": [{"nodes": list(range(len(bone_names)))}],
         "scene": 0,
         "buffers": [{"byteLength": 0}],
@@ -169,7 +178,7 @@ def convert_pose_json_to_vrma(pose_json, output_path):
     if "hips" in node_index and pose.get("hips_position"):
         channels += int(_add_track(
             gltf, blob, node_index["hips"], "translation", pose["hips_position"],
-            lambda key: _flip_vrm0_pos(key.get("pos") or key.get("position") or [0, 0, 0]),
+            lambda key: _hips_translation(key.get("pos") or key.get("position") or [0, 0, 0]),
         ))
     if not channels:
         raise ValueError("pose_json has no exportable animation channels")
