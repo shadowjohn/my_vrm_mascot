@@ -91,6 +91,43 @@ def assert_raises_value_error(path, message):
         raise AssertionError(f"Expected ValueError containing {message!r}")
 
 
+def run_missing_image_contract_probe():
+    probe = f"""
+import sys
+from pathlib import Path
+
+import bpy
+
+sys.path.insert(0, {str(ROOT)!r})
+from scripts.build_nanachi_vrm import mesh_objects, validate_source
+
+source = Path(bpy.data.filepath)
+armature = bpy.data.objects["Armature"]
+bpy.data.images.remove(bpy.data.images["eye"])
+try:
+    validate_source(source, armature, mesh_objects())
+except ValueError as error:
+    assert "missing required images: ['eye']" in str(error), error
+else:
+    raise AssertionError("validate_source accepted a source missing the eye image")
+print("PASS missing_image_contract")
+"""
+    result = subprocess.run(
+        [
+            str(BLENDER),
+            "--background",
+            str(SOURCE),
+            "--python-expr",
+            f"exec({probe!r})",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert "PASS missing_image_contract" in result.stdout, result.stdout + result.stderr
+
+
 def run_integration():
     output_dir = SOURCE.parent
     output_blend = output_dir / "nanachi_vrm_source.blend"
@@ -282,6 +319,7 @@ def main():
             assert all(path.read_bytes() == data for path, data in original_bytes.items())
 
     if args.integration:
+        run_missing_image_contract_probe()
         run_integration()
 
     print("PASS test_nanachi_vrm")

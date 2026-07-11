@@ -11,6 +11,16 @@ from mathutils import Matrix, Vector
 
 
 IK_CONTROLS = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
+EXPECTED_SOURCE_IMAGES = {
+    "eye",
+    "hair",
+    "hair_abm",
+    "hair_back",
+    "helmet",
+    "nanachi_body",
+    "pants",
+}
+BLENDER_GENERATED_IMAGES = {"Render Result", "Viewer Node"}
 HUMANOID_MAP = {
     "hips": "spine",
     "spine": "spine.001",
@@ -116,13 +126,26 @@ def validate_source(source, armature, objects):
                 f"source contract failed: {obj.name} must be parented to Armature with one Armature modifier"
             )
 
+    source_images = {
+        image.name: image
+        for image in bpy.data.images
+        if image.name not in BLENDER_GENERATED_IMAGES
+    }
+    missing_images = sorted(EXPECTED_SOURCE_IMAGES - set(source_images))
+    if missing_images:
+        raise ValueError(f"source contract failed: missing required images: {missing_images}")
+    unexpected_images = sorted(set(source_images) - EXPECTED_SOURCE_IMAGES)
+    if unexpected_images:
+        raise ValueError(f"source contract failed: unexpected source images: {unexpected_images}")
+
     unavailable = []
-    for image in bpy.data.images:
+    for name in sorted(EXPECTED_SOURCE_IMAGES):
+        image = source_images[name]
         path = Path(bpy.path.abspath(image.filepath)) if image.filepath else None
         if image.packed_file is None and (path is None or not path.is_file()):
             unavailable.append(image.name)
     if unavailable:
-        raise RuntimeError(f"source contract failed: unavailable images: {sorted(unavailable)}")
+        raise ValueError(f"source contract failed: unavailable required images: {unavailable}")
 
     weighted_helpers = {}
     for name in ("arm.L.001", "arm.R.001"):
