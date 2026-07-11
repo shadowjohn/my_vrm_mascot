@@ -39,7 +39,21 @@ REQUIRED_HUMANOID_BONES = {
 }
 # The VRM 1.0 exporter preserves these axes and only adds float32 rounding.
 EXPECTED_RAW_LOOK_AT_OFFSET = (0.0, -0.08, 0.18)
+EXPECTED_RAW_GRAVITY_DIR = (0.0, -1.0, 0.0)
 RETAINED_TEMP_MARKER = "retained validated temporary VRM: "
+EXPECTED_COLLIDERS = (
+    ("Head", "head", (0.0, -0.03, 0.10), 0.16),
+    ("Chest", "spine.003", (0.0, 0.0, 0.0), 0.18),
+    ("Hips", "spine", (0.0, 0.0, 0.0), 0.16),
+)
+EXPECTED_SPRINGS = (
+    ("Ear.L", ("ear1.L", "ear2.L", "ear3.L", "ear4.L"), 1.20, 0.35, 0.10, 0.020, ("Head",)),
+    ("Ear.R", ("ear1.R", "ear2.R", "ear3.R", "ear4.R"), 1.20, 0.35, 0.10, 0.020, ("Head",)),
+    ("SideHair.L", ("twis.L", "twis.L.001"), 0.80, 0.45, 0.25, 0.025, ("Head", "Chest")),
+    ("SideHair.R", ("twis.R", "twis.R.001"), 0.80, 0.45, 0.25, 0.025, ("Head", "Chest")),
+    ("BackHair", ("back2", "back3", "back4"), 0.65, 0.50, 0.30, 0.030, ("Chest",)),
+    ("Tail", ("tail1", "tail2", "tail3", "tail4", "tail5"), 0.55, 0.35, 0.35, 0.035, ("Hips",)),
+)
 
 
 def blender_command(*args):
@@ -134,14 +148,23 @@ def vrm0_fixture():
     }
 
 
-def task3_vrm_fixture():
-    bone_names = sorted(REQUIRED_HUMANOID_BONES)
+def task4_vrm_fixture():
+    bone_names = sorted(
+        REQUIRED_HUMANOID_BONES
+        | {"body"}
+        | {bone for _, bone, _, _ in EXPECTED_COLLIDERS}
+        | {bone for _, chain, *_ in EXPECTED_SPRINGS for bone in chain}
+    )
+    node_indices = {name: index for index, name in enumerate(bone_names)}
+    nodes = [
+        {"name": bone_name, "scale": [1.0, 1.0, 1.0]}
+        for bone_name in bone_names
+    ]
+    nodes[node_indices["body"]]["mesh"] = 0
     return {
         "asset": {"version": "2.0"},
-        "nodes": [
-            {"name": bone_name, "scale": [1.0, 1.0, 1.0]}
-            for bone_name in bone_names
-        ],
+        "nodes": nodes,
+        "meshes": [{"name": "body", "extras": {"targetNames": ["smile", "Key 2"]}}],
         "extensions": {
             "VRMC_vrm": {
                 "specVersion": "1.0",
@@ -164,18 +187,124 @@ def task3_vrm_fixture():
                 },
                 "humanoid": {
                     "humanBones": {
-                        bone_name: {"node": index}
-                        for index, bone_name in enumerate(bone_names)
+                        bone_name: {"node": node_indices[bone_name]}
+                        for bone_name in REQUIRED_HUMANOID_BONES
                     }
                 },
                 "lookAt": {
                     "type": "bone",
                     "offsetFromHeadBone": list(EXPECTED_RAW_LOOK_AT_OFFSET),
                 },
-                "expressions": {"preset": {}},
-            }
+                "expressions": {
+                    "preset": {
+                        "happy": {
+                            "morphTargetBinds": [
+                                {"node": node_indices["body"], "index": 0, "weight": 1.0}
+                            ]
+                        }
+                    },
+                    "custom": {},
+                },
+            },
+            "VRMC_springBone": {
+                "specVersion": "1.0",
+                "colliders": [
+                    {
+                        "node": node_indices[bone],
+                        "shape": {
+                            "sphere": {"offset": list(offset), "radius": radius}
+                        },
+                    }
+                    for _, bone, offset, radius in EXPECTED_COLLIDERS
+                ],
+                "colliderGroups": [
+                    {"name": name, "colliders": [index]}
+                    for index, (name, *_rest) in enumerate(EXPECTED_COLLIDERS)
+                ],
+                "springs": [
+                    {
+                        "name": name,
+                        "joints": [
+                            {
+                                "node": node_indices[bone],
+                                "hitRadius": hit_radius,
+                                "stiffness": stiffness,
+                                "gravityPower": gravity_power,
+                                "gravityDir": list(EXPECTED_RAW_GRAVITY_DIR),
+                                "dragForce": drag_force,
+                            }
+                            for bone in chain
+                        ],
+                        "colliderGroups": [
+                            next(
+                                index
+                                for index, (group_name, *_rest) in enumerate(EXPECTED_COLLIDERS)
+                                if group_name == requested_group
+                            )
+                            for requested_group in groups
+                        ],
+                    }
+                    for name, chain, stiffness, drag_force, gravity_power, hit_radius, groups in EXPECTED_SPRINGS
+                ],
+            },
         },
     }
+
+
+def assert_task4_vrm_contract(document):
+    nodes = document["nodes"]
+    vrm = document["extensions"]["VRMC_vrm"]
+    presets = vrm["expressions"]["preset"]
+    assert set(presets) == {"happy"}
+    binds = presets["happy"]["morphTargetBinds"]
+    assert len(binds) == 1
+    bind = binds[0]
+    node = nodes[bind["node"]]
+    mesh = document["meshes"][node["mesh"]]
+    target_name = mesh["extras"]["targetNames"][bind["index"]]
+    assert node["name"] == "body"
+    assert mesh["name"] == "body"
+    assert target_name == "smile"
+    assert target_name != "Key 2"
+    assert math.isclose(bind["weight"], 1.0, abs_tol=1e-6)
+
+    spring_bone = document["extensions"]["VRMC_springBone"]
+    assert spring_bone["specVersion"] == "1.0"
+    colliders = spring_bone["colliders"]
+    groups = spring_bone["colliderGroups"]
+    springs = spring_bone["springs"]
+    assert len(colliders) == 3
+    assert len(groups) == 3
+    assert len(springs) == 6
+    assert sum(len(spring["joints"]) for spring in springs) == 20
+
+    assert [group["name"] for group in groups] == [item[0] for item in EXPECTED_COLLIDERS]
+    for index, (group_name, bone_name, offset, radius) in enumerate(EXPECTED_COLLIDERS):
+        collider = colliders[index]
+        assert set(collider["shape"]) == {"sphere"}
+        sphere = collider["shape"]["sphere"]
+        assert nodes[collider["node"]]["name"] == bone_name
+        assert all(math.isclose(a, b, abs_tol=1e-6) for a, b in zip(sphere["offset"], offset))
+        assert sphere["radius"] > 0
+        assert math.isclose(sphere["radius"], radius, abs_tol=1e-6)
+        assert groups[index]["name"] == group_name
+        assert groups[index]["colliders"] == [index]
+
+    group_names = [group["name"] for group in groups]
+    for spring, expected in zip(springs, EXPECTED_SPRINGS):
+        name, chain, stiffness, drag_force, gravity_power, hit_radius, expected_groups = expected
+        assert spring["name"] == name
+        assert [nodes[joint["node"]]["name"] for joint in spring["joints"]] == list(chain)
+        assert [group_names[index] for index in spring.get("colliderGroups", [])] == list(expected_groups)
+        for joint in spring["joints"]:
+            assert math.isclose(joint["stiffness"], stiffness, abs_tol=1e-6)
+            assert math.isclose(joint["dragForce"], drag_force, abs_tol=1e-6)
+            assert math.isclose(joint["gravityPower"], gravity_power, abs_tol=1e-6)
+            assert math.isclose(joint["hitRadius"], hit_radius, abs_tol=1e-6)
+            assert all(
+                math.isclose(a, b, abs_tol=1e-6)
+                for a, b in zip(joint["gravityDir"], EXPECTED_RAW_GRAVITY_DIR)
+            )
 
 
 def assert_raises_value_error(path, message):
@@ -468,11 +597,25 @@ def run_prepare_only_probe():
 
 def run_validator_negative_probe():
     with TemporaryDirectory() as directory:
-        path = Path(directory) / "invalid-scale.vrm"
-        document = task3_vrm_fixture()
+        directory = Path(directory)
+        cases = []
+
+        document = task4_vrm_fixture()
         document["nodes"][0]["scale"] = [-1.0, 1.0, 1.0]
-        write_glb(path, document)
-        probe = f"""
+        cases.append(("invalid-scale.vrm", document, "VRM node scales must be positive"))
+
+        document = task4_vrm_fixture()
+        document["extensions"]["VRMC_vrm"]["expressions"]["preset"]["happy"]["morphTargetBinds"][0]["weight"] = 0.5
+        cases.append(("invalid-happy.vrm", document, "VRM happy expression mismatch"))
+
+        document = task4_vrm_fixture()
+        document["extensions"]["VRMC_springBone"]["springs"][-1]["joints"].pop()
+        cases.append(("invalid-springs.vrm", document, "VRM spring bone contract mismatch"))
+
+        for filename, document, expected_message in cases:
+            path = directory / filename
+            write_glb(path, document)
+            probe = f"""
 import sys
 from pathlib import Path
 
@@ -481,14 +624,14 @@ from scripts.build_nanachi_vrm import validate_vrm_output
 
 validate_vrm_output(Path({str(path)!r}))
 """
-        result = run_blender(
-            "--python-expr",
-            f"exec({probe!r})",
-            timeout=60,
-        )
-        log = result.stdout + result.stderr
-        assert result.returncode != 0, log
-        assert "VRM node scales must be positive" in log, log
+            result = run_blender(
+                "--python-expr",
+                f"exec({probe!r})",
+                timeout=60,
+            )
+            log = result.stdout + result.stderr
+            assert result.returncode != 0, log
+            assert expected_message in log, log
 
 
 def run_integration(output_dir):
@@ -542,6 +685,14 @@ def run_integration(output_dir):
 
     summary = inspect_vrm(output_vrm)
     assert summary["vrmVersion"] == "1.0"
+    assert summary["expressionPresets"] == {"happy": 1}
+    assert summary["springBone"] == {
+        "springs": 6,
+        "joints": 20,
+        "colliders": 3,
+        "colliderGroups": 3,
+        "names": [item[0] for item in EXPECTED_SPRINGS],
+    }
     assert REQUIRED_HUMANOID_BONES <= summary["humanoidBones"].keys()
     assigned_nodes = list(summary["humanoidBones"].values())
     assert len(assigned_nodes) == len(set(assigned_nodes))
@@ -549,6 +700,7 @@ def run_integration(output_dir):
     assert payload["vrm"] == summary
 
     document = read_glb_json(output_vrm)
+    assert_task4_vrm_contract(document)
     vrm = document["extensions"]["VRMC_vrm"]
     assert vrm["specVersion"] == "1.0"
     meta = vrm["meta"]
@@ -584,7 +736,10 @@ def run_integration(output_dir):
 
 
 def run_reopen_probe(output_blend):
-    probe = """
+    probe = (
+        f"expected_colliders = {EXPECTED_COLLIDERS!r}\n"
+        f"expected_springs = {EXPECTED_SPRINGS!r}\n"
+        + """
 import json
 import math
 
@@ -598,6 +753,43 @@ assert all(source_images[name].packed_file is not None for name in expected_imag
 
 armature = bpy.data.objects["Armature"]
 assert bpy.context.view_layer.objects.active == armature
+extension = armature.data.vrm_addon_extension
+assert extension.spec_version == "1.0"
+happy = extension.vrm1.expressions.preset.happy
+assert len(happy.morph_target_binds) == 1
+happy_bind = happy.morph_target_binds[0]
+assert happy_bind.node.mesh_object_name == "body"
+assert happy_bind.index == "smile"
+assert math.isclose(happy_bind.weight, 1.0, abs_tol=1e-6)
+assert len(extension.vrm1.expressions.custom) == 0
+
+spring_bone = extension.spring_bone1
+assert len(spring_bone.colliders) == 3
+assert len(spring_bone.collider_groups) == 3
+assert len(spring_bone.springs) == 6
+assert sum(len(spring.joints) for spring in spring_bone.springs) == 20
+for collider, expected in zip(spring_bone.colliders, expected_colliders):
+    _group_name, bone_name, offset, radius = expected
+    assert collider.node.bone_name == bone_name
+    assert collider.shape_type == "Sphere"
+    assert all(math.isclose(a, b, abs_tol=1e-6) for a, b in zip(collider.shape.sphere.offset, offset))
+    assert math.isclose(collider.shape.sphere.radius, radius, abs_tol=1e-6)
+for index, (group, expected) in enumerate(zip(spring_bone.collider_groups, expected_colliders)):
+    assert group.vrm_name == expected[0]
+    assert [reference.collider_uuid for reference in group.colliders] == [spring_bone.colliders[index].uuid]
+group_uuids = {group.vrm_name: group.uuid for group in spring_bone.collider_groups}
+for spring, expected in zip(spring_bone.springs, expected_springs):
+    name, chain, stiffness, drag_force, gravity_power, hit_radius, groups = expected
+    assert spring.vrm_name == name
+    assert [joint.node.bone_name for joint in spring.joints] == list(chain)
+    assert [reference.collider_group_uuid for reference in spring.collider_groups] == [group_uuids[group] for group in groups]
+    for joint in spring.joints:
+        assert math.isclose(joint.stiffness, stiffness, abs_tol=1e-6)
+        assert math.isclose(joint.drag_force, drag_force, abs_tol=1e-6)
+        assert math.isclose(joint.gravity_power, gravity_power, abs_tol=1e-6)
+        assert math.isclose(joint.hit_radius, hit_radius, abs_tol=1e-6)
+        assert all(math.isclose(a, b, abs_tol=1e-6) for a, b in zip(joint.gravity_dir, (0.0, 0.0, -1.0)))
+
 bone_names = set(armature.data.bones.keys())
 controls = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
 assert not controls & bone_names
@@ -658,6 +850,7 @@ evidence = {
 }
 print("REOPEN_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
 """
+    )
     result = run_blender(
         output_blend,
         "--python-expr",

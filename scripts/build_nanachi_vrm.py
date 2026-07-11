@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import struct
 import sys
 import uuid
 from pathlib import Path
@@ -27,6 +28,20 @@ VRM_THIRD_PARTY_LICENSES = (
 )
 VRM_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 EXPECTED_RAW_LOOK_AT_OFFSET = (0.0, -0.08, 0.18)
+EXPECTED_RAW_GRAVITY_DIR = (0.0, -1.0, 0.0)
+COLLIDERS = (
+    ("Head", "head", (0.0, -0.03, 0.10), 0.16),
+    ("Chest", "spine.003", (0.0, 0.0, 0.0), 0.18),
+    ("Hips", "spine", (0.0, 0.0, 0.0), 0.16),
+)
+SPRINGS = (
+    ("Ear.L", ("ear1.L", "ear2.L", "ear3.L", "ear4.L"), 1.20, 0.35, 0.10, 0.020, ("Head",)),
+    ("Ear.R", ("ear1.R", "ear2.R", "ear3.R", "ear4.R"), 1.20, 0.35, 0.10, 0.020, ("Head",)),
+    ("SideHair.L", ("twis.L", "twis.L.001"), 0.80, 0.45, 0.25, 0.025, ("Head", "Chest")),
+    ("SideHair.R", ("twis.R", "twis.R.001"), 0.80, 0.45, 0.25, 0.025, ("Head", "Chest")),
+    ("BackHair", ("back2", "back3", "back4"), 0.65, 0.50, 0.30, 0.030, ("Chest",)),
+    ("Tail", ("tail1", "tail2", "tail3", "tail4", "tail5"), 0.55, 0.35, 0.35, 0.035, ("Hips",)),
+)
 REQUIRED_HUMANOID_BONES = {
     "hips",
     "spine",
@@ -563,7 +578,110 @@ def configure_vrm(armature):
     look_at = extension.vrm1.look_at
     look_at.type = "bone"
     look_at.offset_from_head_bone = EXPECTED_RAW_LOOK_AT_OFFSET
+
+    expressions = extension.vrm1.expressions
+    for expression in expressions.all_name_to_expression_dict().values():
+        expression.morph_target_binds.clear()
+        expression.material_color_binds.clear()
+        expression.texture_transform_binds.clear()
+    expressions.custom.clear()
+    happy = expressions.preset.happy
+    bpy.data.objects["body"].data.name = "body"
+    bind = happy.morph_target_binds.add()
+    bind.node.mesh_object_name = "body"
+    bind.index = "smile"
+    bind.weight = 1.0
+
+    spring_bone = extension.spring_bone1
+    old_collider_objects = []
+    for collider in spring_bone.colliders:
+        if collider.bpy_object:
+            old_collider_objects.extend(collider.bpy_object.children)
+            old_collider_objects.append(collider.bpy_object)
+    spring_bone.springs.clear()
+    spring_bone.collider_groups.clear()
+    spring_bone.colliders.clear()
+    for obj in old_collider_objects:
+        if obj.name in bpy.data.objects:
+            bpy.data.objects.remove(obj, do_unlink=True)
+
+    colliders = {}
+    for group_name, bone_name, offset, radius in COLLIDERS:
+        collider = spring_bone.add_collider(bpy.context, armature)
+        collider.node.bone_name = bone_name
+        collider.shape_type = "Sphere"
+        collider.shape.sphere.offset = offset
+        collider.shape.sphere.radius = radius
+        colliders[group_name] = collider
+
+    collider_groups = {}
+    for group_name, *_rest in COLLIDERS:
+        group = spring_bone.add_collider_group()
+        group.vrm_name = group_name
+        group.add_collider().collider_uuid = colliders[group_name].uuid
+        collider_groups[group_name] = group
+
+    for name, chain, stiffness, drag_force, gravity_power, hit_radius, groups in SPRINGS:
+        spring = spring_bone.add_spring()
+        spring.vrm_name = name
+        for bone_name in chain:
+            joint = spring.add_joint()
+            joint.node.bone_name = bone_name
+            joint.stiffness = stiffness
+            joint.drag_force = drag_force
+            joint.gravity_power = gravity_power
+            joint.gravity_dir = (0.0, 0.0, -1.0)
+            joint.hit_radius = hit_radius
+        for group_name in groups:
+            spring.add_collider_group().collider_group_uuid = collider_groups[group_name].uuid
+
+    for group in spring_bone.collider_groups:
+        group.fixup()
+    for spring in spring_bone.springs:
+        spring.fixup()
     return extension
+
+
+def retain_happy_expression_preset(path):
+    raw = path.read_bytes()
+    if len(raw) < 12 or struct.unpack_from("<4sI", raw) != (b"glTF", 2):
+        raise ValueError("Invalid exported GLB header")
+
+    chunks = []
+    document = None
+    offset = 12
+    while offset < len(raw):
+        if offset + 8 > len(raw):
+            raise ValueError("Invalid exported GLB chunk")
+        chunk_length, chunk_type = struct.unpack_from("<II", raw, offset)
+        offset += 8
+        end = offset + chunk_length
+        if end > len(raw):
+            raise ValueError("Invalid exported GLB chunk")
+        payload = raw[offset:end]
+        if chunk_type == 0x4E4F534A:
+            document = json.loads(payload.decode("utf-8").rstrip(" \t\r\n\0"))
+        chunks.append((chunk_type, payload))
+        offset = end
+
+    if document is None:
+        raise ValueError("Exported GLB JSON chunk not found")
+    presets = document["extensions"]["VRMC_vrm"]["expressions"]["preset"]
+    happy = presets.get("happy")
+    if not isinstance(happy, dict):
+        raise ValueError("Exported VRM happy expression missing")
+    document["extensions"]["VRMC_vrm"]["expressions"]["preset"] = {"happy": happy}
+
+    rewritten_chunks = []
+    json_written = False
+    for chunk_type, payload in chunks:
+        if chunk_type == 0x4E4F534A and not json_written:
+            payload = json.dumps(document, separators=(",", ":")).encode("utf-8")
+            payload += b" " * (-len(payload) % 4)
+            json_written = True
+        rewritten_chunks.append(struct.pack("<II", len(payload), chunk_type) + payload)
+    body = b"".join(rewritten_chunks)
+    path.write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body)
 
 
 def validate_vrm_output(path):
@@ -619,11 +737,100 @@ def validate_vrm_output(path):
     }
     if invalid_scales:
         raise ValueError(f"VRM node scales must be positive: {invalid_scales}")
-    if any(summary["expressionPresets"].values()):
-        raise ValueError("Task 3 VRM must not contain expression binds")
-    spring = summary["springBone"]
-    if any(spring[name] for name in ("springs", "joints", "colliders", "colliderGroups")):
-        raise ValueError("Task 3 VRM must not contain spring bones")
+    if summary["expressionPresets"] != {"happy": 1}:
+        raise ValueError(
+            f"VRM happy expression mismatch: {summary['expressionPresets']}"
+        )
+    try:
+        expressions = vrm["expressions"]
+        presets = expressions["preset"]
+        binds = presets["happy"]["morphTargetBinds"]
+        bind = binds[0]
+        node = document["nodes"][bind["node"]]
+        mesh = document["meshes"][node["mesh"]]
+        target_name = mesh["extras"]["targetNames"][bind["index"]]
+    except (KeyError, IndexError, TypeError) as error:
+        raise ValueError("VRM happy expression mismatch") from error
+    if (
+        set(presets) != {"happy"}
+        or expressions.get("custom") != {}
+        or len(binds) != 1
+        or set(bind) != {"node", "index", "weight"}
+        or node.get("name") != "body"
+        or mesh.get("name") != "body"
+        or target_name != "smile"
+        or not math.isclose(bind.get("weight", -1), 1.0, abs_tol=1e-6)
+    ):
+        raise ValueError("VRM happy expression mismatch")
+
+    expected_spring_summary = {
+        "springs": 6,
+        "joints": 20,
+        "colliders": 3,
+        "colliderGroups": 3,
+        "names": [item[0] for item in SPRINGS],
+    }
+    if summary["springBone"] != expected_spring_summary:
+        raise ValueError(
+            f"VRM spring bone contract mismatch: {summary['springBone']}"
+        )
+    spring_bone = document.get("extensions", {}).get("VRMC_springBone", {})
+    nodes = document.get("nodes", [])
+    colliders = spring_bone.get("colliders", [])
+    collider_groups = spring_bone.get("colliderGroups", [])
+    springs = spring_bone.get("springs", [])
+    if spring_bone.get("specVersion") != "1.0":
+        raise ValueError("VRM spring bone contract mismatch")
+
+    try:
+        if [group["name"] for group in collider_groups] != [item[0] for item in COLLIDERS]:
+            raise ValueError("VRM spring bone contract mismatch")
+        for index, (group_name, bone_name, offset, radius) in enumerate(COLLIDERS):
+            collider = colliders[index]
+            group = collider_groups[index]
+            sphere = collider["shape"]["sphere"]
+            if (
+                set(collider["shape"]) != {"sphere"}
+                or nodes[collider["node"]].get("name") != bone_name
+                or len(sphere.get("offset", [])) != 3
+                or not all(
+                    math.isclose(observed, expected, abs_tol=1e-6)
+                    for observed, expected in zip(sphere["offset"], offset)
+                )
+                or sphere.get("radius", 0) <= 0
+                or not math.isclose(sphere["radius"], radius, abs_tol=1e-6)
+                or group["name"] != group_name
+                or group.get("colliders") != [index]
+            ):
+                raise ValueError("VRM spring bone contract mismatch")
+
+        group_names = [group["name"] for group in collider_groups]
+        for spring, expected in zip(springs, SPRINGS):
+            name, chain, stiffness, drag_force, gravity_power, hit_radius, groups = expected
+            joints = spring["joints"]
+            if (
+                spring.get("name") != name
+                or [nodes[joint["node"]].get("name") for joint in joints] != list(chain)
+                or [group_names[index] for index in spring.get("colliderGroups", [])] != list(groups)
+            ):
+                raise ValueError("VRM spring bone contract mismatch")
+            for joint in joints:
+                if (
+                    not math.isclose(joint.get("stiffness", -1), stiffness, abs_tol=1e-6)
+                    or not math.isclose(joint.get("dragForce", -1), drag_force, abs_tol=1e-6)
+                    or not math.isclose(joint.get("gravityPower", -1), gravity_power, abs_tol=1e-6)
+                    or not math.isclose(joint.get("hitRadius", -1), hit_radius, abs_tol=1e-6)
+                    or len(joint.get("gravityDir", [])) != 3
+                    or not all(
+                        math.isclose(observed, expected, abs_tol=1e-6)
+                        for observed, expected in zip(
+                            joint["gravityDir"], EXPECTED_RAW_GRAVITY_DIR
+                        )
+                    )
+                ):
+                    raise ValueError("VRM spring bone contract mismatch")
+    except (KeyError, IndexError, TypeError) as error:
+        raise ValueError("VRM spring bone contract mismatch") from error
     return summary
 
 
@@ -643,6 +850,7 @@ def export_temp_vrm(armature, objects, temp_vrm):
         )
         if "FINISHED" not in result:
             raise RuntimeError(f"VRM exporter returned {sorted(result)}")
+        retain_happy_expression_preset(temp_vrm)
         summary = validate_vrm_output(temp_vrm)
     except Exception as error:
         if temp_vrm.is_file():
