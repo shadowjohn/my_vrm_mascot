@@ -9,12 +9,37 @@ Record the verified path from GVHMR motion capture through pose JSON and VRMA to
 1. Add a concise end-to-end character pipeline section to `README.md`.
 2. Record the verified Nanachi retargeting result in `history.md`.
 3. Create the global Codex skill `vrm-character-pipeline` under `C:\Users\stw_s\.codex\skills\`.
+4. Add a Phase A `references/embodied-avatar-research.md` Research Pack covering VirtualHome, UniHSI, SAMP, POSA, and COINS.
 
 ## Documentation Boundaries
 
 - `README.md` is the human entry point: source license, T-Pose/humanoid requirements, runtime activation, pose/VRMA comparison, and verification commands.
 - `history.md` records the completed behavior and root cause: VRM0 Alicia pose JSON and VRM1 character quaternion bases differ by a 180-degree Y-axis conjugation; humanoid left/right names remain semantic and must not be swapped by screen position.
 - `SKILL.md` is the operational checklist for future Codex work. It references existing project scripts and tests instead of duplicating implementation.
+- `references/embodied-avatar-research.md` is loaded only for autonomous behavior, scene interaction, contact planning, affordance, or motion-learning work.
+
+## Phase A Research Pack
+
+Each research entry records:
+
+- official project, paper, code, and license URLs;
+- problem solved and reusable concept;
+- code, model, dataset, and commercial-use constraints separately;
+- integration class: `concept_only`, `evaluation_reference`, or `code_candidate`;
+- mapping to existing project files and proposed future boundaries;
+- what not to copy into the browser runtime.
+
+The initial mapping is:
+
+| Research | Reusable concept | Project mapping |
+|---|---|---|
+| VirtualHome | Atomic action programs and evolving environment graph | `Action Contract` and proposed `WorldState` |
+| UniHSI | Language-planned Chain of Contacts | Proposed `ContactPlan`, executed through `MotionController` / IK |
+| SAMP | Scene-aware approach transitions for walk, run, sit, and lie | Offline motion candidate research feeding pose JSON / VRMA |
+| POSA | Body-centric contact probability and semantic affordance | Proposed affordance/contact scorer |
+| COINS | Semantic action-object pairs and compositional interactions | Proposed action-object recipes and multi-contact goals |
+
+All five sources default to `concept_only` until their current official licenses are verified. Research-only or non-commercial code, models, datasets, and weights must not enter product/runtime code or release artifacts.
 
 ## Skill Triggers
 
@@ -49,4 +74,4 @@ Use the skill when importing or converting VRM characters, retargeting GVHMR or 
 
 ## Scope
 
-No new converter, runtime abstraction, model binary, or duplicated helper is added. Unity/UniVRM export baking remains a separate deferred phase.
+No research repository is cloned and no new converter, runtime abstraction, model binary, dataset, model weight, or duplicated helper is added. Phase A produces documentation and skill resources only. Unity/UniVRM export baking and the autonomous-chair implementation remain separate deferred phases.
