@@ -1,5 +1,6 @@
 import argparse
 import json
+import shutil
 import struct
 import subprocess
 import sys
@@ -91,21 +92,63 @@ def assert_raises_value_error(path, message):
         raise AssertionError(f"Expected ValueError containing {message!r}")
 
 
+def run_path_collision_probes():
+    with TemporaryDirectory() as directory:
+        directory = Path(directory)
+        for name in ("report-source", "report-output", "output-source"):
+            case = directory / name
+            case.mkdir()
+            source = case / "source.blend"
+            output = source if name == "output-source" else case / "output.blend"
+            report = {
+                "report-source": source,
+                "report-output": output,
+                "output-source": case / "report.json",
+            }[name]
+            shutil.copyfile(SOURCE, source)
+            if output != source:
+                output.write_bytes(b"OUTPUT_SENTINEL")
+            source_before = source.read_bytes()
+            output_before = output.read_bytes()
+
+            result = subprocess.run(
+                [
+                    str(BLENDER),
+                    "--background",
+                    str(source),
+                    "--python",
+                    str(BUILDER),
+                    "--",
+                    "--prepare-only",
+                    "--output-blend",
+                    str(output),
+                    "--report",
+                    str(report),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            log = result.stdout + result.stderr
+            assert "source blend, output blend, and report paths must be distinct" in log, log
+            assert source.read_bytes() == source_before, f"{name} overwrote source"
+            assert output.read_bytes() == output_before, f"{name} overwrote output"
+
+
 def run_missing_image_contract_probe():
     probe = f"""
 import sys
-from pathlib import Path
 
 import bpy
 
 sys.path.insert(0, {str(ROOT)!r})
 from scripts.build_nanachi_vrm import mesh_objects, validate_source
 
-source = Path(bpy.data.filepath)
 armature = bpy.data.objects["Armature"]
 bpy.data.images.remove(bpy.data.images["eye"])
 try:
-    validate_source(source, armature, mesh_objects())
+    validate_source(armature, mesh_objects())
 except ValueError as error:
     assert "missing required images: ['eye']" in str(error), error
 else:
@@ -126,6 +169,45 @@ print("PASS missing_image_contract")
         timeout=60,
     )
     assert "PASS missing_image_contract" in result.stdout, result.stdout + result.stderr
+
+
+def run_unpacked_image_contract_probe():
+    probe = f"""
+import sys
+from pathlib import Path
+
+import bpy
+
+sys.path.insert(0, {str(ROOT)!r})
+from scripts.build_nanachi_vrm import mesh_objects, validate_source
+
+armature = bpy.data.objects["Armature"]
+eye = bpy.data.images["eye"]
+eye.unpack(method="USE_ORIGINAL")
+assert eye.packed_file is None
+assert Path(bpy.path.abspath(eye.filepath)).is_file()
+try:
+    validate_source(armature, mesh_objects())
+except ValueError as error:
+    assert "required images must be packed: ['eye']" in str(error), error
+else:
+    raise AssertionError("validate_source accepted an unpacked reachable eye image")
+print("PASS unpacked_image_contract")
+"""
+    result = subprocess.run(
+        [
+            str(BLENDER),
+            "--background",
+            str(SOURCE),
+            "--python-expr",
+            f"exec({probe!r})",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert "PASS unpacked_image_contract" in result.stdout, result.stdout + result.stderr
 
 
 def run_integration():
@@ -163,9 +245,119 @@ def run_integration():
     assert payload["tPose"]["maxElbowBendDegrees"] <= 5
     assert payload["tPose"]["maxLegVerticalErrorDegrees"] <= 8
     assert payload["tPose"]["maxPoseBakeError"] <= 0.0001
+    pose_bake_errors = payload["poseBakeErrors"]
+    assert len(pose_bake_errors) == 17
+    for object_name, states in pose_bake_errors.items():
+        expected_states = {"Basis", "smile", "Key 2"} if object_name == "body" else {"Basis"}
+        assert set(states) == expected_states
+        assert all(error <= 0.0001 for error in states.values())
+    reported_max = max(
+        error
+        for states in pose_bake_errors.values()
+        for error in states.values()
+    )
+    assert payload["tPose"]["maxPoseBakeError"] == reported_max
     assert payload["shapeKeys"]["body"] == ["Basis", "smile", "Key 2"]
     assert payload["sourceSha256Before"] == payload["sourceSha256After"]
     assert output_blend.is_file()
+    return output_blend
+
+
+def run_reopen_probe(output_blend):
+    probe = """
+import json
+import math
+
+import bpy
+
+expected_images = {"eye", "hair", "hair_abm", "hair_back", "helmet", "nanachi_body", "pants"}
+generated_images = {"Render Result", "Viewer Node"}
+source_images = {image.name: image for image in bpy.data.images if image.name not in generated_images}
+assert set(source_images) == expected_images
+assert all(source_images[name].packed_file is not None for name in expected_images)
+
+armature = bpy.data.objects["Armature"]
+bone_names = set(armature.data.bones.keys())
+controls = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
+assert not controls & bone_names
+helpers = {"arm.L.001", "arm.R.001"}
+assert helpers <= bone_names
+
+body = bpy.data.objects["body"]
+keys = body.data.shape_keys.key_blocks
+key_names = [key.name for key in keys]
+key_counts = {key.name: len(key.data) for key in keys}
+key_values = {key.name: key.value for key in keys}
+assert key_names == ["Basis", "smile", "Key 2"]
+assert key_counts == {"Basis": 31112, "smile": 31112, "Key 2": 31112}
+assert all(value == 0.0 for value in key_values.values())
+
+helper_counts = {}
+for name in sorted(helpers):
+    group = body.vertex_groups.get(name)
+    assert group is not None
+    helper_counts[name] = sum(
+        1
+        for vertex in body.data.vertices
+        if any(item.group == group.index and item.weight > 0.0 for item in vertex.groups)
+    )
+assert helper_counts == {"arm.L.001": 1708, "arm.R.001": 2318}
+assert len(bpy.data.actions) == 0
+assert sum(len(bone.constraints) for bone in armature.pose.bones) == 0
+
+minimum_z = math.inf
+maximum_z = -math.inf
+depsgraph = bpy.context.evaluated_depsgraph_get()
+for obj in bpy.data.objects:
+    if obj.type != "MESH":
+        continue
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph)
+    try:
+        for vertex in mesh.vertices:
+            z = (evaluated.matrix_world @ vertex.co).z
+            minimum_z = min(minimum_z, z)
+            maximum_z = max(maximum_z, z)
+    finally:
+        evaluated.to_mesh_clear()
+height = maximum_z - minimum_z
+assert 1.15 <= height <= 1.25
+assert abs(minimum_z) <= 0.01
+
+evidence = {
+    "imagesPacked": sorted(expected_images),
+    "controlsAbsent": sorted(controls),
+    "helperWeights": helper_counts,
+    "shapeKeyCounts": key_counts,
+    "shapeKeyValues": key_values,
+    "actions": len(bpy.data.actions),
+    "constraints": sum(len(bone.constraints) for bone in armature.pose.bones),
+    "height": height,
+    "minZ": minimum_z,
+}
+print("REOPEN_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
+"""
+    result = subprocess.run(
+        [
+            str(BLENDER),
+            "--background",
+            str(output_blend),
+            "--python-expr",
+            f"exec({probe!r})",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    marker = next(
+        (line for line in result.stdout.splitlines() if line.startswith("REOPEN_EVIDENCE=")),
+        None,
+    )
+    assert marker is not None, result.stdout + result.stderr
+    evidence = json.loads(marker.removeprefix("REOPEN_EVIDENCE="))
+    print("PASS reopen_output_contract " + json.dumps(evidence, sort_keys=True))
+    return evidence
 
 
 def main():
@@ -319,8 +511,11 @@ def main():
             assert all(path.read_bytes() == data for path, data in original_bytes.items())
 
     if args.integration:
+        run_path_collision_probes()
         run_missing_image_contract_probe()
-        run_integration()
+        run_unpacked_image_contract_probe()
+        output_blend = run_integration()
+        run_reopen_probe(output_blend)
 
     print("PASS test_nanachi_vrm")
 

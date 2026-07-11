@@ -2,7 +2,6 @@ import argparse
 import hashlib
 import json
 import math
-import os
 import sys
 from pathlib import Path
 
@@ -100,7 +99,7 @@ def zero_shape_keys(objects):
     update_scene()
 
 
-def validate_source(source, armature, objects):
+def validate_source(armature, objects):
     if armature.type != "ARMATURE":
         raise RuntimeError("source contract failed: Armature must be an armature object")
     body = bpy.data.objects.get("body")
@@ -138,14 +137,13 @@ def validate_source(source, armature, objects):
     if unexpected_images:
         raise ValueError(f"source contract failed: unexpected source images: {unexpected_images}")
 
-    unavailable = []
-    for name in sorted(EXPECTED_SOURCE_IMAGES):
-        image = source_images[name]
-        path = Path(bpy.path.abspath(image.filepath)) if image.filepath else None
-        if image.packed_file is None and (path is None or not path.is_file()):
-            unavailable.append(image.name)
-    if unavailable:
-        raise ValueError(f"source contract failed: unavailable required images: {unavailable}")
+    unpacked = sorted(
+        name
+        for name in EXPECTED_SOURCE_IMAGES
+        if source_images[name].packed_file is None
+    )
+    if unpacked:
+        raise ValueError(f"source contract failed: required images must be packed: {unpacked}")
 
     weighted_helpers = {}
     for name in ("arm.L.001", "arm.R.001"):
@@ -277,17 +275,17 @@ def restore_modifiers(states):
     update_scene()
 
 
-def capture_shape_states(objects):
+def capture_states(objects, capture):
     captured = {}
-    zero_shape_keys(objects)
     for obj in objects:
-        states = {"Basis": capture_evaluated_local(obj)}
+        zero_shape_keys(objects)
+        states = {"Basis": capture(obj)}
         keys = obj.data.shape_keys.key_blocks if obj.data.shape_keys else []
         for key in list(keys)[1:]:
             zero_shape_keys(objects)
             key.value = 1.0
             update_scene()
-            states[key.name] = capture_evaluated_local(obj)
+            states[key.name] = capture(obj)
         captured[obj.name] = states
     zero_shape_keys(objects)
     return captured
@@ -316,8 +314,6 @@ def write_coordinates(objects, captured):
 def apply_pose_as_rest(armature):
     activate_object(armature)
     bpy.ops.object.mode_set(mode="POSE")
-    for bone in armature.data.bones:
-        bone.select = True
     result = bpy.ops.pose.armature_apply(selected=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     if "FINISHED" not in result:
@@ -326,21 +322,38 @@ def apply_pose_as_rest(armature):
 
 
 def compare_geometry(before, objects):
-    maximum = 0.0
-    for obj in objects:
-        after = capture_evaluated_world(obj)
-        expected = before[obj.name]
-        if len(after) != len(expected):
+    after = capture_states(objects, capture_evaluated_world)
+    if set(after) != set(before):
+        raise RuntimeError("pose bake changed mesh object names")
+
+    errors = {}
+    for object_name, expected_states in before.items():
+        actual_states = after[object_name]
+        if list(actual_states) != list(expected_states):
             raise RuntimeError(
-                f"pose bake changed evaluated vertex count for {obj.name}: {len(expected)} -> {len(after)}"
+                f"pose bake changed state names for {object_name}: "
+                f"{list(expected_states)} -> {list(actual_states)}"
             )
-        maximum = max(
-            maximum,
-            max(((Vector(left) - Vector(right)).length for left, right in zip(expected, after)), default=0.0),
-        )
-    if maximum > 0.0001:
-        raise RuntimeError(f"pose bake world-space error {maximum:.9f} exceeds 0.0001")
-    return maximum
+        errors[object_name] = {}
+        for state_name, expected in expected_states.items():
+            actual = actual_states[state_name]
+            if len(actual) != len(expected):
+                raise RuntimeError(
+                    f"pose bake changed evaluated vertex count for {object_name}:{state_name}: "
+                    f"{len(expected)} -> {len(actual)}"
+                )
+            error = max(
+                ((Vector(left) - Vector(right)).length for left, right in zip(expected, actual)),
+                default=0.0,
+            )
+            errors[object_name][state_name] = error
+            if error > 0.0001:
+                raise RuntimeError(
+                    f"pose bake world-space error for {object_name}:{state_name} "
+                    f"is {error:.9f}, exceeds 0.0001"
+                )
+    maximum = max(error for states in errors.values() for error in states.values())
+    return maximum, errors
 
 
 def validate_shape_deformation(objects):
@@ -448,38 +461,40 @@ def t_pose_metrics(armature, pose_bake_error):
 
 def main():
     args = parse_args()
-    source = Path(bpy.data.filepath)
+    source = Path(bpy.data.filepath).resolve()
+    output_blend = args.output_blend.resolve()
+    report_path = args.report.resolve()
+    if len({source, output_blend, report_path}) != 3:
+        raise ValueError("source blend, output blend, and report paths must be distinct")
     if not source.is_file():
         raise RuntimeError("open nanachi_relinked.blend before running this script")
-    if args.output_blend.resolve() == source.resolve():
-        raise RuntimeError("--output-blend must not overwrite the source blend")
 
     source_hash_before = sha256(source)
     armature = bpy.data.objects.get("Armature")
     if armature is None:
         raise RuntimeError("source contract failed: missing object Armature")
     objects = mesh_objects()
-    validate_source(source, armature, objects)
+    validate_source(armature, objects)
     clear_animation_and_scene(armature, objects)
     apply_pre_armature_modifiers(objects)
     pose_t(armature)
 
     zero_shape_keys(objects)
-    pre_bake_geometry = {obj.name: capture_evaluated_world(obj) for obj in objects}
+    pre_bake_geometry = capture_states(objects, capture_evaluated_world)
     modifier_states = disable_non_armature_modifiers(objects)
-    captured = capture_shape_states(objects)
+    captured = capture_states(objects, capture_evaluated_local)
     write_coordinates(objects, captured)
     apply_pose_as_rest(armature)
     restore_modifiers(modifier_states)
-    pose_bake_error = compare_geometry(pre_bake_geometry, objects)
+    pose_bake_error, pose_bake_errors = compare_geometry(pre_bake_geometry, objects)
     shape_deformation = validate_shape_deformation(objects)
     removed_controls = remove_ik_controls(armature, objects)
     bounds = normalize_root(armature, objects)
     t_pose = t_pose_metrics(armature, pose_bake_error)
 
-    args.output_blend.parent.mkdir(parents=True, exist_ok=True)
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(args.output_blend.resolve()))
+    output_blend.parent.mkdir(parents=True, exist_ok=True)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(output_blend))
     source_hash_after = sha256(source)
     if source_hash_before != source_hash_after:
         raise RuntimeError("source blend changed during conversion")
@@ -490,12 +505,13 @@ def main():
         "sourceSha256After": source_hash_after,
         "bounds": bounds,
         "tPose": t_pose,
+        "poseBakeErrors": pose_bake_errors,
         "shapeKeys": {obj.name: shape_key_names(obj) for obj in objects if obj.data.shape_keys},
         "shapeKeyDeformation": {"body": shape_deformation},
         "removedControls": removed_controls,
         "humanoidMap": HUMANOID_MAP,
     }
-    args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report))
 
 
