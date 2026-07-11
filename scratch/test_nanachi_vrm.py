@@ -39,6 +39,36 @@ REQUIRED_HUMANOID_BONES = {
 }
 # The VRM 1.0 exporter preserves these axes and only adds float32 rounding.
 EXPECTED_RAW_LOOK_AT_OFFSET = (0.0, -0.08, 0.18)
+RETAINED_TEMP_MARKER = "retained validated temporary VRM: "
+
+
+def blender_command(*args):
+    return [
+        str(BLENDER),
+        "--background",
+        "--python-exit-code",
+        "1",
+        *map(str, args),
+    ]
+
+
+def run_blender(*args, timeout):
+    return subprocess.run(
+        blender_command(*args),
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+    )
+
+
+def retained_temp_path(log):
+    for line in log.splitlines():
+        if RETAINED_TEMP_MARKER in line:
+            return Path(line.split(RETAINED_TEMP_MARKER, 1)[1].strip())
+    raise AssertionError(f"retained temporary VRM path missing from log:\n{log}")
 
 
 def write_glb(path, document, chunk_type=JSON_CHUNK):
@@ -104,6 +134,50 @@ def vrm0_fixture():
     }
 
 
+def task3_vrm_fixture():
+    bone_names = sorted(REQUIRED_HUMANOID_BONES)
+    return {
+        "asset": {"version": "2.0"},
+        "nodes": [
+            {"name": bone_name, "scale": [1.0, 1.0, 1.0]}
+            for bone_name in bone_names
+        ],
+        "extensions": {
+            "VRMC_vrm": {
+                "specVersion": "1.0",
+                "meta": {
+                    "name": "Nanachi - DimitriyArts conversion PoC",
+                    "version": "1.0-local-poc",
+                    "authors": ["DimitriyArts", "FeatherMountain / 3wa.tw"],
+                    "references": [SOURCE_URL],
+                    "copyrightInformation": "Nanachi | Made in abyss by DimitriyArts",
+                    "thirdPartyLicenses": (
+                        "CC BY 4.0 model license; "
+                        "Made in Abyss character rights are not granted."
+                    ),
+                    "avatarPermission": "everyone",
+                    "commercialUsage": "corporation",
+                    "creditNotation": "required",
+                    "allowRedistribution": True,
+                    "modification": "allowModificationRedistribution",
+                    "otherLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+                },
+                "humanoid": {
+                    "humanBones": {
+                        bone_name: {"node": index}
+                        for index, bone_name in enumerate(bone_names)
+                    }
+                },
+                "lookAt": {
+                    "type": "bone",
+                    "offsetFromHeadBone": list(EXPECTED_RAW_LOOK_AT_OFFSET),
+                },
+                "expressions": {"preset": {}},
+            }
+        },
+    }
+
+
 def assert_raises_value_error(path, message):
     try:
         inspect_vrm(path)
@@ -132,26 +206,20 @@ def run_path_collision_probes():
             source_before = source.read_bytes()
             output_before = output.read_bytes()
 
-            result = subprocess.run(
-                [
-                    str(BLENDER),
-                    "--background",
-                    str(source),
-                    "--python",
-                    str(BUILDER),
-                    "--",
-                    "--prepare-only",
-                    "--output-blend",
-                    str(output),
-                    "--report",
-                    str(report),
-                ],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
+            result = run_blender(
+                source,
+                "--python",
+                BUILDER,
+                "--",
+                "--prepare-only",
+                "--output-blend",
+                output,
+                "--report",
+                report,
                 timeout=60,
             )
             log = result.stdout + result.stderr
+            assert result.returncode != 0, log
             assert "source blend, output blend, and report paths must be distinct" in log, log
             assert source.read_bytes() == source_before, f"{name} overwrote source"
             assert output.read_bytes() == output_before, f"{name} overwrote output"
@@ -164,27 +232,21 @@ def run_path_collision_probes():
         shutil.copyfile(SOURCE, source)
         output_vrm.write_bytes(b"VRM_SENTINEL")
         source_before = source.read_bytes()
-        result = subprocess.run(
-            [
-                str(BLENDER),
-                "--background",
-                str(source),
-                "--python",
-                str(BUILDER),
-                "--",
-                "--output-blend",
-                str(output_blend),
-                "--output-vrm",
-                str(output_vrm),
-                "--report",
-                str(output_vrm),
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
+        result = run_blender(
+            source,
+            "--python",
+            BUILDER,
+            "--",
+            "--output-blend",
+            output_blend,
+            "--output-vrm",
+            output_vrm,
+            "--report",
+            output_vrm,
             timeout=60,
         )
         log = result.stdout + result.stderr
+        assert result.returncode != 0, log
         assert "paths must be distinct" in log, log
         assert source.read_bytes() == source_before
         assert output_vrm.read_bytes() == b"VRM_SENTINEL"
@@ -209,17 +271,10 @@ else:
     raise AssertionError("validate_source accepted a source missing the eye image")
 print("PASS missing_image_contract")
 """
-    result = subprocess.run(
-        [
-            str(BLENDER),
-            "--background",
-            str(SOURCE),
-            "--python-expr",
-            f"exec({probe!r})",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+    result = run_blender(
+        SOURCE,
+        "--python-expr",
+        f"exec({probe!r})",
         timeout=60,
     )
     assert "PASS missing_image_contract" in result.stdout, result.stdout + result.stderr
@@ -248,17 +303,10 @@ else:
     raise AssertionError("validate_source accepted an unpacked reachable eye image")
 print("PASS unpacked_image_contract")
 """
-    result = subprocess.run(
-        [
-            str(BLENDER),
-            "--background",
-            str(SOURCE),
-            "--python-expr",
-            f"exec({probe!r})",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+    result = run_blender(
+        SOURCE,
+        "--python-expr",
+        f"exec({probe!r})",
         timeout=60,
     )
     assert "PASS unpacked_image_contract" in result.stdout, result.stdout + result.stderr
@@ -269,80 +317,195 @@ def run_report_publication_failure_probe():
         directory = Path(directory)
         output_blend = directory / "output.blend"
         output_vrm = directory / "output.vrm"
-        temp_vrm = directory / "output.tmp.vrm"
         report = directory / "report-target"
-        report_temp = directory / "report-target.tmp"
         sentinel = b"PREVIOUS_VALID_VRM_SENTINEL"
         output_vrm.write_bytes(sentinel)
         report.mkdir()
 
-        result = subprocess.run(
-            [
-                str(BLENDER),
-                "--background",
-                str(SOURCE),
-                "--python",
-                str(BUILDER),
-                "--",
-                "--output-blend",
-                str(output_blend),
-                "--output-vrm",
-                str(output_vrm),
-                "--report",
-                str(report),
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+        result = run_blender(
+            SOURCE,
+            "--python",
+            BUILDER,
+            "--",
+            "--output-blend",
+            output_blend,
+            "--output-vrm",
+            output_vrm,
+            "--report",
+            report,
             timeout=300,
         )
         log = result.stdout + result.stderr
-        assert "ERROR build_nanachi_vrm:" in log, log
+        assert result.returncode != 0, log
+        assert "report publication failed" in log, log
         assert output_vrm.read_bytes() == sentinel, "report failure replaced final VRM"
+        temp_vrm = retained_temp_path(log)
         assert temp_vrm.is_file() and temp_vrm.stat().st_size > 0
-        assert not report_temp.exists(), "failed report publication left its temp file"
+        assert temp_vrm.parent == directory
+        assert not any(path.name.startswith(".report-target.") for path in directory.iterdir())
         print(
             "PASS report_failure_preserves_final "
             + json.dumps(
                 {
                     "sentinelBytes": len(sentinel),
                     "tempVrmBytes": temp_vrm.stat().st_size,
+                    "retainedTemp": str(temp_vrm),
                 },
                 sort_keys=True,
             )
         )
 
 
-def run_integration():
-    output_dir = SOURCE.parent
+def run_final_publication_failure_probe():
+    with TemporaryDirectory() as directory:
+        directory = Path(directory)
+        output_blend = directory / "output.blend"
+        output_vrm = directory / "output.vrm"
+        report = directory / "report.json"
+        vrm_sentinel = b"PREVIOUS_FINAL_VRM"
+        report_sentinel = b'{"previous":true}\n'
+        output_vrm.write_bytes(vrm_sentinel)
+        report.write_bytes(report_sentinel)
+        output_vrm.chmod(0o444)
+        try:
+            result = run_blender(
+                SOURCE,
+                "--python",
+                BUILDER,
+                "--",
+                "--output-blend",
+                output_blend,
+                "--output-vrm",
+                output_vrm,
+                "--report",
+                report,
+                timeout=300,
+            )
+        finally:
+            output_vrm.chmod(0o666)
+
+        log = result.stdout + result.stderr
+        assert result.returncode != 0, log
+        assert "final VRM publication failed" in log, log
+        assert output_vrm.read_bytes() == vrm_sentinel
+        assert report.read_bytes() == report_sentinel
+        temp_vrm = retained_temp_path(log)
+        assert temp_vrm.is_file() and temp_vrm.stat().st_size > 0
+        assert temp_vrm.parent == directory
+        assert temp_vrm.name != "output.tmp.vrm"
+        assert {path.name for path in directory.iterdir()} == {
+            output_blend.name,
+            output_vrm.name,
+            report.name,
+            temp_vrm.name,
+        }
+        print(
+            "PASS final_failure_rolls_back_report "
+            + json.dumps(
+                {
+                    "reportBytes": len(report_sentinel),
+                    "retainedTemp": str(temp_vrm),
+                    "vrmBytes": len(vrm_sentinel),
+                },
+                sort_keys=True,
+            )
+        )
+
+
+def run_prepare_only_output_vrm_probe():
+    with TemporaryDirectory() as directory:
+        directory = Path(directory)
+        output_blend = directory / "output.blend"
+        output_vrm = directory / "forbidden.vrm"
+        report = directory / "report.json"
+        result = run_blender(
+            SOURCE,
+            "--python",
+            BUILDER,
+            "--",
+            "--prepare-only",
+            "--output-blend",
+            output_blend,
+            "--output-vrm",
+            output_vrm,
+            "--report",
+            report,
+            timeout=300,
+        )
+        log = result.stdout + result.stderr
+        assert result.returncode != 0, log
+        assert "--prepare-only cannot be combined with --output-vrm" in log, log
+        assert not output_blend.exists()
+        assert not output_vrm.exists()
+        assert not report.exists()
+
+
+def run_prepare_only_probe():
+    with TemporaryDirectory() as directory:
+        directory = Path(directory)
+        output_blend = directory / "prepared.blend"
+        report = directory / "report.json"
+        result = run_blender(
+            SOURCE,
+            "--python",
+            BUILDER,
+            "--",
+            "--prepare-only",
+            "--output-blend",
+            output_blend,
+            "--report",
+            report,
+            timeout=300,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert output_blend.is_file()
+        assert report.is_file()
+        assert {path.name for path in directory.iterdir()} == {
+            output_blend.name,
+            report.name,
+        }
+
+
+def run_validator_negative_probe():
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "invalid-scale.vrm"
+        document = task3_vrm_fixture()
+        document["nodes"][0]["scale"] = [-1.0, 1.0, 1.0]
+        write_glb(path, document)
+        probe = f"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, {str(ROOT)!r})
+from scripts.build_nanachi_vrm import validate_vrm_output
+
+validate_vrm_output(Path({str(path)!r}))
+"""
+        result = run_blender(
+            "--python-expr",
+            f"exec({probe!r})",
+            timeout=60,
+        )
+        log = result.stdout + result.stderr
+        assert result.returncode != 0, log
+        assert "VRM node scales must be positive" in log, log
+
+
+def run_integration(output_dir):
     output_blend = output_dir / "nanachi_vrm_source.blend"
     output_vrm = output_dir / "nanachi_dimitriyarts.vrm"
-    temp_vrm = output_dir / "nanachi_dimitriyarts.tmp.vrm"
     report = output_dir / "conversion_report.json"
-    output_blend.unlink(missing_ok=True)
-    output_vrm.unlink(missing_ok=True)
-    temp_vrm.unlink(missing_ok=True)
-    report.unlink(missing_ok=True)
-    result = subprocess.run(
-        [
-            str(BLENDER),
-            "--background",
-            str(SOURCE),
-            "--python",
-            str(BUILDER),
-            "--",
-            "--output-blend",
-            str(output_blend),
-            "--output-vrm",
-            str(output_vrm),
-            "--report",
-            str(report),
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+    result = run_blender(
+        SOURCE,
+        "--python",
+        BUILDER,
+        "--",
+        "--output-blend",
+        output_blend,
+        "--output-vrm",
+        output_vrm,
+        "--report",
+        report,
         timeout=300,
     )
     assert result.returncode == 0, result.stdout + result.stderr
@@ -371,7 +534,11 @@ def run_integration():
     assert payload["sourceSha256Before"] == payload["sourceSha256After"]
     assert output_blend.is_file()
     assert output_vrm.is_file() and output_vrm.stat().st_size > 0
-    assert not temp_vrm.exists()
+    assert {path.name for path in output_dir.iterdir()} == {
+        output_blend.name,
+        output_vrm.name,
+        report.name,
+    }
 
     summary = inspect_vrm(output_vrm)
     assert summary["vrmVersion"] == "1.0"
@@ -430,6 +597,7 @@ assert set(source_images) == expected_images
 assert all(source_images[name].packed_file is not None for name in expected_images)
 
 armature = bpy.data.objects["Armature"]
+assert bpy.context.view_layer.objects.active == armature
 bone_names = set(armature.data.bones.keys())
 controls = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
 assert not controls & bone_names
@@ -490,17 +658,10 @@ evidence = {
 }
 print("REOPEN_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
 """
-    result = subprocess.run(
-        [
-            str(BLENDER),
-            "--background",
-            str(output_blend),
-            "--python-expr",
-            f"exec({probe!r})",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+    result = run_blender(
+        output_blend,
+        "--python-expr",
+        f"exec({probe!r})",
         timeout=60,
     )
     marker = next(
@@ -517,6 +678,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--integration", action="store_true")
     args = parser.parse_args()
+    assert blender_command("--version")[1:4] == [
+        "--background",
+        "--python-exit-code",
+        "1",
+    ]
 
     with TemporaryDirectory() as directory:
         directory = Path(directory)
@@ -667,9 +833,14 @@ def main():
         run_path_collision_probes()
         run_missing_image_contract_probe()
         run_unpacked_image_contract_probe()
+        run_validator_negative_probe()
+        run_prepare_only_output_vrm_probe()
+        run_prepare_only_probe()
         run_report_publication_failure_probe()
-        output_blend, _output_vrm = run_integration()
-        run_reopen_probe(output_blend)
+        run_final_publication_failure_probe()
+        with TemporaryDirectory() as directory:
+            output_blend, _output_vrm = run_integration(Path(directory))
+            run_reopen_probe(output_blend)
 
     print("PASS test_nanachi_vrm")
 

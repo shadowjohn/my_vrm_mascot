@@ -4,6 +4,7 @@ import json
 import math
 import os
 import sys
+import uuid
 from pathlib import Path
 
 import bpy
@@ -12,11 +13,37 @@ from mathutils import Matrix, Vector
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.inspect_vrm import inspect_vrm
+from scripts.inspect_vrm import inspect_vrm, read_glb_json
 
 
 IK_CONTROLS = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
 SOURCE_URL = "https://sketchfab.com/3d-models/nanachi-made-in-abyss-081b710e909f4172af5b47ff7cba33e3"
+VRM_NAME = "Nanachi - DimitriyArts conversion PoC"
+VRM_VERSION = "1.0-local-poc"
+VRM_AUTHORS = ["DimitriyArts", "FeatherMountain / 3wa.tw"]
+VRM_COPYRIGHT = "Nanachi | Made in abyss by DimitriyArts"
+VRM_THIRD_PARTY_LICENSES = (
+    "CC BY 4.0 model license; Made in Abyss character rights are not granted."
+)
+VRM_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+EXPECTED_RAW_LOOK_AT_OFFSET = (0.0, -0.08, 0.18)
+REQUIRED_HUMANOID_BONES = {
+    "hips",
+    "spine",
+    "head",
+    "leftUpperArm",
+    "rightUpperArm",
+    "leftLowerArm",
+    "rightLowerArm",
+    "leftHand",
+    "rightHand",
+    "leftUpperLeg",
+    "rightUpperLeg",
+    "leftLowerLeg",
+    "rightLowerLeg",
+    "leftFoot",
+    "rightFoot",
+}
 EXPECTED_SOURCE_IMAGES = {
     "eye",
     "hair",
@@ -71,6 +98,8 @@ def parse_args():
     parser.add_argument("--report", required=True, type=Path)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     args = parser.parse_args(argv)
+    if args.prepare_only and args.output_vrm is not None:
+        parser.error("--prepare-only cannot be combined with --output-vrm")
     if not args.prepare_only and args.output_vrm is None:
         parser.error("--output-vrm is required unless --prepare-only")
     return args
@@ -84,8 +113,10 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def temporary_path(path):
-    return path.with_name(f"{path.stem}.tmp{path.suffix}")
+def unique_temp_path(path, purpose):
+    return path.with_name(
+        f".{path.stem}.{purpose}-{uuid.uuid4().hex}{path.suffix}"
+    )
 
 
 def update_scene():
@@ -505,23 +536,21 @@ def configure_vrm(armature):
     extension = armature.data.vrm_addon_extension
     extension.spec_version = "1.0"
     meta = extension.vrm1.meta
-    meta.vrm_name = "Nanachi - DimitriyArts conversion PoC"
-    meta.version = "1.0-local-poc"
+    meta.vrm_name = VRM_NAME
+    meta.version = VRM_VERSION
     meta.authors.clear()
-    meta.authors.add().value = "DimitriyArts"
-    meta.authors.add().value = "FeatherMountain / 3wa.tw"
+    for author in VRM_AUTHORS:
+        meta.authors.add().value = author
     meta.references.clear()
     meta.references.add().value = SOURCE_URL
-    meta.copyright_information = "Nanachi | Made in abyss by DimitriyArts"
-    meta.third_party_licenses = (
-        "CC BY 4.0 model license; Made in Abyss character rights are not granted."
-    )
+    meta.copyright_information = VRM_COPYRIGHT
+    meta.third_party_licenses = VRM_THIRD_PARTY_LICENSES
     meta.avatar_permission = "everyone"
     meta.commercial_usage = "corporation"
     meta.credit_notation = "required"
     meta.allow_redistribution = True
     meta.modification = "allowModificationRedistribution"
-    meta.other_license_url = "https://creativecommons.org/licenses/by/4.0/"
+    meta.other_license_url = VRM_LICENSE_URL
 
     human_bones = extension.vrm1.humanoid.human_bones
     human_bones.filter_by_human_bone_hierarchy = True
@@ -533,8 +562,69 @@ def configure_vrm(armature):
 
     look_at = extension.vrm1.look_at
     look_at.type = "bone"
-    look_at.offset_from_head_bone = (0.0, -0.08, 0.18)
+    look_at.offset_from_head_bone = EXPECTED_RAW_LOOK_AT_OFFSET
     return extension
+
+
+def validate_vrm_output(path):
+    summary = inspect_vrm(path)
+    if summary["vrmVersion"] != "1.0":
+        raise ValueError("VRM output must use VRM 1.0")
+
+    document = read_glb_json(path)
+    vrm = document["extensions"]["VRMC_vrm"]
+    human_bones = vrm.get("humanoid", {}).get("humanBones", {})
+    missing = sorted(REQUIRED_HUMANOID_BONES - set(human_bones))
+    if missing:
+        raise ValueError(f"VRM output is missing required humanoid bones: {missing}")
+    assigned_nodes = [binding.get("node") for binding in human_bones.values()]
+    if len(assigned_nodes) != len(set(assigned_nodes)):
+        raise ValueError("VRM humanoid nodes must be unique")
+
+    expected_meta = {
+        "name": VRM_NAME,
+        "version": VRM_VERSION,
+        "authors": VRM_AUTHORS,
+        "references": [SOURCE_URL],
+        "copyrightInformation": VRM_COPYRIGHT,
+        "thirdPartyLicenses": VRM_THIRD_PARTY_LICENSES,
+        "avatarPermission": "everyone",
+        "commercialUsage": "corporation",
+        "creditNotation": "required",
+        "allowRedistribution": True,
+        "modification": "allowModificationRedistribution",
+        "otherLicenseUrl": VRM_LICENSE_URL,
+    }
+    meta = vrm.get("meta", {})
+    for name, expected in expected_meta.items():
+        if meta.get(name) != expected:
+            raise ValueError(
+                f"VRM metadata {name} mismatch: {meta.get(name)!r} != {expected!r}"
+            )
+
+    look_at = vrm.get("lookAt", {})
+    if look_at.get("type") != "bone":
+        raise ValueError("VRM LookAt type must be bone")
+    raw_offset = look_at.get("offsetFromHeadBone", [])
+    if len(raw_offset) != len(EXPECTED_RAW_LOOK_AT_OFFSET) or not all(
+        math.isclose(observed, expected, abs_tol=1e-6)
+        for observed, expected in zip(raw_offset, EXPECTED_RAW_LOOK_AT_OFFSET)
+    ):
+        raise ValueError(f"VRM LookAt offset mismatch: {raw_offset}")
+
+    invalid_scales = {
+        index: node.get("scale")
+        for index, node in enumerate(document.get("nodes", []))
+        if any(component <= 0 for component in node.get("scale", []))
+    }
+    if invalid_scales:
+        raise ValueError(f"VRM node scales must be positive: {invalid_scales}")
+    if any(summary["expressionPresets"].values()):
+        raise ValueError("Task 3 VRM must not contain expression binds")
+    spring = summary["springBone"]
+    if any(spring[name] for name in ("springs", "joints", "colliders", "colliderGroups")):
+        raise ValueError("Task 3 VRM must not contain spring bones")
+    return summary
 
 
 def export_temp_vrm(armature, objects, temp_vrm):
@@ -553,17 +643,23 @@ def export_temp_vrm(armature, objects, temp_vrm):
         )
         if "FINISHED" not in result:
             raise RuntimeError(f"VRM exporter returned {sorted(result)}")
-        summary = inspect_vrm(temp_vrm)
+        summary = validate_vrm_output(temp_vrm)
     except Exception as error:
         if temp_vrm.is_file():
-            raise RuntimeError(f"{error}; temporary VRM kept at {temp_vrm}") from error
+            raise RuntimeError(
+                f"{error}; retained temporary VRM for diagnosis: {temp_vrm}"
+            ) from error
         raise
     return summary
 
 
 def publish_report(report_path, temp_report, report_text):
     try:
-        temp_report.write_text(report_text, encoding="utf-8")
+        with temp_report.open("x", encoding="utf-8") as stream:
+            stream.write(report_text)
+        parsed = json.loads(temp_report.read_text(encoding="utf-8"))
+        if not isinstance(parsed, dict) or parsed.get("ok") is not True:
+            raise ValueError("temporary report validation failed")
         os.replace(temp_report, report_path)
     except Exception as error:
         try:
@@ -576,14 +672,30 @@ def publish_report(report_path, temp_report, report_text):
         raise RuntimeError(f"report publication failed for {report_path}") from error
 
 
+def rollback_report(report_path, previous_bytes):
+    if previous_bytes is None:
+        report_path.unlink(missing_ok=True)
+        return
+
+    rollback_temp = unique_temp_path(report_path, "report-rollback")
+    try:
+        with rollback_temp.open("xb") as stream:
+            stream.write(previous_bytes)
+        os.replace(rollback_temp, report_path)
+    finally:
+        rollback_temp.unlink(missing_ok=True)
+
+
 def main():
     args = parse_args()
     source = Path(bpy.data.filepath).resolve()
     output_blend = args.output_blend.resolve()
     report_path = args.report.resolve()
-    temp_report = temporary_path(report_path)
-    output_vrm = args.output_vrm.resolve() if args.output_vrm else None
-    temp_vrm = temporary_path(output_vrm) if output_vrm else None
+    temp_report = unique_temp_path(report_path, "report-temp")
+    output_vrm = (
+        args.output_vrm.resolve() if not args.prepare_only and args.output_vrm else None
+    )
+    temp_vrm = unique_temp_path(output_vrm, "vrm-temp") if output_vrm else None
     paths = [source, output_blend, report_path, temp_report]
     paths.extend(path for path in (output_vrm, temp_vrm) if path is not None)
     if len(set(paths)) != len(paths) and args.prepare_only:
@@ -626,11 +738,16 @@ def main():
     report_path.parent.mkdir(parents=True, exist_ok=True)
     if output_vrm:
         output_vrm.parent.mkdir(parents=True, exist_ok=True)
+    activate_object(armature)
     bpy.ops.wm.save_as_mainfile(filepath=str(output_blend))
     source_hash_after = sha256(source)
     if source_hash_before != source_hash_after:
         raise RuntimeError("source blend changed during conversion")
-    vrm_summary = export_temp_vrm(armature, objects, temp_vrm) if output_vrm else None
+    vrm_summary = (
+        export_temp_vrm(armature, objects, temp_vrm)
+        if not args.prepare_only
+        else None
+    )
 
     report = {
         "ok": True,
@@ -649,10 +766,35 @@ def main():
         report["addonVersion"] = list(extension.addon_version)
         report["vrm"] = vrm_summary
     report_output = json.dumps(report)
-    publish_report(report_path, temp_report, json.dumps(report, indent=2) + "\n")
-    print(report_output, flush=True)
-    if output_vrm:
-        os.replace(temp_vrm, output_vrm)
+    previous_report = report_path.read_bytes() if report_path.is_file() else None
+    try:
+        publish_report(report_path, temp_report, json.dumps(report, indent=2) + "\n")
+    except Exception as error:
+        if temp_vrm and temp_vrm.is_file():
+            raise RuntimeError(
+                f"{error}; retained validated temporary VRM: {temp_vrm}"
+            ) from error
+        raise
+
+    try:
+        print(report_output, flush=True)
+        if output_vrm:
+            os.replace(temp_vrm, output_vrm)
+    except Exception as error:
+        try:
+            rollback_report(report_path, previous_report)
+        except Exception as rollback_error:
+            raise RuntimeError(
+                f"final VRM publication failed for {output_vrm}; "
+                f"report rollback failed: {rollback_error}; "
+                f"retained validated temporary VRM: {temp_vrm}"
+            ) from error
+        if output_vrm:
+            raise RuntimeError(
+                f"final VRM publication failed for {output_vrm}; "
+                f"retained validated temporary VRM: {temp_vrm}"
+            ) from error
+        raise
 
 
 if __name__ == "__main__":
