@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 import shutil
 import struct
 import subprocess
@@ -36,6 +37,8 @@ REQUIRED_HUMANOID_BONES = {
     "leftFoot",
     "rightFoot",
 }
+# The VRM 1.0 exporter preserves these axes and only adds float32 rounding.
+EXPECTED_RAW_LOOK_AT_OFFSET = (0.0, -0.08, 0.18)
 
 
 def write_glb(path, document, chunk_type=JSON_CHUNK):
@@ -261,6 +264,57 @@ print("PASS unpacked_image_contract")
     assert "PASS unpacked_image_contract" in result.stdout, result.stdout + result.stderr
 
 
+def run_report_publication_failure_probe():
+    with TemporaryDirectory() as directory:
+        directory = Path(directory)
+        output_blend = directory / "output.blend"
+        output_vrm = directory / "output.vrm"
+        temp_vrm = directory / "output.tmp.vrm"
+        report = directory / "report-target"
+        report_temp = directory / "report-target.tmp"
+        sentinel = b"PREVIOUS_VALID_VRM_SENTINEL"
+        output_vrm.write_bytes(sentinel)
+        report.mkdir()
+
+        result = subprocess.run(
+            [
+                str(BLENDER),
+                "--background",
+                str(SOURCE),
+                "--python",
+                str(BUILDER),
+                "--",
+                "--output-blend",
+                str(output_blend),
+                "--output-vrm",
+                str(output_vrm),
+                "--report",
+                str(report),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=300,
+        )
+        log = result.stdout + result.stderr
+        assert "ERROR build_nanachi_vrm:" in log, log
+        assert output_vrm.read_bytes() == sentinel, "report failure replaced final VRM"
+        assert temp_vrm.is_file() and temp_vrm.stat().st_size > 0
+        assert not report_temp.exists(), "failed report publication left its temp file"
+        print(
+            "PASS report_failure_preserves_final "
+            + json.dumps(
+                {
+                    "sentinelBytes": len(sentinel),
+                    "tempVrmBytes": temp_vrm.stat().st_size,
+                },
+                sort_keys=True,
+            )
+        )
+
+
 def run_integration():
     output_dir = SOURCE.parent
     output_blend = output_dir / "nanachi_vrm_source.blend"
@@ -346,6 +400,14 @@ def run_integration():
     assert meta["modification"] == "allowModificationRedistribution"
     assert meta["otherLicenseUrl"] == "https://creativecommons.org/licenses/by/4.0/"
     assert vrm["lookAt"]["type"] == "bone"
+    raw_look_at_offset = vrm["lookAt"]["offsetFromHeadBone"]
+    assert len(raw_look_at_offset) == len(EXPECTED_RAW_LOOK_AT_OFFSET)
+    assert all(
+        math.isclose(observed, expected, abs_tol=1e-6)
+        for observed, expected in zip(
+            raw_look_at_offset, EXPECTED_RAW_LOOK_AT_OFFSET
+        )
+    ), raw_look_at_offset
     assert all(
         component > 0
         for node in document.get("nodes", [])
@@ -605,6 +667,7 @@ def main():
         run_path_collision_probes()
         run_missing_image_contract_probe()
         run_unpacked_image_contract_probe()
+        run_report_publication_failure_probe()
         output_blend, _output_vrm = run_integration()
         run_reopen_probe(output_blend)
 

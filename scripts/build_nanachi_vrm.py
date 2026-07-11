@@ -84,6 +84,10 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def temporary_path(path):
+    return path.with_name(f"{path.stem}.tmp{path.suffix}")
+
+
 def update_scene():
     bpy.context.view_layer.update()
     bpy.context.evaluated_depsgraph_get().update()
@@ -533,7 +537,7 @@ def configure_vrm(armature):
     return extension
 
 
-def export_vrm(armature, objects, temp_vrm, output_vrm):
+def export_temp_vrm(armature, objects, temp_vrm):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
         obj.select_set(True)
@@ -554,8 +558,22 @@ def export_vrm(armature, objects, temp_vrm, output_vrm):
         if temp_vrm.is_file():
             raise RuntimeError(f"{error}; temporary VRM kept at {temp_vrm}") from error
         raise
-    os.replace(temp_vrm, output_vrm)
     return summary
+
+
+def publish_report(report_path, temp_report, report_text):
+    try:
+        temp_report.write_text(report_text, encoding="utf-8")
+        os.replace(temp_report, report_path)
+    except Exception as error:
+        try:
+            temp_report.unlink(missing_ok=True)
+        except OSError as cleanup_error:
+            raise RuntimeError(
+                f"report publication failed for {report_path}; "
+                f"also failed to clean {temp_report}: {cleanup_error}"
+            ) from error
+        raise RuntimeError(f"report publication failed for {report_path}") from error
 
 
 def main():
@@ -563,19 +581,16 @@ def main():
     source = Path(bpy.data.filepath).resolve()
     output_blend = args.output_blend.resolve()
     report_path = args.report.resolve()
+    temp_report = temporary_path(report_path)
     output_vrm = args.output_vrm.resolve() if args.output_vrm else None
-    temp_vrm = (
-        output_vrm.with_name(f"{output_vrm.stem}.tmp{output_vrm.suffix}")
-        if output_vrm
-        else None
-    )
-    paths = [source, output_blend, report_path]
+    temp_vrm = temporary_path(output_vrm) if output_vrm else None
+    paths = [source, output_blend, report_path, temp_report]
     paths.extend(path for path in (output_vrm, temp_vrm) if path is not None)
     if len(set(paths)) != len(paths) and args.prepare_only:
         raise ValueError("source blend, output blend, and report paths must be distinct")
     if len(set(paths)) != len(paths):
         raise ValueError(
-            "source blend, output blend, report, output VRM, and temporary VRM paths must be distinct"
+            "source blend, output blend, report, output VRM, and temporary paths must be distinct"
         )
     if not source.is_file():
         raise RuntimeError("open nanachi_relinked.blend before running this script")
@@ -615,7 +630,7 @@ def main():
     source_hash_after = sha256(source)
     if source_hash_before != source_hash_after:
         raise RuntimeError("source blend changed during conversion")
-    vrm_summary = export_vrm(armature, objects, temp_vrm, output_vrm) if output_vrm else None
+    vrm_summary = export_temp_vrm(armature, objects, temp_vrm) if output_vrm else None
 
     report = {
         "ok": True,
@@ -633,8 +648,11 @@ def main():
     if extension:
         report["addonVersion"] = list(extension.addon_version)
         report["vrm"] = vrm_summary
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report))
+    report_output = json.dumps(report)
+    publish_report(report_path, temp_report, json.dumps(report, indent=2) + "\n")
+    print(report_output, flush=True)
+    if output_vrm:
+        os.replace(temp_vrm, output_vrm)
 
 
 if __name__ == "__main__":
