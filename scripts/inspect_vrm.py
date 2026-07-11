@@ -1,6 +1,7 @@
 import argparse
 import json
 import struct
+from collections.abc import Mapping
 from pathlib import Path
 
 
@@ -128,8 +129,12 @@ def inspect_vrm(path):
     path = Path(path)
     document = read_glb_json(path)
     extensions = document.get("extensions", {})
+    if not isinstance(extensions, Mapping):
+        raise ValueError(f"GLB extensions must be an object: {path}")
     if "VRMC_vrm" in extensions:
         vrm = extensions["VRMC_vrm"]
+        if not isinstance(vrm, Mapping):
+            raise ValueError(f"VRMC_vrm extension must be an object: {path}")
         if vrm.get("specVersion") != "1.0":
             raise ValueError(
                 f"Unsupported VRMC_vrm specVersion: {vrm.get('specVersion')!r}"
@@ -138,6 +143,8 @@ def inspect_vrm(path):
         humanoid, expressions, spring = _vrm1_summary(document, vrm)
     elif "VRM" in extensions:
         vrm = extensions["VRM"]
+        if not isinstance(vrm, Mapping):
+            raise ValueError(f"VRM extension must be an object: {path}")
         if vrm.get("specVersion") not in (None, "0.0"):
             raise ValueError(
                 f"Unsupported VRM specVersion: {vrm.get('specVersion')!r}"

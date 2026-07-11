@@ -146,6 +146,22 @@ def main():
         write_glb(not_vrm, {"asset": {"version": "2.0"}})
         assert_raises_value_error(not_vrm, "VRM extension not found")
 
+        malformed_extensions = directory / "malformed-extensions.vrm"
+        write_glb(malformed_extensions, {"extensions": []})
+        assert_raises_value_error(
+            malformed_extensions, "GLB extensions must be an object"
+        )
+
+        malformed_vrm1 = directory / "malformed-vrm1.vrm"
+        write_glb(malformed_vrm1, {"extensions": {"VRMC_vrm": None}})
+        assert_raises_value_error(
+            malformed_vrm1, "VRMC_vrm extension must be an object"
+        )
+
+        malformed_vrm0 = directory / "malformed-vrm0.vrm"
+        write_glb(malformed_vrm0, {"extensions": {"VRM": None}})
+        assert_raises_value_error(malformed_vrm0, "VRM extension must be an object")
+
         missing_vrm1_version = directory / "missing-vrm1-version.vrm"
         document = vrm1_fixture()
         document["extensions"]["VRMC_vrm"].pop("specVersion")
