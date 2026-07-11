@@ -830,8 +830,10 @@ def run_integration(output_dir):
 
 
 def run_reopen_probe(output_blend):
+    reconfigured_blend = output_blend.with_name("nanachi_vrm_reconfigured.blend")
     probe = (
         f"root = {str(ROOT)!r}\n"
+        f"reconfigured_blend = {str(reconfigured_blend)!r}\n"
         f"expected_colliders = {EXPECTED_COLLIDERS!r}\n"
         f"expected_springs = {EXPECTED_SPRINGS!r}\n"
         + """
@@ -844,6 +846,97 @@ import bpy
 sys.path.insert(0, root)
 from scripts.build_nanachi_vrm import configure_vrm
 
+
+def assert_task4_state():
+    armature = bpy.data.objects["Armature"]
+    assert bpy.context.view_layer.objects.active == armature
+    extension = armature.data.vrm_addon_extension
+    assert extension.spec_version == "1.0"
+
+    happy = extension.vrm1.expressions.preset.happy
+    assert len(happy.morph_target_binds) == 1
+    happy_bind = happy.morph_target_binds[0]
+    assert happy_bind.node.mesh_object_name == "body"
+    assert happy_bind.index == "smile"
+    assert math.isclose(happy_bind.weight, 1.0, abs_tol=1e-6)
+    assert len(extension.vrm1.expressions.custom) == 0
+
+    spring_bone = extension.spring_bone1
+    assert len(spring_bone.colliders) == 3
+    assert len(spring_bone.collider_groups) == 3
+    assert len(spring_bone.springs) == 6
+    assert sum(len(spring.joints) for spring in spring_bone.springs) == 20
+
+    empty_objects = {obj for obj in bpy.data.objects if obj.type == "EMPTY"}
+    collider_objects = {collider.bpy_object for collider in spring_bone.colliders}
+    expected_empty_names = {
+        "Armature Collider",
+        "Armature Collider.001",
+        "Armature Collider.002",
+    }
+    assert None not in collider_objects
+    assert {obj.name for obj in empty_objects} == expected_empty_names
+    assert empty_objects == collider_objects
+
+    collider_uuids = [collider.uuid for collider in spring_bone.colliders]
+    assert all(collider_uuids)
+    assert len(set(collider_uuids)) == len(collider_uuids)
+    collider_group_uuids = [group.uuid for group in spring_bone.collider_groups]
+    assert all(collider_group_uuids)
+    assert len(set(collider_group_uuids)) == len(collider_group_uuids)
+
+    collider_group_refs = []
+    for index, (group, expected) in enumerate(
+        zip(spring_bone.collider_groups, expected_colliders)
+    ):
+        assert group.vrm_name == expected[0]
+        refs = [reference.collider_uuid for reference in group.colliders]
+        assert refs == [spring_bone.colliders[index].uuid]
+        collider_group_refs.append(refs)
+
+    group_uuids = {
+        group.vrm_name: group.uuid for group in spring_bone.collider_groups
+    }
+    spring_group_refs = []
+    for spring, expected in zip(spring_bone.springs, expected_springs):
+        name, chain, stiffness, drag_force, gravity_power, hit_radius, groups = expected
+        assert spring.vrm_name == name
+        assert [joint.node.bone_name for joint in spring.joints] == list(chain)
+        refs = [
+            reference.collider_group_uuid for reference in spring.collider_groups
+        ]
+        assert refs == [group_uuids[group] for group in groups]
+        spring_group_refs.append(refs)
+        for joint in spring.joints:
+            assert math.isclose(joint.stiffness, stiffness, abs_tol=1e-6)
+            assert math.isclose(joint.drag_force, drag_force, abs_tol=1e-6)
+            assert math.isclose(joint.gravity_power, gravity_power, abs_tol=1e-6)
+            assert math.isclose(joint.hit_radius, hit_radius, abs_tol=1e-6)
+            assert all(
+                math.isclose(a, b, abs_tol=1e-6)
+                for a, b in zip(joint.gravity_dir, (0.0, 0.0, -1.0))
+            )
+
+    for collider, expected in zip(spring_bone.colliders, expected_colliders):
+        _group_name, bone_name, offset, radius = expected
+        assert collider.node.bone_name == bone_name
+        assert collider.shape_type == "Sphere"
+        assert all(
+            math.isclose(a, b, abs_tol=1e-6)
+            for a, b in zip(collider.shape.sphere.offset, offset)
+        )
+        assert math.isclose(collider.shape.sphere.radius, radius, abs_tol=1e-6)
+
+    return {
+        "emptyObjects": sorted(obj.name for obj in empty_objects),
+        "colliderObjects": sorted(obj.name for obj in collider_objects),
+        "colliderUuids": collider_uuids,
+        "colliderGroupUuids": collider_group_uuids,
+        "colliderGroupRefs": collider_group_refs,
+        "springGroupRefs": spring_group_refs,
+    }
+
+
 expected_images = {"eye", "hair", "hair_abm", "hair_back", "helmet", "nanachi_body", "pants"}
 generated_images = {"Render Result", "Viewer Node"}
 source_images = {image.name: image for image in bpy.data.images if image.name not in generated_images}
@@ -852,49 +945,14 @@ assert all(source_images[name].packed_file is not None for name in expected_imag
 
 armature = bpy.data.objects["Armature"]
 assert bpy.context.view_layer.objects.active == armature
+builder_saved_state = assert_task4_state()
 configure_vrm(armature)
 configure_vrm(armature)
-extension = armature.data.vrm_addon_extension
-assert extension.spec_version == "1.0"
-happy = extension.vrm1.expressions.preset.happy
-assert len(happy.morph_target_binds) == 1
-happy_bind = happy.morph_target_binds[0]
-assert happy_bind.node.mesh_object_name == "body"
-assert happy_bind.index == "smile"
-assert math.isclose(happy_bind.weight, 1.0, abs_tol=1e-6)
-assert len(extension.vrm1.expressions.custom) == 0
+assert "FINISHED" in bpy.ops.wm.save_as_mainfile(filepath=reconfigured_blend)
+assert "FINISHED" in bpy.ops.wm.open_mainfile(filepath=reconfigured_blend)
+reconfigured_reopen_state = assert_task4_state()
 
-spring_bone = extension.spring_bone1
-assert len(spring_bone.colliders) == 3
-assert len(spring_bone.collider_groups) == 3
-assert len(spring_bone.springs) == 6
-assert sum(len(spring.joints) for spring in spring_bone.springs) == 20
-empty_objects = {obj for obj in bpy.data.objects if obj.type == "EMPTY"}
-collider_objects = {collider.bpy_object for collider in spring_bone.colliders}
-assert None not in collider_objects
-assert empty_objects == collider_objects
-for collider, expected in zip(spring_bone.colliders, expected_colliders):
-    _group_name, bone_name, offset, radius = expected
-    assert collider.node.bone_name == bone_name
-    assert collider.shape_type == "Sphere"
-    assert all(math.isclose(a, b, abs_tol=1e-6) for a, b in zip(collider.shape.sphere.offset, offset))
-    assert math.isclose(collider.shape.sphere.radius, radius, abs_tol=1e-6)
-for index, (group, expected) in enumerate(zip(spring_bone.collider_groups, expected_colliders)):
-    assert group.vrm_name == expected[0]
-    assert [reference.collider_uuid for reference in group.colliders] == [spring_bone.colliders[index].uuid]
-group_uuids = {group.vrm_name: group.uuid for group in spring_bone.collider_groups}
-for spring, expected in zip(spring_bone.springs, expected_springs):
-    name, chain, stiffness, drag_force, gravity_power, hit_radius, groups = expected
-    assert spring.vrm_name == name
-    assert [joint.node.bone_name for joint in spring.joints] == list(chain)
-    assert [reference.collider_group_uuid for reference in spring.collider_groups] == [group_uuids[group] for group in groups]
-    for joint in spring.joints:
-        assert math.isclose(joint.stiffness, stiffness, abs_tol=1e-6)
-        assert math.isclose(joint.drag_force, drag_force, abs_tol=1e-6)
-        assert math.isclose(joint.gravity_power, gravity_power, abs_tol=1e-6)
-        assert math.isclose(joint.hit_radius, hit_radius, abs_tol=1e-6)
-        assert all(math.isclose(a, b, abs_tol=1e-6) for a, b in zip(joint.gravity_dir, (0.0, 0.0, -1.0)))
-
+armature = bpy.data.objects["Armature"]
 bone_names = set(armature.data.bones.keys())
 controls = {"handIK.L", "handIK.R", "topIK.L", "topIK.R"}
 assert not controls & bone_names
@@ -950,9 +1008,9 @@ evidence = {
     "shapeKeyValues": key_values,
     "actions": len(bpy.data.actions),
     "constraints": sum(len(bone.constraints) for bone in armature.pose.bones),
-    "emptyObjects": sorted(obj.name for obj in empty_objects),
-    "colliderObjects": sorted(obj.name for obj in collider_objects),
-    "staleEmptyObjects": sorted(obj.name for obj in empty_objects - collider_objects),
+    "builderSavedState": builder_saved_state,
+    "reconfiguredReopenState": reconfigured_reopen_state,
+    "staleEmptyObjects": [],
     "height": height,
     "minZ": minimum_z,
 }
@@ -970,6 +1028,7 @@ print("REOPEN_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
         None,
     )
     assert marker is not None, result.stdout + result.stderr
+    assert reconfigured_blend.is_file(), result.stdout + result.stderr
     evidence = json.loads(marker.removeprefix("REOPEN_EVIDENCE="))
     print("PASS reopen_output_contract " + json.dumps(evidence, sort_keys=True))
     return evidence
