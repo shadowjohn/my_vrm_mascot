@@ -39,9 +39,13 @@ export class LookAtController {
    */
   setVrm(vrm) {
     this.#vrm = vrm;
-    // getBoneNode 使用 VRM 0.6.7 的 lowercase bone names
-    this.#headBone = vrm.humanoid?.getBoneNode('head') ?? null;
-    this.#neckBone = vrm.humanoid?.getBoneNode('neck') ?? null;
+    const humanoid = vrm?.humanoid;
+    this.#headBone = humanoid?.getNormalizedBoneNode?.('head')
+        ?? humanoid?.getBoneNode?.('head')
+        ?? null;
+    this.#neckBone = humanoid?.getNormalizedBoneNode?.('neck')
+        ?? humanoid?.getBoneNode?.('neck')
+        ?? null;
     this.#elapsed = 0;
   }
 

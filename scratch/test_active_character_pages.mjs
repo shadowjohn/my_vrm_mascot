@@ -5,10 +5,15 @@ const html = readFileSync(new URL('../character_pool.html', import.meta.url), 'u
 const pages = {
   runtime: readFileSync(new URL('../mascot_runtime.html', import.meta.url), 'utf8'),
   demo: readFileSync(new URL('../demo.php', import.meta.url), 'utf8'),
+  poseDemo: readFileSync(new URL('../demo.html', import.meta.url), 'utf8'),
   training: readFileSync(new URL('../pose_training_lab.html', import.meta.url), 'utf8'),
   motionCapture: readFileSync(new URL('../motion_capture_lab.html', import.meta.url), 'utf8'),
   compare: readFileSync(new URL('../demo_vrma_vs_pose_json.html', import.meta.url), 'utf8'),
 };
+const vrmMascotSource = readFileSync(new URL('../js/VrmMascot.js', import.meta.url), 'utf8');
+const motionControllerSource = readFileSync(new URL('../js/MotionController.js', import.meta.url), 'utf8');
+const humanMotionSource = readFileSync(new URL('../js/HumanMotionLayer.js', import.meta.url), 'utf8');
+const lookAtSource = readFileSync(new URL('../js/LookAtController.js', import.meta.url), 'utf8');
 
 function getFunctionBody(source, name) {
   const signature = new RegExp(`(?:async\\s+)?(?:function\\s+)?${name}\\s*\\([^)]*\\)\\s*\\{`);
@@ -61,6 +66,23 @@ function testCharacterPoolNormalizesVRM0Orientation() {
 
   assert.ok(normalizeVrm0 !== -1, 'Character Pool must normalize VRM 0 orientation');
   assert.doesNotMatch(loadBody, /this\.vrm\.scene\.rotation\.y\s*=\s*Math\.PI/);
+}
+
+function testCharacterPoolGuardsBrokenVrmaTracks() {
+  const playBody = getFunctionBody(html, 'play');
+
+  assert.match(html, /VrmaPreviewGuard\.js/);
+  assert.match(playBody, /resetNormalizedPose/);
+  assert.match(playBody, /repairInvalidRestHips\(animation\)/);
+  assert.match(playBody, /stabilizeHipsPosition\(clip, this\.vrm\)/);
+  assert.match(playBody, /filterPreviewTracks\(clip, this\.vrm, name\)/);
+  assert.match(html, /data-motion="victory"/);
+  assert.match(html, /data-motion="salute"/);
+  assert.match(html, /davinci_victoryIdle\.vrma/);
+  assert.match(html, /davinci_salute\.vrma/);
+  assert.match(html, /victory:\s*0\.833/);
+  assert.match(html, /salute:\s*1\.458/);
+  assert.match(playBody, /MOTION_HOLD_TIMES\[name\]/);
 }
 
 function testStaleSelectionCannotUpdateUi() {
@@ -180,6 +202,43 @@ function testDemoRetriesDefaultModelOnce() {
   assert.doesNotMatch(source, /appendLog\(['"]models\/mascot\.vrm loaded['"]\)/);
 }
 
+function testPoseDemoLoadsActiveCharacterWithFallback() {
+  const source = pages.poseDemo;
+  const loadBody = getFunctionBody(source, 'loadPoseDemoModel');
+  const initBody = getFunctionBody(source, 'init');
+
+  assert.match(source, /const ACTIVE_VRM_MODEL_URL = getActiveModelUrl\(\)/);
+  assert.match(source, /const ACTIVE_CHARACTER = getActiveCharacter\(\)/);
+  assert.match(loadBody, /await state\.mascot\.load\(modelUrl\)/);
+  assert.match(loadBody, /if \(modelUrl === DEFAULT_CHARACTER\.modelUrl\) throw error/);
+  assert.match(loadBody, /await state\.mascot\.load\(DEFAULT_CHARACTER\.modelUrl\)/);
+  assert.match(initBody, /await loadPoseDemoModel\(ACTIVE_VRM_MODEL_URL\)/);
+  assert.match(initBody, /setPoseDemoTitle\(loadedModelUrl/);
+}
+
+function testPoseDemoSupportsVrm1Runtime() {
+  const source = pages.poseDemo;
+
+  assert.match(source, /<script type="importmap">/);
+  assert.match(source, /VRMLoaderPlugin/);
+  assert.match(source, /window\.THREE\s*=/);
+  assert.match(source, /await import\(['"]\.\/js\/VrmMascot\.js['"]\)/);
+  assert.doesNotMatch(source, /vendor\/three-vrm\.min\.js/);
+  assert.match(vrmMascotSource, /loader\.register\(\(parser\) => new THREE\.VRMLoaderPlugin\(parser\)\)/);
+  assert.match(vrmMascotSource, /gltf\.userData\?\.vrm/);
+  assert.match(vrmMascotSource, /if \(gltf\.userData\?\.vrm\)/);
+  assert.doesNotMatch(vrmMascotSource, /vrm\.scene\.rotation\.y \+= Math\.PI/);
+  assert.match(vrmMascotSource, /options\.cameraDistance/);
+  assert.match(vrmMascotSource, /#camera\.position\.set\(0\.0, 0\.75, cameraDistance\)/);
+  assert.match(motionControllerSource, /getNormalizedBoneNode/);
+  assert.doesNotMatch(motionControllerSource, /swapMirroredArmSide/);
+  assert.match(motionControllerSource, /retargetMirroredQuaternion/);
+  assert.doesNotMatch(motionControllerSource, /#applyMirroredShoulderBasis/);
+  assert.match(motionControllerSource, /typeof humanoid\?\.getNormalizedBoneNode === 'function'/);
+  assert.match(humanMotionSource, /getNormalizedBoneNode/);
+  assert.match(lookAtSource, /getNormalizedBoneNode/);
+}
+
 function testTrainingPreviewUsesLoadAsAuthority() {
   const source = pages.training;
   const body = getFunctionBody(source, 'bootAliciaPreview');
@@ -269,11 +328,14 @@ function testCompareKeepsBothPanesOnOneModel() {
 
 testCharacterActivationIsExplicit();
 testCharacterPoolNormalizesVRM0Orientation();
+testCharacterPoolGuardsBrokenVrmaTracks();
 testStaleSelectionCannotUpdateUi();
 testPreviewLoadCommitsOnlyLatestGeneration();
 testPrimaryPagesUseActiveCharacter();
 testRuntimeLoadsActiveCharacterWithOneFallback();
 testDemoRetriesDefaultModelOnce();
+testPoseDemoLoadsActiveCharacterWithFallback();
+testPoseDemoSupportsVrm1Runtime();
 testTrainingPreviewUsesLoadAsAuthority();
 testMotionCaptureChecksActiveThenDefault();
 testCompareKeepsBothPanesOnOneModel();

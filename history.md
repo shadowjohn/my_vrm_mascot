@@ -7,6 +7,11 @@
 
 ## 2026-07-11
 
+- Character Pool 將效果不佳的 `aim / shoot` 換成 local-only `victory / salute`；兩支都只套上半身 rotation，並固定在實測清楚的 `0.833s / 1.458s` 代表畫格，不新增授權未確認的 VRMA binary。
+- 修正 Character Pool 的 VRMA 相容預覽：`run / aim` 原始 VRMA rest hips 為負值、`shoot` 為 0，現在播放前會以首個 hips translation 或 1m fallback 修復 retarget scale，並把 root 重定位到目標角色 hips 高度、鎖定原地；切換動作會先 reset normalized pose，避免上一支動畫殘留。
+- `aim / shoot / attack` 改沿用 Combat Lab 的上半身 rotation track 範圍，避免來源動畫改壞頭、hips 與腳；`aim` 固定取 0.2s 姿勢，`shoot / attack` 改為單次播放。女僕角色實測 `run / aim / shoot / attack` 已不再沉地或模型破碎。
+- 所有頂層 HTML 工具頁補上 `index.html` 回首頁入口，並新增 contract test 防止新頁再次成為無回程孤島。
+- Deferred TODO：以 UniVRM 官方 exporter 重製 `davinci3_standardRun.vrma`、`davinci4_aimingGun.vrma`、`shoot_pose_190.vrma`；目前 viewer guard 只負責安全預覽，不把非法 rest pose 素材宣稱為正式 VRMA。
 - 完成 Active Character Pool：Alicia 作為 read-only built-in record，外部角色保存在 ignored `local_assets/characters/`；preview 與「設為目前角色」分離，五個主流程頁面共用 `localStorage` active snapshot，模型失效時回退 Alicia。
 - 已依 VRoid Hub 條款匯入 `maid_tianye`、`practice_07`、`cunning_fox`。三者皆禁止商用與再散布；`cunning_fox` 可修改但須署名，目前因模型比例過小維持 `testing`。兩個標示 `download is not allowed` 的候選僅可供連動 App 使用，未繞過限制下載。
 - Nanachi ZIP 技術稽核：`.blend` 含 armature、手指、耳尾骨與 shape keys；修正貼圖路徑後已輸出 ignored `nanachi_poc.glb`（17 meshes、1 skin、6 morph target sets）並完成 Blender 回讀渲染。來源已確認為 Sketchfab `DimitriyArts / Nanachi | Made in abyss`，模型頁允許下載並採 CC Attribution（CC BY）；使用時須署名，公開或商業發布仍須另查《Made in Abyss》角色權利。原包缺 `hair_back.png`，且骨架需 T-pose/humanoid remap。
@@ -15,7 +20,9 @@
 - 透過 VRoid Hub 正常使用條款與 Download 流程取得 `Madoka-Senpai / Nanachi` reference；條件為 avatar/violent/commercial/alterations allowed、sexual acts/redistribution prohibited、attribution not required，僅作 local testing。reference 為 VRM 0.0、`14,716,172` bytes、168 nodes、1 mesh、34 primitives、918 morph targets、52 humanoid slots、17 expression presets、3 springs / 77 joints。
 - 完成同 viewport matched visual QA：兩支模型 neutral / walk / attack 都保持非空、完整入鏡、四肢 finite；Character Pool 改用 `VRMUtils.rotateVRM0()` 正規化 VRM0 orientation，VRM0/VRM1 不再相差 180 度。四張 `672x918` comparison PNG 與模型/report 全部維持 ignored local-only。
 - 修正 `pose_json_to_vrma.py` 的零高度 hips rest pose：hips rest Y 固定 1.0m，translation track 改為 rest + relative offset，避免官方 `createVRMAnimationClip()` 以 target hips height 除以 0 後產生 Infinity/NaN；重產 `punch_right.vrma` 後兩支 Nanachi 都能正常播放 attack。
-- Deferred TODO：legacy `VrmMascot` / three-vrm 0.6.7 仍無法解析 VRM 1.0，後續以既有 VRM abstraction boundary 升級 three-vrm 3.x；複核 BOOTH `sayo` / `maid_melonzzam` / `green_simple` 的正常下載流程；Unity 配件素材池保留帽子、外套等 asset 的來源、授權與掛載點管理。
+- `demo.html?poseId=...` 已切到 Three 0.180 + three-vrm 3.x，沿既有 `VrmMascot` abstraction 補上 `VRMLoaderPlugin`、VRM 0.x orientation normalization、normalized bone lookup 與 camera distance；實測 active `Nanachi / DimitriyArts` 可載入 412-frame pose，時間軸 scrub 會改變 WebGL 畫面，失敗仍只回退 Alicia 一次。
+- 修正自轉 Nanachi 與 Alicia pose JSON 的座標基底差異：保留 VRM humanoid 宣告的左右語意，不再依畫面 X 座標交換手臂；所有骨骼 quaternion 統一做 Y 軸 180° 共軛。`poseId=1` 保持正面與舞步，`poseId=2` 肩膀與左右手不再交叉擠進胸口。
+- Deferred TODO：其餘 legacy `VrmMascot` 頁面仍使用 three-vrm 0.6.7，後續逐頁切換 modern runtime；複核 BOOTH `sayo` / `maid_melonzzam` / `green_simple` 的正常下載流程；Unity 配件素材池保留帽子、外套等 asset 的來源、授權與掛載點管理。
 - 完成 UniVRM 前置 rotational BVH PoC：以官方 UniVRM control 的 4007-frame T-pose BVH 為基準，使用 Blender 4.5 native importer/exporter 將 Pose Library item #191 轉出 732-frame rotational BVH。
 - 新增 `scripts/pose_json_to_rotational_bvh_blender.py` 與 `scratch/test_pose_json_to_rotational_bvh.py`，將 Blender 輸出固定為後續 UniVRM / pure-Python converter 的 golden reference。
 - Round-trip report `ok=true`；輸出含 20 組 mapped bone quaternion tracks 與 hips translation。Root 恰有 6 channels；每個 child 恰有 3 組 rotation-only channels。

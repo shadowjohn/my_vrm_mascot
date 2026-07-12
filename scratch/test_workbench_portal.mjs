@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const INDEX_PATH = 'index.html';
 const PORTAL_PATH = 'portal.html';
@@ -39,6 +39,7 @@ function testIndexLinksKnownMascotSurfaces() {
     'mascot_runtime.html',
     'motion_template_lab.html',
     'motion_capture_lab.html',
+    'character_pool.html',
     'm6_acting_bridge_demo.html',
     'README.md',
     'examples/m6_7_vrma_samples/README.md',
@@ -52,6 +53,8 @@ function testIndexLinksKnownMascotSurfaces() {
 
   assert.match(html, /Motion Capture Lab/);
   assert.match(portalHtml, /Motion Capture Lab/);
+  assert.match(html, /Character Pool/);
+  assert.match(portalHtml, /Character Pool/);
 }
 
 function testIndexDocumentsLocalServerAndApacheBoundary() {
@@ -83,6 +86,16 @@ function testIndexShowsMotionMiningDashboard() {
   assert.match(html, /Motion Template Importer/);
 }
 
+function testToolPagesLinkBackToIndex() {
+  const toolPages = readdirSync('.')
+    .filter((path) => path.endsWith('.html'))
+    .filter((path) => !['index.html', 'portal.html'].includes(path));
+
+  for (const path of toolPages) {
+    assert.match(read(path), /href=["'](?:\.\/)?index\.html["']/, `${path} should link back to index.html`);
+  }
+}
+
 function testServerScriptsExistAndUseLocalPort() {
   for (const path of [RUN_SERVER_PATH, RUN_SERVER_DEBUG_PATH, STOP_SERVER_PATH, OPEN_PORTAL_PATH]) {
     assert.equal(existsSync(path), true, `${path} should exist`);
@@ -111,6 +124,7 @@ function run() {
     testIndexLinksKnownMascotSurfaces,
     testIndexDocumentsLocalServerAndApacheBoundary,
     testIndexShowsMotionMiningDashboard,
+    testToolPagesLinkBackToIndex,
     testServerScriptsExistAndUseLocalPort,
   ];
 

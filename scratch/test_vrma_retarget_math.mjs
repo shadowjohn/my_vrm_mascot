@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict';
-import { applyVrmaRestRotation } from '../js/MotionController.js';
+import * as motionMath from '../js/MotionController.js';
+
+const { applyVrmaRestRotation, retargetMirroredQuaternion } = motionMath;
+assert.equal(motionMath.swapMirroredArmSide, undefined);
+assert.equal(typeof retargetMirroredQuaternion, 'function');
+assert.deepEqual(
+  retargetMirroredQuaternion([0.1, 0.2, 0.3, 0.9], true),
+  [-0.1, 0.2, -0.3, 0.9]
+);
+assert.deepEqual(
+  retargetMirroredQuaternion([0.1, 0.2, 0.3, 0.9], false),
+  [0.1, 0.2, 0.3, 0.9]
+);
 
 const rest = [0, 0, Math.SQRT1_2, Math.SQRT1_2];
 const values = new Float32Array([

@@ -122,6 +122,7 @@
     .muted { color: var(--muted); font-size: 12px; }
     .gold { color: var(--gold); }
     .bad-text { color: var(--bad); }
+    .header-actions { display: flex; align-items: center; gap: 14px; }
 
     .motions {
       display: grid;
@@ -165,7 +166,10 @@
       <h1>M21.1 Character Pool Collector</h1>
       <div class="muted">匯入 VRM，跑同一套 Alicia Runtime / VRMA 動作，快速檢查相容性。</div>
     </div>
-    <output id="status" class="gold">初始化中...</output>
+    <div class="header-actions">
+      <a class="gold" href="index.html">回首頁</a>
+      <output id="status" class="gold">初始化中...</output>
+    </div>
   </header>
 
   <main>
@@ -215,8 +219,8 @@
         <button data-motion="idle">idle</button>
         <button data-motion="walk">walk</button>
         <button data-motion="run">run</button>
-        <button data-motion="aim">aim</button>
-        <button data-motion="shoot">shoot</button>
+        <button data-motion="victory">victory</button>
+        <button data-motion="salute">salute</button>
         <button data-motion="attack">attack</button>
       </div>
 
@@ -245,16 +249,18 @@
     import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
     import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation';
     import { getActiveCharacter, setActiveCharacter } from './js/CharacterPoolClient.js';
+    import { filterPreviewTracks, repairInvalidRestHips, stabilizeHipsPosition } from './js/VrmaPreviewGuard.js';
 
     const $ = (id) => document.getElementById(id);
     const MOTIONS = {
       walk: 'motions/showcase/davinci2_walking.vrma',
       run: 'motions/showcase/davinci3_standardRun.vrma',
-      aim: 'motions/showcase/davinci4_aimingGun.vrma',
-      shoot: 'motions/showcase/shoot_pose_190.vrma',
+      victory: 'local_assets/vrma/external/davinci_3dchat/davinci_victoryIdle.vrma',
+      salute: 'local_assets/vrma/external/davinci_3dchat/davinci_salute.vrma',
       attack: 'motions/showcase/punch_right.vrma'
     };
-    const CHECKS = ['idle', 'walk', 'run', 'jump', 'attack', 'aim', 'shoot', 'hit', 'death', 'expression', 'lookAt'];
+    const CHECKS = ['idle', 'walk', 'run', 'jump', 'attack', 'victory', 'salute', 'hit', 'death', 'expression', 'lookAt'];
+    const MOTION_HOLD_TIMES = { victory: 0.833, salute: 1.458 };
     const STATUS_OPTIONS = ['not_tested', 'ok', 'arm_offset', 'weapon_misaligned', 'leg_issue', 'expression_issue', 'lookat_issue', 'failed'];
 
     let characters = [];
@@ -310,9 +316,13 @@
         return true;
       }
 
-      async play(url) {
+      async play(url, name = 'idle') {
         if (!this.vrm) throw new Error('請先選擇角色');
         if (this.action) this.action.stop();
+        this.mixer?.stopAllAction();
+        this.vrm.humanoid?.resetNormalizedPose?.();
+        this.vrm.update?.(0);
+        this.action = null;
         this.mixer = null;
         if (!url) return;
         const loader = new GLTFLoader();
@@ -320,10 +330,24 @@
         const gltf = await loader.loadAsync(url);
         const animation = gltf.userData.vrmAnimations?.[0];
         if (!animation) throw new Error(`找不到 VRMA 動畫: ${url}`);
+        repairInvalidRestHips(animation);
         const clip = createVRMAnimationClip(animation, this.vrm);
+        stabilizeHipsPosition(clip, this.vrm);
+        filterPreviewTracks(clip, this.vrm, name);
         this.mixer = new THREE.AnimationMixer(this.vrm.scene);
         this.action = this.mixer.clipAction(clip);
-        this.action.setLoop(THREE.LoopRepeat, Infinity);
+        const holdTime = MOTION_HOLD_TIMES[name];
+        if (Number.isFinite(holdTime)) {
+          this.action.setLoop(THREE.LoopOnce, 1);
+          this.action.clampWhenFinished = true;
+          this.action.time = Math.min(holdTime, clip.duration);
+          this.action.paused = true;
+        } else if (name === 'attack') {
+          this.action.setLoop(THREE.LoopOnce, 1);
+          this.action.clampWhenFinished = true;
+        } else {
+          this.action.setLoop(THREE.LoopRepeat, Infinity);
+        }
         this.action.play();
       }
 
@@ -447,7 +471,7 @@
     async function playMotion(name) {
       if (!currentCharacter) throw new Error('請先選角色');
       setStatus(`測試 ${name}...`);
-      await preview.play(MOTIONS[name] || '');
+      await preview.play(MOTIONS[name] || '', name);
       const select = document.querySelector(`[data-check="${name}"]`);
       if (select && select.value === 'not_tested') select.value = 'ok';
       setStatus(`${currentCharacter.name || currentCharacter.id} / ${name}`);

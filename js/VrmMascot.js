@@ -1154,6 +1154,9 @@ export class VrmMascot {
 
     return new Promise((resolve, reject) => {
       const loader = new THREE.GLTFLoader();
+      if (THREE.VRMLoaderPlugin && loader.register) {
+        loader.register((parser) => new THREE.VRMLoaderPlugin(parser));
+      }
       loader.load(
         url,
         (gltf) => {
@@ -1161,8 +1164,12 @@ export class VrmMascot {
             this.#currentVRM = vrm;
             this.#scene.add(vrm.scene);
 
-            // VRM 面向攝影機
-            vrm.scene.rotation.y = Math.PI;
+            // modern three-vrm 已統一 VRM 0.x / 1.x 朝向；legacy runtime 維持原邏輯。
+            if (gltf.userData?.vrm) {
+              THREE.VRMUtils?.rotateVRM0?.(vrm);
+            } else {
+              vrm.scene.rotation.y = Math.PI;
+            }
             vrm.scene.position.y = -0.95;
 
             // 啟用陰影
@@ -1283,6 +1290,9 @@ export class VrmMascot {
    * @internal
    */
   _vrmFromGltf(gltf) {
+    if (gltf.userData?.vrm) {
+      return Promise.resolve(gltf.userData.vrm);
+    }
     const VRM = THREE.VRM || (typeof THREE_VRM !== 'undefined' && THREE_VRM.VRM);
     if (!VRM) throw new Error('THREE.VRM not available');
     return VRM.from(gltf);
@@ -1335,7 +1345,8 @@ export class VrmMascot {
 
   resetCamera() {
     if (this.#camera) {
-      this.#camera.position.set(0.0, 0.75, 2.8);
+      const cameraDistance = Number(this.#options.cameraDistance) || 2.8;
+      this.#camera.position.set(0.0, 0.75, cameraDistance);
     }
     if (this.#orbitControls) {
       this.#orbitControls.target.set(0.0, 0.45, 0.0);
@@ -1347,6 +1358,7 @@ export class VrmMascot {
 
   #init3D(options) {
     const { orbitControls = true, grid = true } = options;
+    const cameraDistance = Number(options.cameraDistance) || 2.8;
 
     this.#scene = new THREE.Scene();
     this.#scene.background = new THREE.Color(0x0e1525);
@@ -1361,7 +1373,7 @@ export class VrmMascot {
     // 攝影機
     const aspect = this.#container.clientWidth / Math.max(1, this.#container.clientHeight);
     this.#camera = new THREE.PerspectiveCamera(28, aspect, 0.1, 50.0);
-    this.#camera.position.set(0.0, 0.75, 2.8);
+    this.#camera.position.set(0.0, 0.75, cameraDistance);
 
     // 渲染器
     this.#renderer = new THREE.WebGLRenderer({
@@ -1371,7 +1383,11 @@ export class VrmMascot {
     });
     this.#renderer.setSize(this.#container.clientWidth, this.#container.clientHeight);
     this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.#renderer.outputEncoding = THREE.sRGBEncoding;
+    if ('outputColorSpace' in this.#renderer) {
+      this.#renderer.outputColorSpace = THREE.SRGBColorSpace;
+    } else {
+      this.#renderer.outputEncoding = THREE.sRGBEncoding;
+    }
     this.#renderer.shadowMap.enabled = true;
     this.#container.appendChild(this.#renderer.domElement);
 

@@ -16,6 +16,12 @@ function getBoneNames() {
   };
 }
 
+function getHumanoidBoneNode(humanoid, boneName) {
+  return humanoid?.getNormalizedBoneNode?.(boneName)
+      ?? humanoid?.getBoneNode?.(boneName)
+      ?? null;
+}
+
 const DEFAULT_QUALITY = {
   motionIntensity: 1,
   breathingAmplitude: 1,
@@ -96,25 +102,25 @@ export class HumanMotionLayer {
 
     const bn = getBoneNames();
     this.#bones = {
-      spine:          h.getBoneNode(bn.Spine),
-      chest:          h.getBoneNode(bn.Chest),
-      hips:           h.getBoneNode(bn.Hips),
-      neck:           h.getBoneNode(bn.Neck || 'neck'),
-      head:           h.getBoneNode(bn.Head || 'head'),
-      leftUpperArm:   h.getBoneNode(bn.LeftUpperArm),
-      leftLowerArm:   h.getBoneNode(bn.LeftLowerArm),
-      rightUpperArm:  h.getBoneNode(bn.RightUpperArm),
-      rightLowerArm:  h.getBoneNode(bn.RightLowerArm),
-      leftHand:       h.getBoneNode(bn.LeftHand || 'leftHand'),
-      rightHand:      h.getBoneNode(bn.RightHand || 'rightHand'),
-      leftUpperLeg:   h.getBoneNode(bn.LeftUpperLeg),
-      leftLowerLeg:   h.getBoneNode(bn.LeftLowerLeg || 'leftLowerLeg'),
-      leftFoot:       h.getBoneNode(bn.LeftFoot || 'leftFoot'),
-      rightUpperLeg:  h.getBoneNode(bn.RightUpperLeg),
-      rightLowerLeg:  h.getBoneNode(bn.RightLowerLeg || 'rightLowerLeg'),
-      rightFoot:      h.getBoneNode(bn.RightFoot || 'rightFoot'),
-      leftShoulder:   h.getBoneNode(bn.LeftShoulder),
-      rightShoulder:  h.getBoneNode(bn.RightShoulder),
+      spine:          getHumanoidBoneNode(h, bn.Spine),
+      chest:          getHumanoidBoneNode(h, bn.Chest),
+      hips:           getHumanoidBoneNode(h, bn.Hips),
+      neck:           getHumanoidBoneNode(h, bn.Neck || 'neck'),
+      head:           getHumanoidBoneNode(h, bn.Head || 'head'),
+      leftUpperArm:   getHumanoidBoneNode(h, bn.LeftUpperArm),
+      leftLowerArm:   getHumanoidBoneNode(h, bn.LeftLowerArm),
+      rightUpperArm:  getHumanoidBoneNode(h, bn.RightUpperArm),
+      rightLowerArm:  getHumanoidBoneNode(h, bn.RightLowerArm),
+      leftHand:       getHumanoidBoneNode(h, bn.LeftHand || 'leftHand'),
+      rightHand:      getHumanoidBoneNode(h, bn.RightHand || 'rightHand'),
+      leftUpperLeg:   getHumanoidBoneNode(h, bn.LeftUpperLeg),
+      leftLowerLeg:   getHumanoidBoneNode(h, bn.LeftLowerLeg || 'leftLowerLeg'),
+      leftFoot:       getHumanoidBoneNode(h, bn.LeftFoot || 'leftFoot'),
+      rightUpperLeg:  getHumanoidBoneNode(h, bn.RightUpperLeg),
+      rightLowerLeg:  getHumanoidBoneNode(h, bn.RightLowerLeg || 'rightLowerLeg'),
+      rightFoot:      getHumanoidBoneNode(h, bn.RightFoot || 'rightFoot'),
+      leftShoulder:   getHumanoidBoneNode(h, bn.LeftShoulder),
+      rightShoulder:  getHumanoidBoneNode(h, bn.RightShoulder),
     };
   }
 

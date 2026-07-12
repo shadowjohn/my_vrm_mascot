@@ -31,6 +31,13 @@ function getBoneNames() {
   };
 }
 
+function getHumanoidBoneNode(humanoid, boneName) {
+  if (typeof humanoid?.getNormalizedBoneNode === 'function') {
+    return humanoid.getNormalizedBoneNode(boneName);
+  }
+  return humanoid?.getBoneNode?.(boneName) ?? null;
+}
+
 function normalizeVrmaNodeName(name) {
   return String(name || '').replace(/[:_\s.-]/g, '').toLowerCase();
 }
@@ -348,6 +355,11 @@ export function applyVrmaRestRotation(values, restRotation) {
   return out;
 }
 
+export function retargetMirroredQuaternion(rotation, mirrored = false) {
+  if (!mirrored) return rotation;
+  return [-rotation[0], rotation[1], -rotation[2], rotation[3]];
+}
+
 /** 平滑插值 */
 function lerp(a, b, t) {
   return a + (b - a) * Math.min(1, Math.max(0, t));
@@ -376,6 +388,7 @@ export class MotionController {
   #posePreset = normalizePosePreset(DEFAULT_POSE_PRESET);
   #activeClip = null;
   #modelUrl = null;
+  #mirroredPoseBasis = false;
   #mixer = null;
   #vrmaCache = new Map();
   #vrmaLoadPromises = new Map();
@@ -392,6 +405,8 @@ export class MotionController {
   setVrm(vrm, url) {
     this.#vrm = vrm;
     this.#modelUrl = url || null;
+    const restPose = vrm?.humanoid?.normalizedRestPose;
+    this.#mirroredPoseBasis = restPose?.leftUpperArm?.position?.[0] > restPose?.rightUpperArm?.position?.[0];
     this.#cacheBones();
     this.#currentAction = 'idle';
     this.#elapsed = 0;
@@ -409,29 +424,29 @@ export class MotionController {
     const h = this.#vrm.humanoid;
     const bn = getBoneNames();
     this.#bones = {
-      spine:          h.getBoneNode(bn.Spine),
-      chest:          h.getBoneNode(bn.Chest),
-      hips:           h.getBoneNode(bn.Hips),
-      leftUpperArm:   h.getBoneNode(bn.LeftUpperArm),
-      leftLowerArm:   h.getBoneNode(bn.LeftLowerArm),
-      rightUpperArm:  h.getBoneNode(bn.RightUpperArm),
-      rightLowerArm:  h.getBoneNode(bn.RightLowerArm),
-      leftHand:       h.getBoneNode(bn.LeftHand || 'leftHand'),
-      rightHand:      h.getBoneNode(bn.RightHand || 'rightHand'),
-      leftUpperLeg:   h.getBoneNode(bn.LeftUpperLeg),
-      leftLowerLeg:   h.getBoneNode(bn.LeftLowerLeg || 'leftLowerLeg'),
-      leftFoot:       h.getBoneNode(bn.LeftFoot || 'leftFoot'),
-      leftToes:       h.getBoneNode(bn.LeftToes || 'leftToes'),
-      rightUpperLeg:  h.getBoneNode(bn.RightUpperLeg),
-      rightLowerLeg:  h.getBoneNode(bn.RightLowerLeg || 'rightLowerLeg'),
-      rightFoot:      h.getBoneNode(bn.RightFoot || 'rightFoot'),
-      rightToes:      h.getBoneNode(bn.RightToes || 'rightToes'),
-      leftShoulder:   h.getBoneNode(bn.LeftShoulder),
-      rightShoulder:  h.getBoneNode(bn.RightShoulder),
+      spine:          getHumanoidBoneNode(h, bn.Spine),
+      chest:          getHumanoidBoneNode(h, bn.Chest),
+      hips:           getHumanoidBoneNode(h, bn.Hips),
+      leftUpperArm:   getHumanoidBoneNode(h, bn.LeftUpperArm),
+      leftLowerArm:   getHumanoidBoneNode(h, bn.LeftLowerArm),
+      rightUpperArm:  getHumanoidBoneNode(h, bn.RightUpperArm),
+      rightLowerArm:  getHumanoidBoneNode(h, bn.RightLowerArm),
+      leftHand:       getHumanoidBoneNode(h, bn.LeftHand || 'leftHand'),
+      rightHand:      getHumanoidBoneNode(h, bn.RightHand || 'rightHand'),
+      leftUpperLeg:   getHumanoidBoneNode(h, bn.LeftUpperLeg),
+      leftLowerLeg:   getHumanoidBoneNode(h, bn.LeftLowerLeg || 'leftLowerLeg'),
+      leftFoot:       getHumanoidBoneNode(h, bn.LeftFoot || 'leftFoot'),
+      leftToes:       getHumanoidBoneNode(h, bn.LeftToes || 'leftToes'),
+      rightUpperLeg:  getHumanoidBoneNode(h, bn.RightUpperLeg),
+      rightLowerLeg:  getHumanoidBoneNode(h, bn.RightLowerLeg || 'rightLowerLeg'),
+      rightFoot:      getHumanoidBoneNode(h, bn.RightFoot || 'rightFoot'),
+      rightToes:      getHumanoidBoneNode(h, bn.RightToes || 'rightToes'),
+      leftShoulder:   getHumanoidBoneNode(h, bn.LeftShoulder),
+      rightShoulder:  getHumanoidBoneNode(h, bn.RightShoulder),
     };
     for (const names of Object.values(FINGER_BONES)) {
       for (const name of names) {
-        this.#bones[name] = h.getBoneNode(bn[name.charAt(0).toUpperCase() + name.slice(1)] || name);
+        this.#bones[name] = getHumanoidBoneNode(h, bn[name.charAt(0).toUpperCase() + name.slice(1)] || name);
       }
     }
     // 記錄 hips 初始 Y
@@ -523,7 +538,7 @@ export class MotionController {
       // 只有當確定該骨骼為 validNames 中的標準骨骼時，才呼叫 getBoneNode，避免程式內部報錯，無須使用 try-catch
       let boneNode = null;
       if (validNames.has(humanoidBoneName)) {
-        boneNode = this.#vrm.humanoid.getBoneNode(humanoidBoneName);
+        boneNode = getHumanoidBoneNode(this.#vrm.humanoid, humanoidBoneName);
       }
 
       if (boneNode) {
@@ -1551,12 +1566,13 @@ export class MotionController {
       const alpha = denom > 0 ? (timeMs - kA.time_ms) / denom : 0;
 
       if (this.#tempQ1 && this.#tempQ2) {
-        this.#tempQ1.set(kA.rot[0], kA.rot[1], kA.rot[2], kA.rot[3]);
-        this.#tempQ2.set(kB.rot[0], kB.rot[1], kB.rot[2], kB.rot[3]);
+        const rotA = retargetMirroredQuaternion(kA.rot, this.#mirroredPoseBasis);
+        const rotB = retargetMirroredQuaternion(kB.rot, this.#mirroredPoseBasis);
+        this.#tempQ1.set(rotA[0], rotA[1], rotA[2], rotA[3]);
+        this.#tempQ2.set(rotB[0], rotB[1], rotB[2], rotB[3]);
         boneNode.quaternion.slerpQuaternions(this.#tempQ1, this.#tempQ2, alpha);
       }
     }
-
     // 2. Hips 平移插值 (Lerp)
     const hipsPosData = this.#customAnimData.hips_position || [];
     if (this.#bones.hips && hipsPosData.length > 0) {

@@ -209,6 +209,7 @@
 <body>
   <header>
     <h1>Alicia GVHMR JSON Demo</h1>
+    <a href="index.html" style="color: inherit">回首頁</a>
     <output id="status">初始化中...</output>
   </header>
 
@@ -260,14 +261,27 @@
     </aside>
   </main>
 
-  <script src="vendor/three.min.js"></script>
-  <script src="vendor/GLTFLoader.js"></script>
-  <script src="vendor/OrbitControls.js"></script>
-  <script src="vendor/three-vrm.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js"
+    }
+  }
+  </script>
   <script type="module">
-    import { VrmMascot } from './js/VrmMascot.js';
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+    import { DEFAULT_CHARACTER, getActiveCharacter, getActiveModelUrl } from './js/CharacterPoolClient.js';
 
-    const MODEL_URL = 'models/mascot.vrm';
+    window.THREE = { ...THREE, GLTFLoader, OrbitControls, VRMLoaderPlugin, VRMUtils };
+    const { VrmMascot } = await import('./js/VrmMascot.js');
+
+    const ACTIVE_CHARACTER = getActiveCharacter();
+    const ACTIVE_VRM_MODEL_URL = getActiveModelUrl();
     const MOTION_EXAMPLES = [
       {
         label: 'DW4zkfl95cU / Blender IK + SMPL toe',
@@ -625,12 +639,31 @@
       setStatus(`已載入 baked motion：${state.motion.frame_count} frames`);
     }
 
+    async function loadPoseDemoModel(modelUrl) {
+      try {
+        await state.mascot.load(modelUrl);
+        return modelUrl;
+      } catch (error) {
+        if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+        console.warn('Active pose demo model failed; using Alicia:', error);
+        await state.mascot.load(DEFAULT_CHARACTER.modelUrl);
+        return DEFAULT_CHARACTER.modelUrl;
+      }
+    }
+
+    function setPoseDemoTitle(modelUrl) {
+      const character = modelUrl === DEFAULT_CHARACTER.modelUrl ? DEFAULT_CHARACTER : ACTIVE_CHARACTER;
+      const title = POSE_ID
+        ? `${character.name} Pose Demo #${POSE_ID}`
+        : `${character.name} GVHMR JSON Demo`;
+      document.title = title;
+      document.querySelector('h1').textContent = title;
+    }
+
     async function init() {
       const examples = POSE_ID ? [await loadPoseDbExample(POSE_ID)] : await loadMotionExamples();
       state.examples = examples;
       if (POSE_ID) {
-        document.title = `Alicia Pose Demo #${POSE_ID}`;
-        document.querySelector('h1').textContent = `Alicia Pose Demo #${POSE_ID}`;
         $('exampleRow').style.display = 'none';
       }
       $('motionSelect').innerHTML = examples
@@ -664,7 +697,8 @@
       });
 
       state.mascot = new VrmMascot($('stage'), { cameraDistance: 3.2 });
-      await state.mascot.load(MODEL_URL);
+      const loadedModelUrl = await loadPoseDemoModel(ACTIVE_VRM_MODEL_URL);
+      setPoseDemoTitle(loadedModelUrl);
       await loadMotion(examples[0].url, examples[0]);
       requestAnimationFrame(tick);
     }
