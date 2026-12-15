@@ -397,12 +397,15 @@
 <body>
   <header>
     <div>
-      <h1>Alicia Pose Library</h1>
+      <h1>動作庫 · Pose Library</h1>
       <p class="sub">SQLite 姿勢素材庫 / GVHMR / VRMA / 圖片與影片來源管理</p>
     </div>
     <nav class="toolbar" aria-label="主要連結">
       <a class="button" href="index.html">首頁</a>
-      <a class="button primary" href="motion_capture_lab.html">Motion Lab</a>
+      <a class="button" href="character_pool.html">角色庫</a>
+      <a class="button primary" href="mascot_runtime.html">看演出</a>
+      <a class="button" href="motion_template_lab.html">找新動作</a>
+      <a class="button" href="motion_capture_lab.html">動作擷取</a>
     </nav>
   </header>
 
@@ -731,7 +734,16 @@
       updateKindControls();
     }
 
+    function pairedPreviewUrl(item) {
+      const id = String(item.id);
+      return item.source_kind === 'vrma' && item.pose_json_path && vrmaPreviewUrl(item) && /^[1-9]\d*$/.test(id)
+        ? 'demo_vrma_vs_pose_json.html?poseId=' + id
+        : '';
+    }
+
     function itemPreviewUrl(item) {
+      const paired = pairedPreviewUrl(item);
+      if (paired) return paired;
       if (item.pose_json_path || item.source_kind === 'pose_json') return `pose_demo.html?id=${item.id}`;
       if (item.vrma_path || item.source_kind === 'vrma') return vrmaPreviewUrl(item);
       return assetUrl(item.preview_path || item.thumb_path || item.source_url);
@@ -760,11 +772,13 @@
       const canPreview = Boolean(item.pose_json_path || item.source_kind === 'pose_json');
       const vrmaUrl = vrmaPreviewUrl(item);
       const buttons = [];
-      if (vrmaUrl) {
+      const paired = pairedPreviewUrl(item);
+      if (paired) buttons.push('<a class="button primary" href="' + paired + '" target="_blank" rel="noopener">對照動作</a>');
+      if (vrmaUrl && !paired) {
         buttons.push(`<a class="button primary" href="${vrmaUrl}" target="_blank" rel="noopener">看 VRMA</a>`);
       }
       if (item.source_kind === 'vrma') {
-        if (canPreview) buttons.push(`<a class="button primary" href="pose_demo.html?id=${item.id}" target="_blank" rel="noopener">預覽</a>`);
+        if (canPreview && !paired) buttons.push(`<a class="button primary" href="pose_demo.html?id=${item.id}" target="_blank" rel="noopener">預覽</a>`);
         buttons.push(`<button class="blue" data-action="convert-vrma-pose-json" data-id="${item.id}">${canPreview ? '重驗 JSON' : '轉 Pose JSON'}</button>`);
       } else if (canPreview) {
         buttons.push(`<a class="button primary" href="pose_demo.html?id=${item.id}" target="_blank" rel="noopener">預覽</a>`);
@@ -777,6 +791,9 @@
         buttons.push(`<a class="button warn" href="pose_training_lab.html?postId=${item.id}" target="_blank" rel="noopener">校正/轉檔</a>`);
       } else {
         buttons.push('<button type="button" disabled>未支援</button>');
+      }
+      if (item.pose_json_path && /^[1-9]\d*$/.test(String(item.id))) {
+        buttons.push(`<a class="button" href="mascot_runtime.html?poseId=${item.id}">用目前角色試播</a>`);
       }
       buttons.push(`<button class="warn" data-action="edit" data-id="${item.id}">編輯</button>`);
       buttons.push(`<button class="bad" data-action="delete" data-id="${item.id}">刪除</button>`);

@@ -18,10 +18,12 @@
           <span class="dot"></span>
           VRM Mascot
         </div>
-        <div class="header-subtitle">Phase 12 — Action Intent Layer</div>
+        <div class="header-subtitle">演出預覽 · 表情、動作與角色反應</div>
       </div>
       <div class="header-actions">
         <a class="btn" href="index.html">回首頁</a>
+        <a class="btn" href="character_pool.html">換角色</a>
+        <a class="btn" href="data.html">動作庫</a>
         <select id="modelSelector" class="model-select">
           <option value="models/mascot.vrm" selected>Alicia Solid</option>
         </select>
@@ -40,6 +42,8 @@
         </select>
         <button id="btnUploadMotion" class="btn btn--upload" type="button">📂 上傳動作</button>
         <input id="motionFileInput" type="file" accept=".json" class="sr-only">
+        <button id="btnWorkbenchMotion" class="btn btn--blue" type="button" hidden disabled>播放動作庫片段</button>
+        <span id="workbenchMotionStatus" role="status" hidden></span>
       </div>
     </header>
 
@@ -361,6 +365,7 @@
   <!-- ══ App Entry (ES Module) ══════════════════ -->
   <script type="module">
     import { VrmMascot } from './js/VrmMascot.js';
+    import { loadWorkbenchMotion, workbenchPoseId } from './js/WorkbenchMotion.js';
     import { POSE_CALIBRATION_BONES } from './js/MotionController.js';
     import { DEFAULT_CHARACTER, getActiveCharacter, getActiveModelUrl } from './js/CharacterPoolClient.js';
     import {
@@ -382,6 +387,48 @@
     selector.options[0].textContent = activeCharacter.name;
 
     const mascot = new VrmMascot(viewport);
+    const motionParam = new URLSearchParams(location.search).get('poseId');
+    const libraryPoseId = workbenchPoseId(motionParam);
+    const libraryPlay = document.getElementById('btnWorkbenchMotion');
+    const libraryStatus = document.getElementById('workbenchMotionStatus');
+    let libraryModelReady = false;
+    let libraryBusy = false;
+    let libraryModelVersion = 0;
+
+    function refreshLibraryPlay() {
+      libraryPlay.disabled = !libraryModelReady || libraryBusy;
+    }
+    function markLibraryModelLoading() {
+      libraryModelVersion++;
+      libraryModelReady = false;
+      refreshLibraryPlay();
+    }
+    if (motionParam !== null) {
+      libraryStatus.hidden = false;
+      libraryStatus.textContent = libraryPoseId ? '動作庫 #' + libraryPoseId : '動作編號無效';
+      libraryPlay.hidden = !libraryPoseId;
+    }
+    libraryPlay.addEventListener('click', async () => {
+      if (!libraryModelReady || libraryBusy || !libraryPoseId) return;
+      libraryBusy = true;
+      const modelVersion = libraryModelVersion;
+      refreshLibraryPlay();
+      libraryStatus.textContent = '載入動作中…';
+      try {
+        const { title, animationData } = await loadWorkbenchMotion(libraryPoseId, location.href);
+        if (modelVersion !== libraryModelVersion) {
+          libraryStatus.textContent = '角色已切換，可重新試播';
+          return;
+        }
+        mascot.dispatch('custom_animation', { animationData, loop: true });
+        libraryStatus.textContent = '已套用：' + title;
+      } catch (error) {
+        libraryStatus.textContent = error.message;
+      } finally {
+        libraryBusy = false;
+        refreshLibraryPlay();
+      }
+    });
 
     // ── Debug ───────────────────────────────
     const dbg = {
@@ -802,6 +849,8 @@
     };
 
     mascot.onLoaded = () => {
+      libraryModelReady = true;
+      refreshLibraryPlay();
       overlay.classList.add('hidden');
       setTimeout(() => { overlay.style.display = 'none'; }, 500);
       loadInspectorPresetFromLocal();
@@ -830,6 +879,7 @@
     loadRuntimeModel(activeModelUrl).catch(error => mascot.onLoadError?.(error));
 
     selector.addEventListener('change', () => {
+      markLibraryModelLoading();
       overlay.style.display = '';
       overlay.classList.remove('hidden');
       loadingTxt.textContent = '正在載入 VRM 模型...';
@@ -843,6 +893,7 @@
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      markLibraryModelLoading();
       overlay.style.display = '';
       overlay.classList.remove('hidden');
       loadingTxt.textContent = `正在載入 ${file.name}...`;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const INDEX_PATH = 'index.html';
@@ -21,7 +22,7 @@ function testIndexExistsAndIsChineseFirstWorkbench() {
   const html = read(INDEX_PATH);
   assert.match(html, /My VRM Mascot Workbench/);
   assert.match(html, /正式 `index\.html`/);
-  assert.match(html, /本地開發入口/);
+  assert.match(html, /本地工作台/);
   assert.match(html, /展示區/);
   assert.match(html, /Motion Mining/);
   assert.match(html, /Skill Tree/);
@@ -33,7 +34,6 @@ function testIndexExistsAndIsChineseFirstWorkbench() {
 
 function testIndexLinksKnownMascotSurfaces() {
   const html = read(INDEX_PATH);
-  const portalHtml = read(PORTAL_PATH);
 
   for (const href of [
     'mascot_runtime.html',
@@ -48,15 +48,30 @@ function testIndexLinksKnownMascotSurfaces() {
   ]) {
     const pattern = new RegExp(`href="${href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`);
     assert.match(html, pattern);
-    assert.match(portalHtml, pattern);
   }
 
   assert.match(html, /Motion Capture Lab/);
-  assert.match(portalHtml, /Motion Capture Lab/);
   assert.match(html, /Character Pool/);
-  assert.match(portalHtml, /Character Pool/);
 }
 
+function testLegacyPortalPreservesBookmarks() {
+  const html = read(PORTAL_PATH);
+  assert.match(html, /href="\.\/index\.html"/);
+  assert.match(html, /src="\.\/js\/WorkbenchRedirect\.js"/);
+  const legacy = new URL('http://127.0.0.1:8765/demo/portal.html?mode=local#advanced-tools');
+  let target;
+  legacy.replace = (href) => { target = href; };
+  runInNewContext(read('js/WorkbenchRedirect.js'), { URL, window: { location: legacy } });
+  assert.equal(target, 'http://127.0.0.1:8765/demo/index.html?mode=local#advanced-tools');
+}
+
+function testHeroStartsWithCharacterMotionAndRuntime() {
+  const html = read(INDEX_PATH);
+  const hero = html.match(/class="hero-actions">([\s\S]*?)<\/div>/)[1];
+  const links = [...hero.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(links.slice(0, 3), ['character_pool.html', 'data.html', 'mascot_runtime.html']);
+  assert.ok(existsSync('docs/workbench-guide.md'));
+}
 function testIndexDocumentsLocalServerAndApacheBoundary() {
   const html = read(INDEX_PATH);
 
@@ -122,6 +137,8 @@ function run() {
   const tests = [
     testIndexExistsAndIsChineseFirstWorkbench,
     testIndexLinksKnownMascotSurfaces,
+    testLegacyPortalPreservesBookmarks,
+    testHeroStartsWithCharacterMotionAndRuntime,
     testIndexDocumentsLocalServerAndApacheBoundary,
     testIndexShowsMotionMiningDashboard,
     testToolPagesLinkBackToIndex,

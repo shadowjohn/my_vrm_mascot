@@ -2,6 +2,10 @@
 
 Phase 1 MVP：載入 VRM 模型，實現 idle / blink / mouse look / wave / dance 等互動。
 
+## 平常從哪裡開始
+
+先到角色庫選角色，再從 Pose Library 挑動作，最後用 Runtime 看演出。找新動作才需要開 Motion Mine 或 Motion Capture Lab。完整入口、資料位置與驗證方式見 [工作台導覽](docs/workbench-guide.md)。
+
 ## 快速開始
 
 ```bash
