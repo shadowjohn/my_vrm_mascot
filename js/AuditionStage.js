@@ -8,6 +8,7 @@ import { AUDITION_SECONDS, sampleAudition, pinHorizontalTranslation } from './Au
 const $ = id => document.getElementById(id);
 const phaseName = { stand:'站立', run:'跑步', stop:'停下' };
 const RUN_URL = 'motions/showcase/davinci3_standardRun.vrma';
+const LIBRARY_RUN_URL = 'local_assets/vrma/external/davinci_3dchat_batch3/davinci3_standardRun.vrma';
 const DISTANCE = 3;
 const rigHeight = vrm => vrm.humanoid.getNormalizedBoneNode('head')?.getWorldPosition(new THREE.Vector3()).y || 1.45;
 
@@ -41,7 +42,7 @@ async function load() {
     $('status').textContent='目前角色無法載入，改用 Alicia。';
     return loadVrm(actor.modelUrl);
   });
-  const [vrm, animationFile]=await Promise.all([modelPromise,animLoader.loadAsync(RUN_URL)]);
+  const [vrm, animationFile]=await Promise.all([modelPromise,animLoader.loadAsync(RUN_URL).catch(()=>animLoader.loadAsync(LIBRARY_RUN_URL))]);
   if(vrm.meta?.metaVersion==='0') VRMUtils.rotateVRM0(vrm);
   const root=new THREE.Group();
   root.add(vrm.scene);
