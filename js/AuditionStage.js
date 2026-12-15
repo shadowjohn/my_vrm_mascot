@@ -68,9 +68,25 @@ async function load() {
   }
   const hasLegs=['leftUpperLeg','rightUpperLeg'].every(bone=>clip.tracks.some(t=>t.name===vrm.humanoid.getNormalizedBoneNode(bone)?.name+'.quaternion'));
   if(!hasLegs||!(clip.duration>0)) throw new Error('跑步片段缺少腿部軌跡或長度');
-  for(const [name, angle] of [['leftUpperArm',-1.15],['rightUpperArm',1.15]]) {
-    const upperArm=vrm.humanoid.getNormalizedBoneNode(name);
-    if(upperArm) upperArm.rotation.z=angle;
+  // Lower the arms along the actual rig, not a guessed signed Z rotation.
+  // Set the posture before activating the mixer so fades return to this pose.
+  for(const side of ['left','right']) {
+    const upper=vrm.humanoid.getNormalizedBoneNode(side+'UpperArm');
+    const lower=vrm.humanoid.getNormalizedBoneNode(side+'LowerArm');
+    const torso=vrm.humanoid.getNormalizedBoneNode('chest') || hips;
+    if(!upper?.parent || !lower || !torso) continue;
+    const shoulder=upper.getWorldPosition(new THREE.Vector3());
+    const arm=lower.getWorldPosition(new THREE.Vector3()).sub(shoulder);
+    if(arm.lengthSq()<1e-8) continue;
+    const out=shoulder.clone().sub(torso.getWorldPosition(new THREE.Vector3()));
+    out.y=0;
+    out.normalize();
+    const down=out.multiplyScalar(.18);
+    down.y=-1;
+    const invParent=upper.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+    arm.applyQuaternion(invParent).normalize();
+    down.applyQuaternion(invParent).normalize();
+    upper.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(arm,down));
   }
   const action=new THREE.AnimationMixer(vrm.scene).clipAction(clip).play();
   const mixer=action.getMixer();
