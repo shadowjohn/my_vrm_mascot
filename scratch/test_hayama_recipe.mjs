@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import * as recipes from '../js/ComicCharacterRecipe.js';
+
+const saved = new Map();
+const store = {getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v)};
+const key = 'formi.comic-q-v1.hayama';
+const {readHayamaRecipe, saveHayamaRecipe, HAYAMA} = recipes;
+assert.equal(typeof readHayamaRecipe, 'function');
+assert.deepEqual(readHayamaRecipe(store), HAYAMA);
+saved.set(key, JSON.stringify({...HAYAMA, height: 88, hair:'#111111'}));
+assert.equal(readHayamaRecipe(store).height, 88);
+const changed = {...HAYAMA, build:124, spikes:65, faceWidth:110, jacket:'#910632'};
+saveHayamaRecipe(changed, store);
+assert.deepEqual(readHayamaRecipe(store), changed);
+assert.deepEqual([...saved.keys()], [key]);
+assert.throws(() => saveHayamaRecipe(HAYAMA, {setItem(){throw Error('full')}}), /full/);
+assert.deepEqual(readHayamaRecipe(store), changed);
+saved.set(key, '{broken');
+assert.deepEqual(readHayamaRecipe(store), HAYAMA);
+assert.equal(saved.get(key), '{broken');
+assert.deepEqual(readHayamaRecipe({ getItem(){throw Error('blocked')} }), HAYAMA);
+console.log('PASS legacy recipe, bounds, persistence, storage access failure and invalid JSON');

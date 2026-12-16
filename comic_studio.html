@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽山 · 四格角色工房｜捏角寶</title>
+<link rel="stylesheet" href="css/comic_studio.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"}}
+</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><i aria-hidden="true"></i>FORMI STUDIO</a>
+  <span>四格角色工房</span>
+  <select id="cast" aria-label="切換角色"></select>
+  <fieldset id="proportions" aria-label="頭身比例">
+    <button data-style="q" aria-pressed="true">Q 版</button>
+    <button data-style="tall" aria-pressed="false">長身版 · 7 頭身</button>
+  </fieldset>
+  <label class="activity">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
+    <select id="idle" aria-label="待機動作" disabled>
+      <option value="natural">自然待機</option>
+      <option value="breath">只看呼吸</option>
+      <option value="still">靜止</option>
+    </select>
+  </label>
+  <a class="link" href="audition.html?actor=hayama" title="試鏡上次儲存的羽山造型">已存造型試鏡 ↗</a>
+</header>
+<main>
+  <section class="stage" aria-label="羽山 3D 預覽">
+    <div class="identity"><p>COMIC CAST <b>01</b></p><h1>羽山</h1><small>HAYAMA</small></div>
+    <div id="viewport"></div>
+    <button id="live-stop" hidden>停止收音</button>
+    <div id="loading" role="status">正在載入羽山…</div>
+    <fieldset id="views" aria-label="鏡位" disabled>
+      <button data-view="front" aria-pressed="true">正面</button>
+      <button data-view="right" aria-pressed="false">右側</button>
+      <button data-view="threeQuarter" aria-pressed="false">斜前</button>
+      <button data-view="back" aria-pressed="false">背面</button>
+      <button data-view="face" aria-pressed="false">臉部特寫</button>
+      <button data-view="hand" aria-pressed="false">右手特寫</button>
+    </fieldset>
+    <div class="hint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9c-8 2-6 7 5 7h5m-3-3 3 3-3 3m5-4.5C27 10 16 8 10 8M12 4v7"/></svg>拖曳旋轉<span> · 滾輪縮放</span></div>
+  </section>
+  <aside class="editor" aria-label="造型與預覽控制">
+    <section class="body-tools">
+      <div class="heading">
+        <h2>造型調整</h2>
+        <button id="reset" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>還原原始造型</button>
+      </div>
+      <fieldset id="fields" aria-label="捏角參數" disabled>
+        <div class="row"><label for="height">身高</label><output id="height-value" for="height"></output><input id="height" type="range"></div>
+        <div class="row"><label for="faceWidth">臉寬</label><output id="faceWidth-value" for="faceWidth"></output><input id="faceWidth" type="range"></div>
+        <div class="row"><label for="build">身形</label><output id="build-value" for="build"></output><input id="build" type="range"></div>
+        <div class="row"><label for="spikes">刺頭高度</label><output id="spikes-value" for="spikes"></output><input id="spikes" type="range"></div>
+        <div class="swatches">
+          <label><input id="hair" type="color"><span id="hair-label">髮色</span><output id="hair-value" for="hair"></output></label>
+          <label><input id="jacket" type="color"><span id="jacket-label">工作服</span><output id="jacket-value" for="jacket"></output></label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="mood">
+      <div class="heading">
+        <h2>表情</h2>
+        <button id="face-toggle" disabled>眼神與嘴型 ↗</button>
+      </div>
+      <fieldset class="choices" id="expressions" aria-label="表情" disabled>
+        <button data-expression="neutral" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 9v2m7-2v2m-7 4q3.5 2 7 0"/></svg>中性</button>
+        <button data-expression="happy" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M6.5 10q1.8-3.8 3.5 0m4 0q1.8-3.8 3.5 0M7.5 13h9q-4.5 10.5-9 0Z"/></svg>大笑</button>
+        <button data-expression="focused" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m6 8 4 1.5m4 0L18 8M9 10v1.5m6-1.5v1.5M9 16q3-1.5 6 0"/></svg>專注</button>
+        <button data-expression="blink" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M6 10q2 2 4 0m4 0q2 2 4 0m-9 5q3 1.5 6 0"/></svg>眨眼</button>
+        <button data-expression="aa" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 9v2m7-2v2"/><ellipse cx="12" cy="15.8" rx="2.1" ry="2.5"/></svg>張嘴</button>
+      </fieldset>
+    </section>
+    <section class="face-tools">
+      <h2>視線</h2>
+      <fieldset class="choices" id="gaze" aria-label="視線" disabled>
+        <button data-gaze="follow" aria-pressed="true" title="移動游標或輕觸預覽區">跟隨指標</button>
+        <button data-gaze="scan" aria-pressed="false">自動環顧</button>
+        <button data-gaze="center" aria-pressed="false">看前方</button>
+      </fieldset>
+    </section>
+    <section class="face-tools">
+      <h2>眉形</h2>
+      <fieldset class="choices" id="brows" aria-label="眉形" disabled>
+        <button data-brow="auto" aria-pressed="true">自然</button>
+        <button data-brow="browLeft" aria-pressed="false">挑左眉</button>
+        <button data-brow="browRight" aria-pressed="false">挑右眉</button>
+        <button data-brow="browFurrow" aria-pressed="false">皺眉</button>
+        <button data-brow="browSurprise" aria-pressed="false">驚訝</button>
+      </fieldset>
+    </section>
+    <section class="face-tools">
+      <h2>嘴型</h2>
+      <fieldset class="choices" id="vowels" aria-label="嘴型" disabled>
+        <button data-vowel="closed" aria-pressed="false">閉口</button>
+        <button data-vowel="aa" aria-pressed="false">A</button>
+        <button data-vowel="ih" aria-pressed="false">I</button>
+        <button data-vowel="ou" aria-pressed="false">U</button>
+        <button data-vowel="ee" aria-pressed="false">E</button>
+        <button data-vowel="oh" aria-pressed="false">O</button>
+      </fieldset>
+    </section>
+    <section class="face-tools">
+      <div class="heading"><h2>即時對嘴</h2><span class="note">本機分析，不錄音、不上傳</span></div>
+      <fieldset id="live" aria-label="即時對嘴" disabled>
+        <button id="mic" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+          <span>開啟麥克風</span>
+        </button>
+        <button id="file-play" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6v12M12 2v20M16.5 7v10M21 10v4"/></svg>
+          <span>選擇音檔</span>
+        </button>
+        <button id="demo-voice" aria-pressed="false" title="用同一段合成語音比較各角色的即時嘴型">共用試音</button>
+        <input type="file" id="voice-file" hidden accept="audio/*" aria-label="本機語音檔">
+      </fieldset>
+      <div class="voice-row">
+        <span id="live-note" class="note" role="status">等待音源</span>
+        <meter id="level" min="0" max="1" value="0" aria-label="語音音量"></meter>
+      </div>
+    </section>
+    <section class="face-tools" id="scripted">
+      <div class="heading"><h2>台詞試演</h2><span class="note" id="voice-note" role="status">台灣華語 · 合成試音</span></div>
+      <p id="line"></p>
+      <audio id="speech" preload="none" src="data/hayama/greeting.wav"></audio>
+      <fieldset id="playback" aria-label="台詞試演" disabled>
+        <button id="speak">播放台詞</button>
+        <input type="range" id="speech-time" min="0" step=".001" value="0" aria-label="台詞時間">
+        <output for="speech-time" id="speech-clock"></output>
+      </fieldset>
+    </section>
+    <section class="body-tools">
+      <h2>手型</h2>
+      <fieldset class="choices" id="hands" aria-label="手型" disabled>
+        <button data-hand="auto" aria-pressed="true" title="站立時放鬆，揮手時張掌">自然</button>
+        <button data-hand="open" aria-pressed="false">張掌</button>
+        <button data-hand="fist" aria-pressed="false">握拳</button>
+        <button data-hand="point" aria-pressed="false">指向</button>
+      </fieldset>
+    </section>
+    <section class="body-tools">
+      <h2>動作</h2>
+      <fieldset class="choices" id="poses" aria-label="動作" disabled>
+        <button data-pose="rest" aria-pressed="true">站立</button>
+        <button id="wave" data-pose="wave" aria-pressed="false" title="播放揮手">揮手</button>
+        <button data-pose="elbow" aria-pressed="false" title="肘折 90°">屈肘 90°</button>
+        <button data-pose="turn" aria-pressed="false">轉頭</button>
+        <button data-pose="squat" aria-pressed="false">半蹲</button>
+      </fieldset>
+    </section>
+  </aside>
+</main>
+<footer>
+  <span id="status" role="status">準備角色中…</span>
+  <button id="save" disabled>儲存本機造型</button>
+  <button id="audition" disabled>儲存並試鏡<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</footer>
+<script>
+window.addEventListener('error', e => {
+  if (e.target?.id === 'scene-script') {
+    document.getElementById('loading').textContent = '無法載入 3D 元件，請重新整理。';
+    document.getElementById('status').textContent = '預覽未就緒';
+  }
+}, true);
+</script>
+<script id="scene-script" type="module" src="js/ComicCharacterStudio.js"></script>
+</body>
+</html>
