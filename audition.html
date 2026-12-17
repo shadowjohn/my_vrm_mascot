@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角色試鏡台 · 捏角寶</title>
+<link rel="stylesheet" href="css/audition.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"}}
+</script>
+</head>
+<body>
+<header><a id="studioLink" href="index.html">FORMI STUDIO</a><span>角色試鏡台 / 01</span><nav><a href="mascot_runtime.html">演出頁</a></nav></header>
+<main>
+ <aside><small id="slateTitle">SCREEN TEST / 01</small><h1 id="actor">目前角色</h1><p>用同一個鏡頭檢查起跑、步幅與停步。</p><hr><h2>站立・跑步・停下</h2><p>舞台負責位移，動畫只帶骨架動作。腳底仍可能滑動，試鏡可用慢速逐段檢查。</p></aside>
+ <section class="stage"><div id="stage" aria-label="VRM 角色預覽"></div><div class="slate"><span>STAGE 01</span> <output id="distance">0.00 / 3.00 m</output></div></section>
+ <aside class="controls"><h2>試鏡控制</h2><span id="fallback"></span><p id="status" role="status">載入角色與跑步片段…</p><fieldset id="controls" disabled><legend>鏡位 / 播放速度</legend><div class="choice"><button id="follow" type="button" aria-pressed="true" hidden>跟拍</button><button id="side" type="button" aria-pressed="true">固定側拍</button><button id="wide" type="button" aria-pressed="false">斜前全身</button></div><label for="speed">播放速度</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></fieldset></aside>
+</main>
+<footer><button id="play" type="button" disabled>播放</button><label for="seek">試鏡時間</label><div class="timeline"><input id="seek" type="range" min="0" max="5" step=".01" value="0" disabled><div class="steps"><span>站立</span><span>跑步</span><span>停下</span></div></div><output id="elapsed">0.00 / 5.00 s</output></footer>
+<script>window.addEventListener('error', e => { if(e.target?.id==='audition-module') document.getElementById('status').textContent='無法載入 3D 元件，請重新整理。'; }, true);</script>
+<script id="audition-module" type="module" src="js/AuditionStage.js"></script>
+</body></html>

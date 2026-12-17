@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alicia Pose Library</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07110d;
+      --panel: #102018;
+      --panel-2: #16261e;
+      --line: rgba(166, 244, 197, 0.22);
+      --text: #edf7ef;
+      --muted: #a8b8ad;
+      --accent: #92e68e;
+      --warn: #ffd166;
+      --bad: #ff7a7a;
+      --blue: #7fc7ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 13, 0.96);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main {
+      display: grid;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .content {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .toolbar,
+    .filters,
+    .kindbar,
+    .kind-main,
+    .top-actions,
+    .dialog-actions,
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .toolbar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kindbar {
+      grid-template-columns: minmax(260px, 1fr) auto;
+      align-items: end;
+      padding: 14px;
+    }
+
+    .kind-main {
+      grid-template-columns: minmax(260px, 520px) auto;
+      align-items: end;
+    }
+
+    .top-actions {
+      grid-auto-flow: column;
+      align-items: end;
+    }
+
+    .filters {
+      grid-template-columns: minmax(260px, 1fr) 160px auto;
+      align-items: end;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      min-height: 38px;
+      border: 1px solid rgba(166, 244, 197, 0.24);
+      border-radius: 6px;
+      background: #0b1711;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    button,
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    button.primary,
+    .button.primary {
+      border-color: rgba(146, 230, 142, 0.62);
+      background: #3f873b;
+    }
+
+    button.warn,
+    .button.warn { background: #634c13; color: #ffe8a3; }
+    button.bad,
+    .button.bad { background: #692325; color: #ffe1e1; }
+    button.blue,
+    .button.blue { background: #174363; color: #dff1ff; }
+    button:disabled { opacity: 0.55; cursor: wait; }
+
+    dialog {
+      width: min(560px, calc(100vw - 28px));
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 18px;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.62);
+    }
+
+    .dialog-actions {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    .block + .block {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - 170px);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(166, 244, 197, 0.14);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #0d1b14;
+      color: #dff8df;
+      font-size: 13px;
+    }
+
+    .preview {
+      width: 112px;
+      height: 72px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #06100b;
+    }
+
+    .preview video,
+    .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    a.preview {
+      display: block;
+    }
+
+    .status-card {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .title {
+      max-width: 280px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .meta {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .id-cell {
+      color: var(--accent);
+      font-family: Consolas, monospace;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(146, 230, 142, 0.16);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .badge.processing { color: var(--warn); }
+    .badge.failed { color: var(--bad); }
+    .badge.queued { color: var(--blue); }
+
+    .progress {
+      width: 180px;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #82e68c, #ffd166);
+    }
+
+    .upload-box {
+      display: none;
+      gap: 8px;
+      padding: 10px;
+      border: 1px dashed rgba(166, 244, 197, 0.45);
+      border-radius: 8px;
+      background: rgba(146, 230, 142, 0.06);
+      color: var(--muted);
+    }
+
+    .upload-box.active { display: grid; }
+    .upload-box.dragover { border-color: var(--accent); background: rgba(146, 230, 142, 0.14); }
+    .upload-box input { padding: 6px; }
+
+    .source-preview {
+      display: none;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #081510;
+    }
+
+    .source-preview.active { display: grid; }
+
+    .source-preview video,
+    .source-preview img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #020604;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 280px;
+    }
+
+    .actions button,
+    .actions .button {
+      min-height: 30px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .log {
+      max-height: 180px;
+      overflow: auto;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #06100b;
+      color: #c8facc;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 980px) {
+      .kindbar,
+      .kind-main,
+      .filters,
+      .top-actions {
+        grid-template-columns: 1fr;
+        grid-auto-flow: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Alicia Pose Library</h1>
+      <p class="sub">SQLite 姿勢素材庫 / GVHMR / VRMA / 圖片與影片來源管理</p>
+    </div>
+    <nav class="toolbar" aria-label="主要連結">
+      <a class="button" href="index.html">首頁</a>
+      <a class="button primary" href="motion_capture_lab.html">Motion Lab</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel kindbar" aria-label="分類管理">
+      <div class="kind-main">
+        <label>分類管理
+          <select id="filterKind"></select>
+        </label>
+        <span class="badge" id="kindItemCount">0 筆</span>
+      </div>
+      <div class="top-actions">
+        <button class="primary" id="openKindDialogBtn">新增分類</button>
+        <button class="warn" id="editKindBtn">編輯分類</button>
+        <button class="bad" id="deleteKindBtn">刪除分類</button>
+        <button class="blue" id="refreshBtn">重新整理</button>
+      </div>
+    </section>
+
+    <section class="panel content">
+      <div class="filters">
+        <label>搜尋
+          <input id="filterQ" placeholder="搜尋標題、來源、用途...">
+        </label>
+        <label>狀態
+          <select id="filterStatus">
+            <option value="">全部</option>
+            <option value="0">待處理</option>
+            <option value="1">轉檔中</option>
+            <option value="2">已轉檔</option>
+            <option value="3">轉檔失敗</option>
+          </select>
+        </label>
+        <div class="top-actions">
+          <button class="primary" id="openItemDialogBtn">新增素材</button>
+          <button class="blue" id="importDemoBtn">匯入 GVHMR</button>
+          <button class="blue" id="importVrmaBtn">匯入 VRMA</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="全選"></th>
+              <th>編號</th>
+              <th>預覽</th>
+              <th>標題</th>
+              <th>用途</th>
+              <th>類別</th>
+              <th>來源</th>
+              <th>狀態</th>
+              <th>進度</th>
+              <th>Frames</th>
+              <th>建立時間</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody">
+            <tr><td colspan="12">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="訊息">
+      <div class="log" id="messageLog">Ready.</div>
+    </section>
+  </main>
+
+  <dialog id="kindDialog">
+    <h2 class="section-title" id="kindDialogTitle">新增分類</h2>
+    <div class="form-grid">
+      <label>分類名稱
+        <input id="kindName" placeholder="自然站姿、單手插腰、拳擊...">
+      </label>
+      <label>角色
+        <input id="kindCharacter" value="alicia">
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button class="primary" id="saveKindBtn">儲存分類</button>
+      <button id="closeKindDialogBtn">取消</button>
+    </div>
+  </dialog>
+
+  <dialog id="itemDialog">
+    <h2 class="section-title" id="itemDialogTitle">新增素材</h2>
+    <div class="form-grid">
+      <label>分類
+        <select id="itemKind"></select>
+      </label>
+      <label>標題
+        <input id="itemTitle" placeholder="素材名稱">
+      </label>
+      <label>來源類型
+        <select id="itemSourceKind">
+          <option value="youtube">youtube</option>
+          <option value="local_mp4">local_mp4</option>
+          <option value="image">image</option>
+          <option value="vrma">vrma</option>
+          <option value="pose_json">pose_json</option>
+        </select>
+      </label>
+      <label>來源 URL / 路徑
+        <input id="itemSourceUrl" placeholder="youtube URL、mp4、image、vrma、json 路徑">
+      </label>
+      <div id="itemUploadBox" class="upload-box">
+        <strong>選擇 / 拖移 / 貼上檔案</strong>
+        <input id="itemUploadFile" type="file">
+        <div id="itemUploadHint">支援 local_mp4、image、vrma、pose_json。</div>
+        <div class="progress"><span id="itemUploadProgressBar" style="width:0%"></span></div>
+        <div class="meta" id="itemUploadProgressText">尚未選擇檔案</div>
+      </div>
+      <div id="itemSourcePreview" class="source-preview">
+        <video id="itemPreviewVideo" controls muted playsinline></video>
+        <img id="itemPreviewImage" alt="">
+        <label>截切範圍
+          <input id="itemPreviewRangeStart" type="range" min="0" max="0" value="0" step="100">
+          <input id="itemPreviewRangeEnd" type="range" min="0" max="0" value="0" step="100">
+        </label>
+        <div class="range-row">
+          <label>開始 ms
+            <input id="itemSourceStartMs" type="number" min="0" value="0" step="100">
+          </label>
+          <label>結束 ms
+            <input id="itemSourceEndMs" type="number" min="0" value="0" step="100">
+          </label>
+        </div>
+      </div>
+      <label>姿勢用途
+        <textarea id="itemPurpose" placeholder="例如：拳擊防守、走路、自然站姿"></textarea>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button class="primary" id="saveItemBtn">儲存素材</button>
+      <button id="closeItemDialogBtn">取消</button>
+    </div>
+  </dialog>
+
+  <script>
+    const state = { kinds: [], items: [], busy: false, editingKindId: null, editingItemId: null, uploadFile: null, uploadObjectUrl: '' };
+    const statusMap = {
+      0: { label: '待處理', cls: 'queued' },
+      1: { label: '轉檔中', cls: 'processing' },
+      2: { label: '已轉檔', cls: 'done' },
+      3: { label: '失敗', cls: 'failed' },
+    };
+
+    function logMessage(message) {
+      const el = document.getElementById('messageLog');
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${message}\n` + el.textContent;
+    }
+
+    function setBusy(value) {
+      state.busy = value;
+      document.querySelectorAll('button').forEach((button) => { button.disabled = value; });
+      updateKindControls();
+    }
+
+    async function apiJson(url, options = {}) {
+      const response = await fetch(url, {
+        cache: 'no-store',
+        headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+        ...options,
+      });
+      const body = await response.json();
+      if (!response.ok || body.ok === false) {
+        throw new Error(body.error || `HTTP ${response.status}`);
+      }
+      return body;
+    }
+
+    function assetUrl(path) {
+      if (!path) return '';
+      if (/^https?:\/\//.test(path) || path.startsWith('/')) return path;
+      return encodeURI(path).replace(/#/g, '%23');
+    }
+
+    function sourceKindAccept(kind) {
+      return {
+        local_mp4: 'video/*,.mp4,.mov,.webm,.mkv',
+        image: 'image/*,.png,.jpg,.jpeg,.webp',
+        vrma: '.vrma',
+        pose_json: '.json,application/json',
+      }[kind] || '';
+    }
+
+    function sourceKindCanUpload(kind) {
+      return Boolean(sourceKindAccept(kind));
+    }
+
+    function setUploadProgress(percent, text) {
+      const value = Math.max(0, Math.min(100, Number(percent || 0)));
+      document.getElementById('itemUploadProgressBar').style.width = `${value}%`;
+      document.getElementById('itemUploadProgressText').textContent = text || `${value.toFixed(0)}%`;
+    }
+
+    function clearSourcePreview() {
+      if (state.uploadObjectUrl) URL.revokeObjectURL(state.uploadObjectUrl);
+      state.uploadObjectUrl = '';
+      document.getElementById('itemSourcePreview').classList.remove('active');
+      document.getElementById('itemPreviewVideo').removeAttribute('src');
+      document.getElementById('itemPreviewImage').removeAttribute('src');
+      document.getElementById('itemPreviewVideo').style.display = 'none';
+      document.getElementById('itemPreviewImage').style.display = 'none';
+      setCaptureInputs(0, 0, 0);
+    }
+
+    function setCaptureInputs(startMs, endMs, durationMs) {
+      const duration = Math.max(0, Number(durationMs || endMs || 0));
+      const start = Math.max(0, Math.min(duration, Number(startMs || 0)));
+      const end = Math.max(start, Math.min(duration, Number(endMs || duration || 0)));
+      for (const id of ['itemPreviewRangeStart', 'itemPreviewRangeEnd']) {
+        document.getElementById(id).max = String(duration);
+      }
+      document.getElementById('itemPreviewRangeStart').value = String(start);
+      document.getElementById('itemPreviewRangeEnd').value = String(end);
+      document.getElementById('itemSourceStartMs').value = String(Math.round(start));
+      document.getElementById('itemSourceEndMs').value = String(Math.round(end));
+    }
+
+    function syncCaptureInputs(changed) {
+      const duration = Number(document.getElementById('itemPreviewRangeEnd').max || 0);
+      let start = Number(document.getElementById('itemSourceStartMs').value || document.getElementById('itemPreviewRangeStart').value || 0);
+      let end = Number(document.getElementById('itemSourceEndMs').value || document.getElementById('itemPreviewRangeEnd').value || duration);
+      if (changed === 'start') start = Number(document.getElementById('itemPreviewRangeStart').value || start);
+      if (changed === 'end') end = Number(document.getElementById('itemPreviewRangeEnd').value || end);
+      setCaptureInputs(start, end, duration);
+    }
+
+    function previewUploadFile(file) {
+      clearSourcePreview();
+      if (!file) return;
+      const kind = document.getElementById('itemSourceKind').value;
+      if (!['local_mp4', 'image'].includes(kind)) return;
+      state.uploadObjectUrl = URL.createObjectURL(file);
+      document.getElementById('itemSourcePreview').classList.add('active');
+      if (kind === 'local_mp4') {
+        const video = document.getElementById('itemPreviewVideo');
+        video.style.display = 'block';
+        video.src = state.uploadObjectUrl;
+        video.onloadedmetadata = () => setCaptureInputs(0, Math.round((video.duration || 0) * 1000), Math.round((video.duration || 0) * 1000));
+      } else {
+        const image = document.getElementById('itemPreviewImage');
+        image.style.display = 'block';
+        image.src = state.uploadObjectUrl;
+      }
+    }
+
+    function setUploadFile(file) {
+      state.uploadFile = file || null;
+      document.getElementById('itemUploadHint').textContent = file
+        ? `${file.name} / ${(file.size / 1024 / 1024).toFixed(2)} MB`
+        : '支援 local_mp4、image、vrma、pose_json。';
+      setUploadProgress(0, file ? '等待儲存時上傳' : '尚未選擇檔案');
+      previewUploadFile(file);
+    }
+
+    function syncUploadUi() {
+      const kind = document.getElementById('itemSourceKind').value;
+      const enabled = sourceKindCanUpload(kind) && !state.editingItemId;
+      document.getElementById('itemUploadBox').classList.toggle('active', enabled);
+      document.getElementById('itemUploadFile').accept = sourceKindAccept(kind);
+      if (!enabled) setUploadFile(null);
+      if (enabled && state.uploadFile) previewUploadFile(state.uploadFile);
+    }
+
+    function uploadPoseDbFile(file, sourceKind) {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('source_kind', sourceKind);
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/pose-db/upload');
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) setUploadProgress((event.loaded / event.total) * 100, `上傳中 ${Math.round((event.loaded / event.total) * 100)}%`);
+        };
+        xhr.onload = () => {
+          let body = null;
+          try { body = JSON.parse(xhr.responseText || '{}'); } catch (error) {}
+          if (xhr.status >= 200 && xhr.status < 300 && body?.ok) {
+            setUploadProgress(100, '上傳完成');
+            resolve(body);
+          } else {
+            reject(new Error(body?.error || `HTTP ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('upload failed'));
+        xhr.send(form);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[char]));
+    }
+
+    function selectedKind() {
+      const id = Number(document.getElementById('filterKind').value || 0);
+      return state.kinds.find((kind) => Number(kind.id) === id) || null;
+    }
+
+    function updateKindControls() {
+      const kind = selectedKind();
+      const count = kind ? Number(kind.item_count || 0) : state.items.length;
+      document.getElementById('kindItemCount').textContent = `${count} 筆`;
+      document.getElementById('editKindBtn').disabled = state.busy || !kind;
+      document.getElementById('deleteKindBtn').disabled = state.busy || !kind || count > 0;
+    }
+
+    function renderSelects(selectedKindId = '') {
+      const options = ['<option value="">全部分類</option>']
+        .concat(state.kinds.map((kind) => `<option value="${kind.id}">${escapeHtml(kind.name)} / ${escapeHtml(kind.character)} (${Number(kind.item_count || 0)})</option>`))
+        .join('');
+      document.getElementById('filterKind').innerHTML = options;
+      document.getElementById('itemKind').innerHTML = ['<option value="">未分類</option>']
+        .concat(state.kinds.map((kind) => `<option value="${kind.id}">${escapeHtml(kind.name)} / ${escapeHtml(kind.character)}</option>`))
+        .join('');
+      document.getElementById('filterKind').value = selectedKindId;
+      updateKindControls();
+    }
+
+    function itemPreviewUrl(item) {
+      if (item.pose_json_path || item.source_kind === 'pose_json') return `pose_demo.html?id=${item.id}`;
+      if (item.vrma_path || item.source_kind === 'vrma') return vrmaPreviewUrl(item);
+      return assetUrl(item.preview_path || item.thumb_path || item.source_url);
+    }
+
+    function vrmaPreviewUrl(item) {
+      const path = item.vrma_path || (item.source_kind === 'vrma' ? item.source_url : '');
+      return path ? `demo_vrma.html?url=${encodeURIComponent(assetUrl(path))}` : '';
+    }
+
+    function previewHtml(item) {
+      const preview = assetUrl(item.preview_path);
+      const thumb = assetUrl(item.thumb_path);
+      const url = itemPreviewUrl(item);
+      let inner = `<div class="status-card">${escapeHtml(item.source_kind || 'pose')}</div>`;
+      if (preview) {
+        inner = `<video src="${preview}" muted loop playsinline preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause(); this.currentTime = 0"></video>`;
+      } else if (thumb) {
+        inner = `<img src="${thumb}" alt="">`;
+      }
+      if (!url) return inner;
+      return `<a class="preview" href="${url}" target="_blank" rel="noopener">${inner}</a>`;
+    }
+
+    function rowActionsHtml(item) {
+      const canPreview = Boolean(item.pose_json_path || item.source_kind === 'pose_json');
+      const vrmaUrl = vrmaPreviewUrl(item);
+      const buttons = [];
+      if (vrmaUrl) {
+        buttons.push(`<a class="button primary" href="${vrmaUrl}" target="_blank" rel="noopener">看 VRMA</a>`);
+      }
+      if (item.source_kind === 'vrma') {
+        if (canPreview) buttons.push(`<a class="button primary" href="pose_demo.html?id=${item.id}" target="_blank" rel="noopener">預覽</a>`);
+        buttons.push(`<button class="blue" data-action="convert-vrma-pose-json" data-id="${item.id}">${canPreview ? '重驗 JSON' : '轉 Pose JSON'}</button>`);
+      } else if (canPreview) {
+        buttons.push(`<a class="button primary" href="pose_demo.html?id=${item.id}" target="_blank" rel="noopener">預覽</a>`);
+        if (item.skeleton_json_path) {
+          buttons.push(`<a class="button warn" href="pose_training_lab.html?postId=${item.id}" target="_blank" rel="noopener">校正姿勢</a>`);
+        }
+        buttons.push(`<button class="blue" data-action="queue" data-id="${item.id}">重驗 JSON</button>`);
+        buttons.push(`<button class="blue" data-action="convert-pose-json-vrma" data-id="${item.id}">轉 VRMA</button>`);
+      } else if (['youtube', 'local_mp4', 'image'].includes(item.source_kind)) {
+        buttons.push(`<a class="button warn" href="pose_training_lab.html?postId=${item.id}" target="_blank" rel="noopener">校正/轉檔</a>`);
+      } else {
+        buttons.push('<button type="button" disabled>未支援</button>');
+      }
+      buttons.push(`<button class="warn" data-action="edit" data-id="${item.id}">編輯</button>`);
+      buttons.push(`<button class="bad" data-action="delete" data-id="${item.id}">刪除</button>`);
+      return buttons.join('');
+    }
+
+    function renderItems() {
+      const body = document.getElementById('itemsBody');
+      if (!state.items.length) {
+        body.innerHTML = '<tr><td colspan="12">尚無資料。可先按「新增素材」、「匯入 GVHMR」或「匯入 VRMA」。</td></tr>';
+        return;
+      }
+      body.innerHTML = state.items.map((item) => {
+        const status = statusMap[item.status] || statusMap[0];
+        const progress = Math.max(0, Math.min(100, Number(item.progress || 0)));
+        return `
+          <tr>
+            <td><input type="checkbox" value="${item.id}" aria-label="選取 ${escapeHtml(item.title)}"></td>
+            <td class="id-cell">${escapeHtml(item.id)}</td>
+            <td>${previewHtml(item)}</td>
+            <td>
+              <div class="title">${escapeHtml(item.title)}</div>
+            </td>
+            <td>${escapeHtml(item.purpose || '')}</td>
+            <td>${escapeHtml(item.kind_name || '未分類')}</td>
+            <td>
+              <span class="badge">${escapeHtml(item.source_kind)}</span>
+              <div class="meta">${escapeHtml(item.source_url)}</div>
+            </td>
+            <td><span class="badge ${status.cls}">${status.label}</span></td>
+            <td>
+              <div class="progress"><span style="width:${progress}%"></span></div>
+              <div class="meta">${progress.toFixed(1)}%</div>
+            </td>
+            <td>${escapeHtml(item.frames || 0)}</td>
+            <td>${escapeHtml(item.create_datetime || '')}</td>
+            <td>
+              <div class="actions">
+                ${rowActionsHtml(item)}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadData() {
+      const params = new URLSearchParams();
+      const kind = document.getElementById('filterKind').value;
+      const q = document.getElementById('filterQ').value.trim();
+      const status = document.getElementById('filterStatus').value;
+      if (kind) params.set('kinds_id', kind);
+      if (q) params.set('q', q);
+      if (status) params.set('status', status);
+      const [kindsBody, itemsBody] = await Promise.all([
+        apiJson('/api/pose-db/kinds'),
+        apiJson(`/api/pose-db/items?${params.toString()}`),
+      ]);
+      state.kinds = kindsBody.kinds || [];
+      state.items = itemsBody.items || [];
+      renderSelects(kind);
+      renderItems();
+    }
+
+    async function runAction(label, fn) {
+      try {
+        setBusy(true);
+        logMessage(`${label}...`);
+        await fn();
+        await loadData();
+        logMessage(`${label}完成`);
+      } catch (error) {
+        logMessage(`${label}失敗：${error.message}`);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function openDialog(dialog) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
+
+    function closeDialog(dialog) {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    }
+
+    function openKindDialog(kind = null) {
+      state.editingKindId = kind ? kind.id : null;
+      document.getElementById('kindDialogTitle').textContent = kind ? '編輯分類' : '新增分類';
+      document.getElementById('kindName').value = kind ? kind.name : '';
+      document.getElementById('kindCharacter').value = kind ? kind.character : 'alicia';
+      openDialog(document.getElementById('kindDialog'));
+    }
+
+    function openItemDialog(item = null) {
+      state.editingItemId = item ? item.id : null;
+      document.getElementById('itemDialogTitle').textContent = item ? '編輯素材' : '新增素材';
+      document.getElementById('itemKind').value = item ? (item.kinds_id || '') : (document.getElementById('filterKind').value || '');
+      document.getElementById('itemTitle').value = item ? item.title : '';
+      document.getElementById('itemSourceKind').value = item ? item.source_kind : 'youtube';
+      document.getElementById('itemSourceUrl').value = item ? item.source_url : '';
+      document.getElementById('itemPurpose').value = item ? (item.purpose || '') : '';
+      document.getElementById('itemSourceKind').disabled = Boolean(item);
+      document.getElementById('itemSourceUrl').disabled = Boolean(item);
+      setUploadFile(null);
+      syncUploadUi();
+      setCaptureInputs(item?.source_start_ms || 0, item?.source_end_ms || 0, item?.source_end_ms || 0);
+      openDialog(document.getElementById('itemDialog'));
+    }
+
+    document.getElementById('openKindDialogBtn').addEventListener('click', () => openKindDialog());
+    document.getElementById('editKindBtn').addEventListener('click', () => {
+      const kind = selectedKind();
+      if (kind) openKindDialog(kind);
+    });
+    document.getElementById('closeKindDialogBtn').addEventListener('click', () => closeDialog(document.getElementById('kindDialog')));
+    document.getElementById('saveKindBtn').addEventListener('click', () => runAction(state.editingKindId ? '編輯分類' : '新增分類', async () => {
+      const payload = {
+        name: document.getElementById('kindName').value,
+        character: document.getElementById('kindCharacter').value || 'alicia',
+      };
+      if (state.editingKindId) {
+        await apiJson(`/api/pose-db/kinds/${state.editingKindId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      } else {
+        await apiJson('/api/pose-db/kinds', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      closeDialog(document.getElementById('kindDialog'));
+    }));
+    document.getElementById('deleteKindBtn').addEventListener('click', () => {
+      const kind = selectedKind();
+      if (!kind) return;
+      if (Number(kind.item_count || 0) > 0) {
+        logMessage('分類仍有素材，不能刪除');
+        return;
+      }
+      if (!confirm(`確定刪除分類「${kind.name}」？`)) return;
+      runAction('刪除分類', async () => {
+        await apiJson(`/api/pose-db/kinds/${kind.id}`, { method: 'DELETE' });
+        document.getElementById('filterKind').value = '';
+      });
+    });
+
+    document.getElementById('openItemDialogBtn').addEventListener('click', () => openItemDialog());
+    document.getElementById('closeItemDialogBtn').addEventListener('click', () => closeDialog(document.getElementById('itemDialog')));
+    document.getElementById('itemSourceKind').addEventListener('change', syncUploadUi);
+    document.getElementById('itemUploadFile').addEventListener('change', (event) => setUploadFile(event.target.files[0]));
+    document.getElementById('itemPreviewRangeStart').addEventListener('input', () => syncCaptureInputs('start'));
+    document.getElementById('itemPreviewRangeEnd').addEventListener('input', () => syncCaptureInputs('end'));
+    document.getElementById('itemSourceStartMs').addEventListener('change', () => syncCaptureInputs());
+    document.getElementById('itemSourceEndMs').addEventListener('change', () => syncCaptureInputs());
+    document.getElementById('itemUploadBox').addEventListener('dragover', (event) => {
+      event.preventDefault();
+      document.getElementById('itemUploadBox').classList.add('dragover');
+    });
+    document.getElementById('itemUploadBox').addEventListener('dragleave', () => {
+      document.getElementById('itemUploadBox').classList.remove('dragover');
+    });
+    document.getElementById('itemUploadBox').addEventListener('drop', (event) => {
+      event.preventDefault();
+      document.getElementById('itemUploadBox').classList.remove('dragover');
+      setUploadFile(event.dataTransfer.files[0]);
+    });
+    document.getElementById('itemDialog').addEventListener('paste', (event) => {
+      const file = [...(event.clipboardData?.files || [])][0];
+      if (file && sourceKindCanUpload(document.getElementById('itemSourceKind').value)) setUploadFile(file);
+    });
+    document.getElementById('saveItemBtn').addEventListener('click', () => runAction(state.editingItemId ? '編輯素材' : '建立素材', async () => {
+      const payload = {
+        kinds_id: document.getElementById('itemKind').value || null,
+        title: document.getElementById('itemTitle').value,
+        purpose: document.getElementById('itemPurpose').value,
+        source_start_ms: Number(document.getElementById('itemSourceStartMs').value || 0) || null,
+        source_end_ms: Number(document.getElementById('itemSourceEndMs').value || 0) || null,
+      };
+      if (state.editingItemId) {
+        await apiJson(`/api/pose-db/items/${state.editingItemId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      } else {
+        payload.source_kind = document.getElementById('itemSourceKind').value;
+        payload.source_url = document.getElementById('itemSourceUrl').value.trim();
+        if (!payload.source_url && !state.uploadFile) {
+          throw new Error('請填來源 URL / 路徑，或選擇一個檔案');
+        }
+        if (state.uploadFile) {
+          const uploaded = await uploadPoseDbFile(state.uploadFile, payload.source_kind);
+          payload.source_url = uploaded.path;
+          if (!payload.title) payload.title = state.uploadFile.name.replace(/\.[^.]+$/, '');
+        }
+        await apiJson('/api/pose-db/items', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      closeDialog(document.getElementById('itemDialog'));
+    }));
+
+    document.getElementById('importDemoBtn').addEventListener('click', () => runAction('匯入 GVHMR Demo', async () => {
+      const result = await apiJson('/api/pose-db/import/demo', { method: 'POST' });
+      logMessage(`匯入 GVHMR Demo ${result.result.imported} 筆`);
+    }));
+
+    document.getElementById('importVrmaBtn').addEventListener('click', () => runAction('匯入 VRMA Samples', async () => {
+      const result = await apiJson('/api/pose-db/import/vrma', { method: 'POST' });
+      logMessage(`匯入 VRMA ${result.result.imported} 筆`);
+    }));
+
+    document.getElementById('refreshBtn').addEventListener('click', () => runAction('重新整理', loadData));
+    document.getElementById('filterQ').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') runAction('搜尋', loadData);
+    });
+    document.getElementById('filterKind').addEventListener('change', () => {
+      updateKindControls();
+      runAction('篩選分類', loadData);
+    });
+    document.getElementById('filterStatus').addEventListener('change', () => runAction('篩選狀態', loadData));
+
+    document.getElementById('itemsBody').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const id = button.dataset.id;
+      const action = button.dataset.action;
+      const labels = {
+        delete: '刪除素材',
+        edit: '編輯素材',
+        queue: '重驗 JSON',
+        'convert-vrma-pose-json': '重轉 Pose JSON',
+        'convert-pose-json-vrma': '轉 VRMA',
+      };
+      if (action === 'edit') {
+        const item = state.items.find((row) => Number(row.id) === Number(id));
+        if (item) openItemDialog(item);
+        return;
+      }
+      if (action === 'delete' && !confirm('確定刪除這筆素材？')) return;
+      runAction(labels[action] || action, async () => {
+        if (action === 'delete') {
+          await apiJson(`/api/pose-db/items/${id}`, { method: 'DELETE' });
+        } else {
+          await apiJson(`/api/pose-db/items/${id}/${action}`, { method: 'POST' });
+        }
+      });
+    });
+
+    loadData().catch((error) => logMessage(`初始化失敗：${error.message}`));
+  </script>
+</body>
+</html>

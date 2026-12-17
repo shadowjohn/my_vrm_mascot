@@ -23,8 +23,10 @@ function getBoneNames() {
     LeftHand: 'leftHand', RightHand: 'rightHand',
     LeftUpperLeg: 'leftUpperLeg', LeftLowerLeg: 'leftLowerLeg',
     LeftFoot: 'leftFoot',
+    LeftToes: 'leftToes',
     RightUpperLeg: 'rightUpperLeg', RightLowerLeg: 'rightLowerLeg',
     RightFoot: 'rightFoot',
+    RightToes: 'rightToes',
     LeftShoulder: 'leftShoulder', RightShoulder: 'rightShoulder',
   };
 }
@@ -126,6 +128,31 @@ export const DEFAULT_POSE_PRESET = {
 };
 
 const AXES = ['x', 'y', 'z'];
+const FINGER_BONES = {
+  left: [
+    'leftThumbProximal', 'leftThumbIntermediate', 'leftThumbDistal',
+    'leftIndexProximal', 'leftIndexIntermediate', 'leftIndexDistal',
+    'leftMiddleProximal', 'leftMiddleIntermediate', 'leftMiddleDistal',
+    'leftRingProximal', 'leftRingIntermediate', 'leftRingDistal',
+    'leftLittleProximal', 'leftLittleIntermediate', 'leftLittleDistal',
+  ],
+  right: [
+    'rightThumbProximal', 'rightThumbIntermediate', 'rightThumbDistal',
+    'rightIndexProximal', 'rightIndexIntermediate', 'rightIndexDistal',
+    'rightMiddleProximal', 'rightMiddleIntermediate', 'rightMiddleDistal',
+    'rightRingProximal', 'rightRingIntermediate', 'rightRingDistal',
+    'rightLittleProximal', 'rightLittleIntermediate', 'rightLittleDistal',
+  ],
+};
+
+const HAND_POSE_CURL_PRESETS = Object.freeze({
+  open: { thumb: 0.08, index: 0.08, middle: 0.08, ring: 0.08, little: 0.08 },
+  relaxed: { thumb: 0.45, index: 0.52, middle: 0.56, ring: 0.58, little: 0.6 },
+  fist: { thumb: 0.78, index: 0.9, middle: 0.92, ring: 0.92, little: 0.92 },
+  trigger: { thumb: 0.55, index: 0.2, middle: 0.86, ring: 0.9, little: 0.92 },
+  peace: { thumb: 0.45, index: 0.08, middle: 0.08, ring: 0.9, little: 0.92 },
+  thumbsUp: { thumb: 0.06, index: 0.88, middle: 0.9, ring: 0.9, little: 0.9 },
+});
 
 function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
@@ -165,6 +192,109 @@ function normalizePosePreset(preset = {}) {
   return normalized;
 }
 
+function normalizeRotationOffsets(rotation = {}) {
+  const normalized = {};
+  for (const [bone, axes] of Object.entries(rotation || {})) {
+    normalized[bone] = normalizeAxes(axes);
+  }
+  return normalized;
+}
+
+function normalizeHandPoseOverride(handPoseOverride = {}) {
+  const normalized = {};
+  for (const side of ['left', 'right']) {
+    const raw = handPoseOverride?.[side];
+    const gesture = typeof raw === 'string' ? raw : raw?.gesture;
+    const preset = HAND_POSE_CURL_PRESETS[gesture];
+    if (!preset) continue;
+    normalized[side] = {
+      gesture,
+      fingerCurlByFinger: { ...preset },
+    };
+  }
+  return normalized;
+}
+
+function correctionTimeMs(keyframe = {}) {
+  return finiteNumber(keyframe.timeMs ?? keyframe.time_ms, 0);
+}
+
+function mergeRotationOffsets(...items) {
+  const merged = {};
+  for (const item of items) {
+    for (const [bone, axes] of Object.entries(item || {})) {
+      merged[bone] ||= { x: 0, y: 0, z: 0 };
+      for (const axis of AXES) {
+        merged[bone][axis] += finiteNumber(axes?.[axis], 0);
+      }
+    }
+  }
+  return merged;
+}
+
+function sampleManualCorrection(manualCorrections = {}, timeMs = 0) {
+  const keys = Array.isArray(manualCorrections.keyframes) ? manualCorrections.keyframes : [];
+  if (!keys.length) return null;
+  const sorted = keys
+    .filter((item) => item && Number.isFinite(correctionTimeMs(item)))
+    .sort((a, b) => correctionTimeMs(a) - correctionTimeMs(b));
+  if (!sorted.length) return null;
+
+  const exact = sorted.find((item) => Math.abs(correctionTimeMs(item) - timeMs) <= 5);
+  if (exact) {
+    return {
+      boneOffsets: normalizeRotationOffsets(exact.boneOffsets || exact.additiveRotation || {}),
+      handPoseOverride: normalizeHandPoseOverride(exact.handPoseOverride || {}),
+    };
+  }
+
+  const previous = sorted.filter((item) => correctionTimeMs(item) <= timeMs).at(-1) || null;
+  const next = sorted.find((item) => correctionTimeMs(item) >= timeMs) || null;
+  const nearest = !previous ? next : !next ? previous
+    : Math.abs(timeMs - correctionTimeMs(previous)) <= Math.abs(correctionTimeMs(next) - timeMs) ? previous : next;
+  if (!previous || !next || correctionTimeMs(previous) === correctionTimeMs(next)) {
+    return {
+      boneOffsets: normalizeRotationOffsets(nearest?.boneOffsets || nearest?.additiveRotation || {}),
+      handPoseOverride: normalizeHandPoseOverride(nearest?.handPoseOverride || {}),
+    };
+  }
+
+  const ratio = Math.max(0, Math.min(1, (timeMs - correctionTimeMs(previous)) / (correctionTimeMs(next) - correctionTimeMs(previous))));
+  const boneOffsets = {};
+  const bones = new Set([
+    ...Object.keys(previous.boneOffsets || {}),
+    ...Object.keys(next.boneOffsets || {}),
+  ]);
+  for (const bone of bones) {
+    boneOffsets[bone] = {};
+    for (const axis of AXES) {
+      boneOffsets[bone][axis] = lerp(
+        finiteNumber(previous.boneOffsets?.[bone]?.[axis], 0),
+        finiteNumber(next.boneOffsets?.[bone]?.[axis], 0),
+        ratio
+      );
+    }
+  }
+  const handSource = ratio < 0.5 ? previous : next;
+  return {
+    boneOffsets,
+    handPoseOverride: normalizeHandPoseOverride(handSource?.handPoseOverride || {}),
+  };
+}
+
+function fingerNameFromBone(boneName = '') {
+  if (boneName.includes('Thumb')) return 'thumb';
+  if (boneName.includes('Index')) return 'index';
+  if (boneName.includes('Middle')) return 'middle';
+  if (boneName.includes('Ring')) return 'ring';
+  if (boneName.includes('Little')) return 'little';
+  return '';
+}
+
+function normalizedCurl(value, fallback = 0) {
+  return Math.max(0, Math.min(1, finiteNumber(value, fallback)));
+}
+
 function assertAxis(axis) {
   if (!AXES.includes(axis)) {
     throw new Error(`Invalid pose axis: ${axis}`);
@@ -197,6 +327,27 @@ export function getPosePresetUrlForModel(modelUrl = '') {
   return MODEL_POSE_PRESET_URLS[key] || DEFAULT_POSE_PRESET_URL;
 }
 
+export function applyVrmaRestRotation(values, restRotation) {
+  if (!values || !restRotation || restRotation.length < 4) return values;
+  const out = new Float32Array(values.length);
+  const rx = restRotation[0] || 0;
+  const ry = restRotation[1] || 0;
+  const rz = restRotation[2] || 0;
+  const rw = restRotation[3] ?? 1;
+
+  for (let i = 0; i < values.length; i += 4) {
+    const x = values[i] || 0;
+    const y = values[i + 1] || 0;
+    const z = values[i + 2] || 0;
+    const w = values[i + 3] ?? 1;
+    out[i] = x * rw + w * rx + y * rz - z * ry;
+    out[i + 1] = y * rw + w * ry + z * rx - x * rz;
+    out[i + 2] = z * rw + w * rz + x * ry - y * rx;
+    out[i + 3] = w * rw - x * rx - y * ry - z * rz;
+  }
+  return out;
+}
+
 /** 平滑插值 */
 function lerp(a, b, t) {
   return a + (b - a) * Math.min(1, Math.max(0, t));
@@ -217,6 +368,9 @@ export class MotionController {
   #customAnimData = null;
   #customOptions = {};
   #customPoseTimeMs = 0;
+  #customPoseAdditiveRotation = {};
+  #customPoseHandOverride = {};
+  #customManualCorrection = null;
   #tempQ1 = null;
   #tempQ2 = null;
   #posePreset = normalizePosePreset(DEFAULT_POSE_PRESET);
@@ -267,12 +421,19 @@ export class MotionController {
       leftUpperLeg:   h.getBoneNode(bn.LeftUpperLeg),
       leftLowerLeg:   h.getBoneNode(bn.LeftLowerLeg || 'leftLowerLeg'),
       leftFoot:       h.getBoneNode(bn.LeftFoot || 'leftFoot'),
+      leftToes:       h.getBoneNode(bn.LeftToes || 'leftToes'),
       rightUpperLeg:  h.getBoneNode(bn.RightUpperLeg),
       rightLowerLeg:  h.getBoneNode(bn.RightLowerLeg || 'rightLowerLeg'),
       rightFoot:      h.getBoneNode(bn.RightFoot || 'rightFoot'),
+      rightToes:      h.getBoneNode(bn.RightToes || 'rightToes'),
       leftShoulder:   h.getBoneNode(bn.LeftShoulder),
       rightShoulder:  h.getBoneNode(bn.RightShoulder),
     };
+    for (const names of Object.values(FINGER_BONES)) {
+      for (const name of names) {
+        this.#bones[name] = h.getBoneNode(bn[name.charAt(0).toUpperCase() + name.slice(1)] || name);
+      }
+    }
     // 記錄 hips 初始 Y
     if (this.#bones.hips) {
       this.#hipsBaseY = this.#bones.hips.position.y;
@@ -374,6 +535,11 @@ export class MotionController {
         const newTrackName = `${boneNode.name}.${prop}`;
         const trackConstructor = track.constructor;
         let values = track.values;
+
+        if (prop === 'quaternion') {
+          const restRotation = this.#vrm.humanoid.restPose?.[humanoidBoneName]?.rotation;
+          values = applyVrmaRestRotation(values, restRotation);
+        }
 
         // 處理 Hips 的 position 軌跡比例縮放與位移
         if (humanoidBoneName === 'hips' && prop === 'position') {
@@ -759,6 +925,9 @@ export class MotionController {
     this.#customAnimData = animData;
     this.#customOptions = options;
     this.#customPoseTimeMs = 0;
+    this.#customPoseAdditiveRotation = {};
+    this.#customPoseHandOverride = {};
+    this.#customManualCorrection = null;
   }
 
   /**
@@ -766,6 +935,8 @@ export class MotionController {
    * @param {object} animData
    * @param {object} [options]
    * @param {number} [options.timeMs=0]
+   * @param {object} [options.additiveRotation] - 每幀在 baked pose 後疊加的校正角度（degree）
+   * @param {object} [options.handPoseOverride] - 每幀覆蓋手型 preset，例如 { left: 'fist' }
    */
   holdCustomPose(animData, options = {}) {
     this.#stopActiveVrma();
@@ -775,6 +946,9 @@ export class MotionController {
     this.#customAnimData = animData;
     this.#customOptions = {};
     this.#customPoseTimeMs = Math.max(0, finiteNumber(options.timeMs, 0));
+    this.#customPoseAdditiveRotation = normalizeRotationOffsets(options.additiveRotation || {});
+    this.#customPoseHandOverride = normalizeHandPoseOverride(options.handPoseOverride || {});
+    this.#customManualCorrection = null;
     this.#applyCustomAtTime(this.#customPoseTimeMs);
   }
 
@@ -1223,6 +1397,11 @@ export class MotionController {
         (pose.z || 0) * DEG
       );
     }
+    for (const names of Object.values(FINGER_BONES)) {
+      for (const name of names) {
+        this.#bones[name]?.rotation.set(0, 0, 0);
+      }
+    }
   }
 
   /** 低強度呼吸（供其他動作疊加） */
@@ -1340,6 +1519,7 @@ export class MotionController {
   #applyCustomAtTime(timeMs) {
     this.#applyNaturalPose(this.#elapsed);
     this.#lazyInitTempQ();
+    this.#customManualCorrection = sampleManualCorrection(this.#customAnimData?.manualCorrections, timeMs);
 
     // 1. 骨骼旋轉插值 (Slerp)
     const bonesData = this.#customAnimData.bones || {};
@@ -1410,6 +1590,83 @@ export class MotionController {
       this.#bones.hips.position.y = this.#hipsBaseY + py;
       this.#bones.hips.position.z = pz;
     }
+    this.#applyCustomHandPoses(timeMs);
+    this.#applyCustomPoseAdditiveRotation();
+    this.#customManualCorrection = null;
+  }
+
+  #applyCustomPoseAdditiveRotation() {
+    const rotation = mergeRotationOffsets(
+      this.#customManualCorrection?.boneOffsets,
+      this.#customPoseAdditiveRotation
+    );
+    for (const [boneName, axes] of Object.entries(rotation)) {
+      const bone = this.#bones[boneName];
+      if (!bone) continue;
+      for (const axis of AXES) {
+        const value = axes[axis];
+        if (Number.isFinite(value)) {
+          bone.rotation[axis] += value * DEG;
+        }
+      }
+    }
+  }
+
+  #sampleHandPose(side, timeMs) {
+    const keys = this.#customAnimData?.hand_poses?.[side] || [];
+    if (!keys.length) return null;
+    let kA = keys[0];
+    let kB = keys[0];
+    if (timeMs >= keys[keys.length - 1].time_ms) {
+      kA = keys[keys.length - 1];
+      kB = kA;
+    } else {
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (timeMs >= keys[i].time_ms && timeMs <= keys[i + 1].time_ms) {
+          kA = keys[i];
+          kB = keys[i + 1];
+          break;
+        }
+      }
+    }
+    const denom = kB.time_ms - kA.time_ms;
+    const alpha = denom > 0 ? (timeMs - kA.time_ms) / denom : 0;
+    const fallback = kA.gesture === 'fist' ? 0.85 : kA.gesture === 'open' ? 0.1 : 0.45;
+    const curl = lerp(finiteNumber(kA.fingerCurl, fallback), finiteNumber(kB.fingerCurl, fallback), alpha);
+    const gesture = alpha < 0.5 ? kA.gesture : kB.gesture;
+    return {
+      gesture,
+      fingerCurl: (kA.gesture === 'relaxed' || kB.gesture === 'relaxed') ? Math.max(0.52, curl) : curl,
+      fingerCurlByFinger: HAND_POSE_CURL_PRESETS[gesture] || null,
+    };
+  }
+
+  #applyCustomHandPoses(timeMs) {
+    for (const side of ['left', 'right']) {
+      const sampled = this.#sampleHandPose(side, timeMs);
+      const override = this.#customPoseHandOverride?.[side] || this.#customManualCorrection?.handPoseOverride?.[side] || null;
+      const pose = override || sampled;
+      if (!pose) continue;
+      const sign = side === 'left' ? 1 : -1;
+      for (const name of FINGER_BONES[side]) {
+        const bone = this.#bones[name];
+        if (!bone) continue;
+        const fingerName = fingerNameFromBone(name);
+        const fallbackCurl = normalizedCurl(pose.fingerCurl, sampled?.fingerCurl ?? 0);
+        const curl = pose.fingerCurlByFinger
+          ? normalizedCurl(pose.fingerCurlByFinger[fingerName], fallbackCurl)
+          : fallbackCurl;
+        const isThumb = name.includes('Thumb');
+        const isDistal = name.includes('Distal');
+        const amount = curl * (isThumb ? 38 : isDistal ? 34 : 64) * DEG;
+        if (isThumb) {
+          bone.rotation.y = amount * sign;
+          bone.rotation.z = amount * 0.45 * sign;
+        } else {
+          bone.rotation.z = amount * sign;
+        }
+      }
+    }
   }
 
   /** 清理 */
@@ -1426,6 +1683,9 @@ export class MotionController {
     this.#customAnimData = null;
     this.#customOptions = {};
     this.#customPoseTimeMs = 0;
+    this.#customPoseAdditiveRotation = {};
+    this.#customPoseHandOverride = {};
+    this.#customManualCorrection = null;
     this.#activeClip = null;
   }
 }

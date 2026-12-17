@@ -26,6 +26,86 @@ python -m pip install -r requirements.txt
 http://127.0.0.1:8765/
 ```
 
+### 四格角色工房
+
+開啟[角色工房](http://127.0.0.1:8765/comic_studio.html)，調整造型後按「儲存並試鏡」。[羽山試鏡台](http://127.0.0.1:8765/audition.html?actor=hayama) 會載入同一瀏覽器、同一網站來源最後儲存的造型，播放站立、跑步、停下。未指定角色的[一般試鏡台](http://127.0.0.1:8765/audition.html) 仍使用角色池。
+
+頁首可切換八位角色，預設仍為羽山。每位角色各自儲存造型，切換時會保留臉部特寫或回到全身。小黑可換帽色，其餘角色可調髮色。共用眼眉、五母音、待機、手型和跑步試鏡。新樣角以[原彩稿與建模包](docs/art/comic-cast-v1/README.md)為準，沿用羽山的骨骼階層和表情底模。Q 版的魏小姐與阿寶分別為 2.65、2.68 頭身。二世和二世之一等高，鞋底至頭皮均為羽山的 81%，採 2.45 頭身，胯高與膝高分別為各自身高的 30% 和 14%。阿寶的側辮由頭和胸部共同帶動。這批是日常空手造型，未加手持道具、空手道服、動態髮骨或配件碰撞。
+
+頁首的「Q 版」和「長身版」可切換同一角色的兩套 VRM。預設仍為 Q 版。兩版各自儲存造型，進入試鏡或返回工房都會保留所選比例。長身版的羽山、小黑、小閔、大閔、阿寶為 7 頭身，魏小姐為 6 頭身，兩個孩子為 5.5 頭身。以鞋底至頭皮為身高、下巴至頭皮為頭高，不計髮尖或帽子。兩版保留原本的相對身高差。
+
+開啟[長身版羽山的臉部特寫](http://127.0.0.1:8765/comic_studio.html?actor=hayama&style=tall&view=face)，拖曳旋轉可看鼻樑、鼻尖及鼻翼。從左上方換角可比較小閔和大閔的眼鏡，以及孩子較短的鼻樑。[長身版跑步試鏡](http://127.0.0.1:8765/audition.html?actor=hayama&style=tall) 會依腿長調整步速、接地時機及跟拍鏡位。
+
+[魏小姐](http://127.0.0.1:8765/comic_studio.html?actor=mswei&style=tall&view=face)與[阿寶](http://127.0.0.1:8765/comic_studio.html?actor=abao&style=tall&view=face)的長身版採用 C 版圓下巴和淡唇微笑。魏小姐的酒紅短髮內層包臉，外層髮尾往外翹。阿寶的銀灰瀏海長短不對稱，左肩三股辮由頭骨和胸骨共同帶動。切換「眨眼」、「大笑」或「共用試音」時，眼摺與唇緣會跟著表情改變。兩人的臉部和髮束貼圖已內嵌在 VRM，可直接在工房調整髮色。更新舊模型可用下方的長身版建置迴圈，不影響 Q 版。
+
+在兩人的長身版工房選「自然待機」，等約兩秒看側望，再按「轉頭」、「站立」和「揮手」。瀏海、髮尾和辮子會先跟著頭肩移動，停下後各自回穩。選「靜止」可檢查站姿。切到「只看呼吸」後拖成斜側面，可看到吸氣時胸廓微微向外展開。按「揮手」時右側衣襟隨手臂斜向上提，放下時回穩。翻領、襯衫、釦子、口袋和縫線一起變形。
+
+兩份長身版 VRM 內含 `torsoBreath`、`torsoReach`、`torsoRise` 和 `torsoFall` 四個自訂變形。跑步試鏡依接地後的胸骨高度變化計算回彈，暫停和倒拖可比較同一幀。舊模型仍可顯示原有動作，重建兩份長身模型後才有衣料變形。外部播放器需自行驅動這四個權重。
+
+| 角色工房 | 識別造型 | 跑步試鏡 |
+|---|---|---|
+| [羽山](http://127.0.0.1:8765/comic_studio.html?actor=hayama) | 高刺頭、藍工作服與扳手 | [羽山試鏡](http://127.0.0.1:8765/audition.html?actor=hayama) |
+| [小黑](http://127.0.0.1:8765/comic_studio.html?actor=xiaohei) | 半瞇眼、短鬍、深灰針織帽和橘色斜背包 | [小黑試鏡](http://127.0.0.1:8765/audition.html?actor=xiaohei) |
+| [小閔](http://127.0.0.1:8765/comic_studio.html?actor=xiaomin) | 短寸、圓框眼鏡、薄荷綠帽 T 和白鞋 | [小閔試鏡](http://127.0.0.1:8765/audition.html?actor=xiaomin) |
+| [大閔](http://127.0.0.1:8765/comic_studio.html?actor=damin) | 外掃短髮、紅棕方框眼鏡、芥黃外衫和腕錶 | [大閔試鏡](http://127.0.0.1:8765/audition.html?actor=damin) |
+| [魏小姐](http://127.0.0.1:8765/comic_studio.html?actor=mswei) | 酒紅偏分鮑伯、金三角髮夾、梅紫西裝和低跟鞋 | [魏小姐試鏡](http://127.0.0.1:8765/audition.html?actor=mswei) |
+| [阿寶](http://127.0.0.1:8765/comic_studio.html?actor=abao) | 銀灰瀏海、左肩側辮、深藍工作外套與右髖橘色工具包 | [阿寶試鏡](http://127.0.0.1:8765/audition.html?actor=abao) |
+| [二世](http://127.0.0.1:8765/comic_studio.html?actor=second) | 高低眉、藍綠拉鍊帽 T、橘色口袋與卡其反摺褲 | [二世試鏡](http://127.0.0.1:8765/audition.html?actor=second) |
+| [二世之一](http://127.0.0.1:8765/comic_studio.html?actor=second-one) | 圓眼上揚眉、金黃上衣、深紫插肩袖與深灰反摺褲 | [二世之一試鏡](http://127.0.0.1:8765/audition.html?actor=second-one) |
+
+羽山母模 1.3 新增[臉部特寫](http://127.0.0.1:8765/comic_studio.html?view=face)。移動游標或輕觸角色，瞳孔和高光會跟著移動。「自動環顧」依序看向左右上下，「看前方」固定視線。挑眉左右以羽山本人為準，眉形、表情和五個母音可分開試。按「自然」讓眉毛跟著表情和台詞變化。
+
+選羽山時可按「播放台詞」試聽「嗨，我是羽山。準備好了嗎？一起跑步吧！」，可暫停或直接拖曳時間軸。離開臉部特寫即停止。試音檔 `data/hayama/greeting.wav` 以 Windows 本機 Microsoft Zhiwei 台灣華語男聲合成。`js/HayamaSpeech.js` 的字音、眨眼與點頭時間只對應這段試音。VRM 內含視線、眉形和嘴型，台詞與互動由網頁驅動。
+
+**即時對嘴** 在臉部特寫內按「共用試音」，所有角色都能用同一段台灣華語合成音檔 `data/comic/cast-test.wav` 試演，不需要麥克風。也可按「開啟麥克風」，允許本機收音，或按「選擇音檔」試播瀏覽器能解碼的本機語音。下方音量條和五個母音按鈕會同步顯示分析結果。麥克風只在本機分析，不回放、不錄製、不上傳。使用本機 127.0.0.1、localhost 或 HTTPS。按停止、改選手動嘴型、播放或拖曳台詞、離開臉部特寫或切到背景，都會停止即時音源並釋放收音。拒絕授權後仍可選音檔。
+
+即時模式從音量與頻譜估算五個嘴型的混合權重，沒有辨識文字。清晰的單人語音效果較好，音樂、環境聲與不同音色都可能影響判斷。想比較同一句話，可用「選擇音檔」開啟 `data/hayama/greeting.wav`，再按「播放台詞」看人工編排的版本。
+
+**待機動作** 可從頁首切換「自然待機」、「只看呼吸」或「靜止」。自然待機會眨眼、偏頭、抬腕和點頭，呼吸帶動胸口與肩膀。瀏覽器偏好減少動態效果時，初始為靜止。即時對嘴可疊加待機動作，手部特寫、測試姿勢與固定台詞試演會暫停待機，方便停格。這些預覽選項不會改寫造型或 VRM。
+
+雙手保有 30 根指骨。按「右手特寫」後可拖曳旋轉，從掌紋轉到手背看指甲，並切換自然、張掌、握拳、指向。按其他鏡位或動作回到全身。「自然」會在揮手時張開右手。表情、手型及測試姿勢只供預覽。
+
+[魏小姐長身版試鏡](http://127.0.0.1:8765/audition.html?actor=mswei&style=tall)和[阿寶長身版試鏡](http://127.0.0.1:8765/audition.html?actor=abao&style=tall)使用 VRM 彈性骨。魏小姐髮夾附近的髮束固定，瀏海、短髮外層和後頸分開回彈。阿寶的辮身帶動髮圈，髮圈下方的短尾再跟著擺動，肩前和左衣襟有兩段膠囊碰撞體，可減少辮尾穿入工裝口袋。試鏡台每秒取樣 60 次，暫停或倒拖可重看同一幀。若僅換了程式，請用下方指令重建 `mswei` 和 `abao` 的長身版 VRM。
+
+試鏡時羽山隨跑步漸握雙手，並限制過大的髖、膝彎曲角度。袖子、腰側與褲管的立體皺褶跟著骨架彎曲，沒有即時布料碰撞。髮尖由七組 VRM 彈性骨帶動，工房保持靜態髮型。試鏡台載入時會先按固定步長計算這段跑步的回彈，拖曳時間軸也能停格比較。起跑前會挑眉，跑動時收眉，停下會回看鏡頭並笑。舊版母模缺少視線、表情或髮束彈性骨時請先重建。
+
+模型與動作檔依專案規則留在本機。新工作目錄可從專案根目錄重建預設母模，建置指令會更新 `models/` 下對應的 VRM。如有手修版本，可用 `--output` 另指定檔名。
+
+```powershell
+.\conda_vm\server\env\python.exe scripts\hayama\build.py
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor xiaohei
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor xiaomin
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor damin
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor mswei
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor abao
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second-one
+# 另建八位長身版，輸出至 models/<角色識別碼>-tall.vrm
+foreach ($actor in @('hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one')) {
+    .\conda_vm\server\env\python.exe scripts\hayama\build.py --style tall --actor $actor
+    if ($LASTEXITCODE) { throw $actor }
+}
+.\conda_vm\server\env\python.exe scratch\test_comic_tall.py
+.\conda_vm\server\env\python.exe scratch\test_comic_cast.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_vrm.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_clothing.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_palms.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_eyes.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_mouth.py
+node scratch/test_hayama_face.mjs
+node scratch/test_hayama_lip_sync.mjs
+node scratch/test_hayama_voice.mjs
+node scratch/test_hayama_idle.mjs
+node scratch/test_hayama_hands.mjs
+node scratch/test_hayama_hair.mjs
+node scratch/test_hayama_torso.mjs
+node scratch/test_hayama_recipe.mjs
+node scratch/test_comic_character_recipe.mjs
+node scratch/test_audition_motion.mjs
+```
+
+產製使用 Python 3.10 和 NumPy。兩頁沿用 jsDelivr 的 Three.js 與 three-vrm。試鏡另需本機 `davinci3_standardRun.vrma`，現有來源在 `local_assets/vrma/external/davinci_3dchat_batch3/`。工房造型記在 `formi.comic-q-v1.<角色 id>`，保留原有羽山的 `formi.comic-q-v1.hayama`，不會寫回母模、SQLite 或角色池。
+
 原本 Agent Runtime 主展示：
 
 ```text
@@ -38,11 +118,20 @@ http://127.0.0.1:8765/mascot_runtime.html
 http://127.0.0.1:8765/motion_template_lab.html
 ```
 
+開啟 Pose Library DB：
+
+```text
+http://127.0.0.1:8765/data.html
+```
+
 ## 目錄結構
 
 ```
 ./
   index.html                  # Workbench 正式入口 / Alicia Motion Studio
+  data.html                   # Pose Library DB 素材管理台
+  pose_demo.html              # pose_demo.html?id=xxx DB 姿勢展示入口
+  db.sqlite                   # 本機 SQLite 姿勢素材庫，首次使用自動建立
   mascot_runtime.html         # 原 Agent Runtime + VRM 主展示頁
   portal.html                 # Workbench 相容入口
   run_server.bat              # 啟動本機 server.py
@@ -64,6 +153,62 @@ http://127.0.0.1:8765/motion_template_lab.html
   models/                     # VRM 模型
   motions/                    # Phase 2 用：VRMA / FBX 動畫檔
 ```
+
+## Pose Library DB (M20.7)
+
+`data.html` 是本機姿勢素材庫管理台，集中管理 GVHMR baked motion、VRMA、圖片、影片與 pose JSON。
+
+主要入口：
+
+```text
+http://127.0.0.1:8765/data.html
+```
+
+單筆展示：
+
+```text
+http://127.0.0.1:8765/pose_demo.html?id=1
+```
+
+`db.sqlite` 使用 SQLite，自動建立於專案根目錄。大型影片、VRMA、縮圖與 motion JSON 仍保留為檔案，DB 只保存 metadata 與路徑。
+
+狀態碼：
+
+```text
+status      0 待處理 / 1 轉檔中 / 2 已轉檔 / 3 轉檔失敗
+status_vrma 0 不處理 / 1 待轉 / 2 轉檔中 / 3 完成 / 4 失敗
+```
+
+目前 M20.7 worker 只自動驗證既有 `pose_json` / `vrma` 登錄；GVHMR、圖片轉姿勢與手型偵測仍透過既有 Lab 頁面生成，再匯入 Pose Library。
+
+## Rotational BVH Control Path (UniVRM PoC)
+
+`scripts/pose_json_to_rotational_bvh_blender.py` 使用 Blender 4.5 原生 BVH importer/exporter，把 Pose JSON local quaternion 與 hips translation 輸出成 T-pose rotational BVH。Root 保留 6 channels，child bone 僅保留 3 個 rotation channels。
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe' `
+  --background `
+  --python scripts\pose_json_to_rotational_bvh_blender.py `
+  -- `
+  --reference-bvh local_assets\univrm_poc\univrm_reference.bvh `
+  --pose-json local_assets\pose_db\corrected\20260629_015250_be281857_pose_191_corrected_pose.json `
+  --output-bvh local_assets\univrm_poc\pose_191_rotational.bvh `
+  --report-json local_assets\univrm_poc\pose_191_report.json
+```
+
+目前控制組與 item `#191` 驗證結果：官方 UniVRM reference 為 4007 frames；`#191` 輸出 20 bones / 732 frames；抽樣 frames 1、366、732 的 BVH channel-space 最大角度誤差為 `0.0` degrees，root translation 最大誤差為 `1.6789656483866224e-09` Blender units。
+
+```powershell
+python scratch\test_pose_json_to_rotational_bvh.py
+```
+
+`local_assets/univrm_poc/` 維持 ignored。這條管線是後續轉檔的 golden reference，尚不代表 VRMA 視覺品質已通過。下一階段先用 Unity 2022.3 LTS + UniVRM BVH Converter、Importer、Viewer 產生官方 VRMA，再於 `demo_vrma_vs_pose_json.html` 與目前 Python converter 比較。
+
+## Active Character Pool
+
+`character_pool.html` 可預覽 local-only VRM，並以「設為目前角色」將 `id`、`name`、`modelUrl` 保存到 `localStorage`。`mascot_runtime.html`、`demo.php`、Pose Training、Motion Capture 與 VRMA/Pose JSON 比較頁會共用該角色；模型失效時只重試 Alicia 一次。
+
+第三方 VRM 固定存放於 ignored `local_assets/characters/`，不得加入 Git 或 release。每筆角色必須保存來源、作者與授權條件。目前本機池含 `maid_tianye`、`practice_07` 與 `cunning_fox`；三者皆禁止商用與再散布，實際修改及署名條件以各筆 metadata 為準。
 
 ## API
 

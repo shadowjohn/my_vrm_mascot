@@ -1,29 +1,63 @@
 import os
+import importlib.util
 import json
 import mimetypes
+import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import uuid
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import unquote, urlparse, urlunparse
 from flask import Flask, request, jsonify, send_from_directory
+
+import pose_db
 
 mimetypes.add_type('text/html', '.php')
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
 BASE_DIR = Path(__file__).resolve().parent
+SERVER_DIR = BASE_DIR
+POSE_DB_PATH = BASE_DIR / "db.sqlite"
+POSE_DB_WORKER_STARTED = False
+
+
+@app.after_request
+def _disable_dev_static_cache(response):
+    # ponytail: lab 頁常重烘 JS/JSON，統一 no-store 比每條 URL 加版本參數省事。
+    if not request.path.startswith("/api/") and request.path.endswith((".html", ".js", ".json")):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+
+def _env_int(name, default):
+    try:
+        return max(1, int(os.environ.get(name, str(default))))
+    except ValueError:
+        return default
+
+
 DEFAULT_MOTION_PROFILE_STORE_PATH = BASE_DIR / "examples" / "m6_7_vrma_samples" / "review" / "motion_profiles.json"
 DEFAULT_MOTION_MINING_LOG_STORE_PATH = BASE_DIR / "examples" / "m6_7_vrma_samples" / "review" / "mining_log.json"
 VRMA_SAMPLE_DIR = BASE_DIR / "examples" / "m6_7_vrma_samples"
 LOCAL_VRMA_SAMPLE_DIR = BASE_DIR / "local_assets" / "vrma"
+CHARACTER_POOL_DIR = BASE_DIR / "local_assets" / "characters"
+BUILTIN_CHARACTER_ID = "alicia"
+POSE_DB_UPLOAD_DIR = BASE_DIR / "local_assets" / "pose_db" / "uploads"
 YOUTUBE_CAPTURE_MAX_FILE_SIZE_MB = 500
 YOUTUBE_CAPTURE_TIMEOUT_SEC = 180
 VIDEO_SKELETON_DEFAULT_FPS = 8
 VIDEO_SKELETON_MAX_FRAMES = 240
 MOTIONBERT_TIMEOUT_SEC = 240
+# ponytail: GVHMR runtime varies wildly by GPU/video; env knob beats a new settings UI.
+GVHMR_TIMEOUT_SEC = _env_int("GVHMR_TIMEOUT_SEC", 1800)
+HAND_POSE_TIMEOUT_SEC = _env_int("HAND_POSE_TIMEOUT_SEC", 300)
 MOTIONBERT_DEFAULT_CONFIG = "configs/pose3d/MB_ft_h36m_global_lite.yaml"
 MOTIONBERT_DEFAULT_CHECKPOINT = "checkpoint/pose3d/FT_MB_lite_MB_ft_h36m_global_lite/best_epoch.bin"
 MOTION_PROFILE_CATEGORIES = {
@@ -41,8 +75,141 @@ def _now_iso():
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def _module_available(module_name):
+    return importlib.util.find_spec(module_name) is not None
+
+
+def _path_ready(path, expected_type):
+    candidate = Path(path)
+    if expected_type == "dir":
+        return candidate.is_dir()
+    return candidate.is_file()
+
+
+def _service_light(service_id, label, ok, detail, status=None):
+    service_status = status or ("ready" if ok else "missing")
+    return {
+        "id": service_id,
+        "label": label,
+        "ok": bool(ok),
+        "status": service_status,
+        "detail": detail,
+    }
+
+
+def _micromamba_executable_path():
+    configured = os.environ.get("MICROMAMBA_EXE") or os.environ.get("MAMBA_EXE")
+    candidates = []
+    if configured:
+        candidates.append(Path(configured))
+    candidates.extend([
+        BASE_DIR / "conda_vm" / "micromamba" / "micromamba.exe",
+        BASE_DIR / "conda_vm" / "micromamba" / "micromamba",
+    ])
+    on_path = shutil.which("micromamba")
+    if on_path:
+        candidates.append(Path(on_path))
+
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _capture_service_status_report():
+    ytdlp_ready = _module_available("yt_dlp")
+    skeleton_missing = [
+        module_name
+        for module_name in ("cv2", "mediapipe")
+        if not _module_available(module_name)
+    ]
+
+    try:
+        _assert_motionbert_runtime_ready()
+        motionbert_ready = True
+        motionbert_detail = f"{_motionbert_python_path()} / {_motionbert_checkpoint_path().name}"
+    except RuntimeError as exc:
+        motionbert_ready = False
+        motionbert_detail = str(exc)
+
+    gvhmr_runtime_missing = []
+    gvhmr_asset_missing = []
+    gvhmr_asset_error = ""
+    for path, expected_type, label in (
+        (_gvhmr_python_path(), "file", "GVHMR python env"),
+        (_gvhmr_root_dir(), "dir", "GVHMR repo"),
+        (_gvhmr_lift_sidecar_path(), "file", "GVHMR lift sidecar"),
+    ):
+        if not _path_ready(path, expected_type):
+            gvhmr_runtime_missing.append(label)
+    if not gvhmr_runtime_missing:
+        try:
+            asset_status = _run_gvhmr_asset_check()
+            if not asset_status.get("ok"):
+                gvhmr_asset_missing.extend(asset_status.get("missing") or [])
+                gvhmr_asset_error = asset_status.get("error") or ""
+        except RuntimeError as exc:
+            gvhmr_asset_error = str(exc)
+    if gvhmr_runtime_missing:
+        gvhmr_ready = False
+        gvhmr_status = "missing"
+        gvhmr_detail = "Missing: " + ", ".join(gvhmr_runtime_missing)
+    elif gvhmr_asset_missing or gvhmr_asset_error:
+        gvhmr_ready = False
+        gvhmr_status = "partial"
+        gvhmr_detail_parts = []
+        if gvhmr_asset_missing:
+            gvhmr_detail_parts.append("missing model assets: " + ", ".join(gvhmr_asset_missing))
+        if gvhmr_asset_error:
+            gvhmr_detail_parts.append(gvhmr_asset_error)
+        gvhmr_detail = "GVHMR runtime ready; " + "; ".join(gvhmr_detail_parts)
+    else:
+        gvhmr_ready = True
+        gvhmr_status = "ready"
+        gvhmr_detail = "GVHMR env/assets ready"
+
+    micromamba_path = _micromamba_executable_path()
+    services = [
+        _service_light(
+            "ytdlp",
+            "yt-dlp",
+            ytdlp_ready,
+            "yt-dlp import ready" if ytdlp_ready else "Python module yt_dlp missing",
+        ),
+        _service_light(
+            "skeleton",
+            "Skeleton",
+            not skeleton_missing,
+            "MediaPipe skeleton extraction ready" if not skeleton_missing else f"Missing modules: {', '.join(skeleton_missing)}",
+        ),
+        _service_light("motionbert", "MotionBERT", motionbert_ready, motionbert_detail),
+        _service_light(
+            "gvhmr",
+            "GVHMR",
+            gvhmr_ready,
+            gvhmr_detail,
+            gvhmr_status,
+        ),
+        _service_light(
+            "micromamba",
+            "micromamba",
+            micromamba_path is not None,
+            str(micromamba_path) if micromamba_path else "micromamba executable missing",
+        ),
+    ]
+    return {
+        "ok": all(service["ok"] for service in services),
+        "checkedAt": _now_iso(),
+        "services": services,
+    }
+
+
 def _youtube_capture_dir():
     return BASE_DIR / "local_assets" / "capture" / "youtube"
+
+
+def _image_pose_capture_dir():
+    return BASE_DIR / "local_assets" / "capture" / "image_pose"
 
 
 def _path_is_inside(path, base_dir):
@@ -51,6 +218,87 @@ def _path_is_inside(path, base_dir):
         return True
     except ValueError:
         return False
+
+
+def _local_file_url(path):
+    resolved = Path(path).resolve()
+    if not _path_is_inside(resolved, BASE_DIR):
+        raise ValueError("local file must be inside project root")
+    return resolved.relative_to(BASE_DIR.resolve()).as_posix()
+
+
+def _safe_upload_filename(filename):
+    suffix = Path(filename or "").suffix.lower()
+    stem = Path(filename or "upload").stem
+    safe_stem = "".join(ch for ch in stem if ch.isascii() and (ch.isalnum() or ch in {"_", "-"})).strip("_-")
+    return f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}_{safe_stem or 'upload'}{suffix}"
+
+
+def _safe_character_id(raw_value):
+    text = str(raw_value or "").strip().lower().replace(" ", "_")
+    safe = "".join(ch for ch in text if ch.isascii() and (ch.isalnum() or ch in {"_", "-"})).strip("_-")
+    return safe or f"character_{uuid.uuid4().hex[:8]}"
+
+
+def _bool_form_value(name):
+    return str(request.form.get(name, "")).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _character_json_path(character_id):
+    safe_id = _safe_character_id(character_id)
+    return CHARACTER_POOL_DIR / safe_id / "character.json"
+
+
+def _read_character_file(path):
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    data["modelUrl"] = _local_file_url(path.parent / data.get("model", "model.vrm"))
+    thumbnail = data.get("thumbnail") or ""
+    if thumbnail and (path.parent / thumbnail).is_file():
+        data["thumbnailUrl"] = _local_file_url(path.parent / thumbnail)
+    else:
+        data["thumbnailUrl"] = ""
+    return data
+
+
+def _builtin_character():
+    model_path = BASE_DIR / "models" / "mascot.vrm"
+    if not model_path.is_file():
+        return None
+    return {
+        "id": BUILTIN_CHARACTER_ID,
+        "name": "Alicia",
+        "model": "models/mascot.vrm",
+        "modelUrl": "models/mascot.vrm",
+        "sourceType": "builtin",
+        "status": "approved",
+        "readOnly": True,
+    }
+
+
+def _list_characters():
+    characters = []
+    builtin = _builtin_character()
+    if builtin:
+        characters.append(builtin)
+    if not CHARACTER_POOL_DIR.is_dir():
+        return characters
+    for path in sorted(CHARACTER_POOL_DIR.glob("*/character.json")):
+        try:
+            character = _read_character_file(path)
+            if _safe_character_id(character.get("id")) == BUILTIN_CHARACTER_ID:
+                continue
+            characters.append(character)
+        except (OSError, json.JSONDecodeError, ValueError):
+            continue
+    return characters
+
+
+def _write_character(character_dir, data):
+    character_dir.mkdir(parents=True, exist_ok=True)
+    with open(character_dir / "character.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
 def _normalize_youtube_url(raw_url):
@@ -83,7 +331,7 @@ def _download_youtube_capture(url):
     output_template = str(capture_dir / "%(id)s.%(ext)s")
     started_at = time.time()
 
-    command = [
+    base_args = [
         sys.executable,
         "-m",
         "yt_dlp",
@@ -104,28 +352,73 @@ def _download_youtube_capture(url):
         "after_move:%(filepath)s",
         "-o",
         output_template,
-        normalized_url,
     ]
 
-    try:
-        result = subprocess.run(
-            command,
-            cwd=str(BASE_DIR),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=YOUTUBE_CAPTURE_TIMEOUT_SEC,
-        )
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"YouTube 下載逾時，請稍後重試或改用較短影片。({YOUTUBE_CAPTURE_TIMEOUT_SEC}s)") from exc
+    # 優先檢查手動導出的 cookies.txt
+    cookies_path = BASE_DIR / "cookies.txt"
+    if not cookies_path.is_file():
+        cookies_path = BASE_DIR / "local_assets" / "cookies.txt"
 
+    def run_ytdlp(extra_args):
+        command = base_args + extra_args + [normalized_url]
+        try:
+            return subprocess.run(
+                command,
+                cwd=str(BASE_DIR),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=YOUTUBE_CAPTURE_TIMEOUT_SEC,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"YouTube 下載逾時，請稍後重試。({YOUTUBE_CAPTURE_TIMEOUT_SEC}s)") from exc
+
+    # 第一步：如果有 cookies.txt 則優先使用；否則先不使用 cookies 下載（避開瀏覽器鎖定問題）
+    if cookies_path.is_file():
+        result = run_ytdlp(["--cookies", str(cookies_path)])
+    else:
+        result = run_ytdlp([])
+
+    # 第二步：如果下載失敗
     if result.returncode != 0:
         stderr = (result.stderr or "").strip()
-        if "No module named yt_dlp" in stderr or "yt_dlp" in stderr and "No module named" in stderr:
-            raise RuntimeError("找不到 yt-dlp，請先執行 pip install -r requirements.txt")
-        raise RuntimeError(stderr[-800:] or "YouTube 下載失敗")
+        
+        # 判斷是否為年齡限制影片
+        is_age_restricted = any(kw in stderr.lower() for kw in ["confirm your age", "inappropriate for some users", "sign in"])
+        
+        if is_age_restricted and not cookies_path.is_file():
+            # 偵測本機 Chrome 是否存在
+            chrome_cookies_exist = False
+            local_appdata = os.environ.get("LOCALAPPDATA")
+            if local_appdata:
+                chrome_path = Path(local_appdata) / "Google" / "Chrome" / "User Data"
+                if chrome_path.is_dir():
+                    chrome_cookies_exist = True
+            
+            browser = "chrome" if chrome_cookies_exist else "edge"
+            
+            # 使用瀏覽器 cookies 重試
+            result_retry = run_ytdlp(["--cookies-from-browser", browser])
+            if result_retry.returncode == 0:
+                result = result_retry
+            else:
+                retry_stderr = (result_retry.stderr or "").strip()
+                if "Could not copy" in retry_stderr and "cookie database" in retry_stderr:
+                    raise RuntimeError(
+                        f"此影片有年齡限制，且無法讀取 {browser.upper()} 的 Cookie 資料庫（因為 {browser.upper()} 正在運行並鎖定了資料庫）。\n\n"
+                        f"解決方案：\n"
+                        f"1. 請匯出 cookies.txt 並放在專案根目錄下；或\n"
+                        f"2. 先完全關閉 {browser.upper()} 瀏覽器再試；或\n"
+                        f"3. 另外下載此影片的 .mp4 檔案並透過介面上傳。"
+                    )
+                else:
+                    raise RuntimeError(retry_stderr[-800:] or "YouTube 下載失敗 (年齡限制且無法透過瀏覽器驗證)")
+        else:
+            if "No module named yt_dlp" in stderr or "yt_dlp" in stderr and "No module named" in stderr:
+                raise RuntimeError("找不到 yt-dlp，請先執行 pip install -r requirements.txt")
+            raise RuntimeError(stderr[-800:] or "YouTube 下載失敗")
 
     resolved_capture_dir = capture_dir.resolve()
     candidate_paths = []
@@ -183,6 +476,47 @@ def _build_youtube_capture_source(source_url, download_result):
     }
 
 
+def _build_uploaded_video_source(upload_result):
+    filename = os.path.basename(str(upload_result.get("filename", "")))
+    if not filename:
+        raise ValueError("影片上傳結果缺少檔名")
+
+    content_type = mimetypes.guess_type(filename)[0] or "video/mp4"
+    return {
+        "type": "upload",
+        "title": str(upload_result.get("title") or Path(filename).stem),
+        "filename": filename,
+        "url": f"capture/youtube/{filename}",
+        "contentType": content_type,
+        "size": int(upload_result.get("size") or 0),
+        "uploadedAt": _now_iso(),
+    }
+
+
+def _save_uploaded_capture_video(file_storage):
+    if not file_storage or not file_storage.filename:
+        raise ValueError("請選擇 MP4 影片")
+
+    suffix = Path(file_storage.filename).suffix.lower()
+    if suffix not in {".mp4", ".mov", ".webm", ".mkv", ".m4v"}:
+        raise ValueError("只支援 MP4 / MOV / WebM / MKV / M4V 影片")
+
+    original_stem = Path(file_storage.filename).stem
+    safe_stem = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in original_stem).strip("_")
+    safe_stem = safe_stem[:50] or "upload"
+    filename = f"upload_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}_{safe_stem}{suffix}"
+    capture_dir = _youtube_capture_dir()
+    capture_dir.mkdir(parents=True, exist_ok=True)
+    video_path = capture_dir / filename
+    file_storage.save(video_path)
+    return {
+        "title": original_stem or safe_stem,
+        "filename": filename,
+        "path": video_path,
+        "size": video_path.stat().st_size,
+    }
+
+
 def _resolve_local_video_url(video_url):
     raw_url = str(video_url or "").strip()
     if not raw_url:
@@ -192,17 +526,14 @@ def _resolve_local_video_url(video_url):
     if parsed.scheme or parsed.netloc:
         raise ValueError("videoUrl 必須是本機 local video URL")
 
-    normalized = raw_url.replace("\\", "/").lstrip("/")
-    if not normalized.startswith("capture/youtube/"):
-        raise ValueError("目前只支援 local video URL，例如 capture/youtube/demo.mp4")
-
-    filename = os.path.basename(normalized)
-    if not filename or normalized != f"capture/youtube/{filename}":
-        raise ValueError("不合法的 local video URL")
-
-    video_path = _youtube_capture_dir() / filename
-    if not video_path.is_file() or not _path_is_inside(video_path, _youtube_capture_dir()):
-        raise FileNotFoundError("找不到本機影片檔，請先載入 YouTube 影片")
+    normalized = unquote(raw_url).replace("\\", "/").lstrip("/")
+    video_path = (BASE_DIR / normalized).resolve()
+    if video_path.suffix.lower() not in {".mp4", ".mov", ".webm", ".mkv"}:
+        raise ValueError("videoUrl 必須是本機影片檔")
+    if not _path_is_inside(video_path, BASE_DIR):
+        raise ValueError("videoUrl 必須在專案目錄內")
+    if not video_path.is_file():
+        raise FileNotFoundError("找不到本機影片檔")
 
     return video_path
 
@@ -382,6 +713,455 @@ def _motionbert_runtime_env():
     ]
     env["PATH"] = os.pathsep.join(part for part in path_parts if part)
     return env
+
+
+def _gvhmr_workspace_dir():
+    configured = os.environ.get("GVHMR_WORKSPACE_DIR")
+    return Path(configured) if configured else BASE_DIR / "conda_vm" / "gvhmr"
+
+
+def _gvhmr_root_dir():
+    configured = os.environ.get("GVHMR_ROOT_DIR")
+    return Path(configured) if configured else _gvhmr_workspace_dir() / "GVHMR"
+
+
+def _gvhmr_env_dir():
+    configured = os.environ.get("GVHMR_ENV_DIR")
+    return Path(configured) if configured else _gvhmr_workspace_dir() / "env"
+
+
+def _gvhmr_python_path():
+    configured = os.environ.get("GVHMR_PYTHON")
+    if configured:
+        return Path(configured)
+    env_dir = _gvhmr_env_dir()
+    if os.name == "nt":
+        return env_dir / "python.exe"
+    return env_dir / "bin" / "python"
+
+
+def _server_python_path():
+    configured = os.environ.get("SERVER_PYTHON") or os.environ.get("HAND_POSE_PYTHON")
+    if configured:
+        return Path(configured)
+    env_dir = BASE_DIR / "conda_vm" / "server" / "env"
+    if os.name == "nt":
+        return env_dir / "python.exe"
+    return env_dir / "bin" / "python"
+
+
+def _gvhmr_asset_check_sidecar_path():
+    configured = os.environ.get("GVHMR_ASSET_CHECK_SIDECAR")
+    return Path(configured) if configured else SERVER_DIR / "scripts" / "gvhmr_asset_check.py"
+
+
+def _gvhmr_lift_sidecar_path():
+    configured = os.environ.get("GVHMR_LIFT_SIDECAR")
+    return Path(configured) if configured else SERVER_DIR / "scripts" / "gvhmr_lift.py"
+
+
+def _gvhmr_runtime_env():
+    env = os.environ.copy()
+    env_dir = _gvhmr_env_dir()
+    path_parts = [
+        str(env_dir),
+        str(env_dir / "Library" / "bin"),
+        str(env_dir / "Scripts"),
+        env.get("PATH", ""),
+    ]
+    env["PATH"] = os.pathsep.join(part for part in path_parts if part)
+    # ponytail: GVHMR is heavy; keep Windows responsive. Raise GVHMR_CPU_THREADS if throughput matters.
+    cpu_threads = env.get("GVHMR_CPU_THREADS", "2")
+    for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        env.setdefault(key, cpu_threads)
+    return env
+
+
+def _gvhmr_subprocess_creationflags():
+    if os.name != "nt":
+        return 0
+    return getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+
+
+def _ffmpeg_executable_path():
+    return os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg") or "ffmpeg"
+
+
+def _blender_executable_path():
+    configured = os.environ.get("BLENDER_EXE")
+    candidates = []
+    if configured:
+        candidates.append(Path(configured))
+    on_path = shutil.which("blender")
+    if on_path:
+        candidates.append(Path(on_path))
+    candidates.extend([
+        Path("C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"),
+        Path("C:/Program Files/Blender Foundation/Blender 4.4/blender.exe"),
+        Path("C:/Program Files/Blender Foundation/Blender 4.3/blender.exe"),
+    ])
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return Path("blender")
+
+
+def _gvhmr_demo_output_dir_for_video(video_path):
+    path = Path(video_path)
+    demo_root = _gvhmr_root_dir() / "outputs" / "demo"
+    if path.name.startswith("0_input_video") and path.parent.parent.resolve() == demo_root.resolve():
+        return path.parent
+    return demo_root / path.stem
+
+
+def _backup_existing_gvhmr_artifacts(output_dir):
+    files = [
+        "alicia_blender_bake_motion.json",
+        "alicia_image_pose.json",
+        "alicia_intermediate_landmarks.json",
+        "mediapipe_hand_poses.json",
+        "keyframes_report.json",
+        "motion_analysis.json",
+        "motion_quality_report.json",
+    ]
+    existing = [output_dir / name for name in files if (output_dir / name).is_file()]
+    if not existing:
+        return None
+    backup_dir = output_dir / "backup" / datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    for source in existing:
+        shutil.copy2(source, backup_dir / source.name)
+    return backup_dir
+
+
+def _run_gvhmr_asset_check():
+    sidecar = _gvhmr_asset_check_sidecar_path()
+    if not sidecar.is_file():
+        return {
+            "ok": False,
+            "missing": [sidecar.name],
+            "error": f"GVHMR asset check sidecar not found: {sidecar}",
+        }
+
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(sidecar),
+                "--gvhmr-root",
+                str(_gvhmr_root_dir()),
+            ],
+            cwd=str(SERVER_DIR),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "ok": False,
+            "missing": ["asset_check_timeout"],
+            "error": "GVHMR asset check timeout",
+        }
+    if result.returncode != 0:
+        return {
+            "ok": False,
+            "missing": ["asset_check_failed"],
+            "error": (result.stderr or result.stdout or "").strip()[-1200:],
+        }
+
+    try:
+        report = json.loads(result.stdout.strip() or "{}")
+    except json.JSONDecodeError as exc:
+        return {
+            "ok": False,
+            "missing": ["asset_check_invalid_json"],
+            "error": str(exc),
+        }
+
+    if not isinstance(report, dict):
+        return {
+            "ok": False,
+            "missing": ["asset_check_invalid_json"],
+            "error": "GVHMR asset check did not return a JSON object",
+        }
+    report["ok"] = bool(report.get("ok"))
+    report["missing"] = list(report.get("missing") or [])
+    return report
+
+
+def _run_gvhmr_world_motion(video_path, static_camera=True):
+    python_path = _gvhmr_python_path()
+    sidecar = _gvhmr_lift_sidecar_path()
+    if not python_path.is_file():
+        raise RuntimeError(f"GVHMR python env not found: {python_path}")
+    if not sidecar.is_file():
+        raise RuntimeError(f"GVHMR lift sidecar not found: {sidecar}")
+
+    started_at = time.time()
+    with tempfile.TemporaryDirectory(prefix="gvhmr_lift_") as tmp_dir:
+        output_path = Path(tmp_dir) / "world_motion.json"
+        command = [
+            str(python_path),
+            str(sidecar),
+            "--video-path",
+            str(video_path),
+            "--gvhmr-root",
+            str(_gvhmr_root_dir()),
+            "--python-exe",
+            str(python_path),
+            "--output-json",
+            str(output_path),
+        ]
+        if static_camera:
+            command.append("--static-camera")
+
+        try:
+            result = subprocess.run(
+                command,
+                cwd=str(SERVER_DIR),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=GVHMR_TIMEOUT_SEC,
+                env=_gvhmr_runtime_env(),
+                creationflags=_gvhmr_subprocess_creationflags(),
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"GVHMR world motion timeout ({GVHMR_TIMEOUT_SEC}s)") from exc
+
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout or "").strip()
+            raise RuntimeError(f"GVHMR world motion failed: {detail[-1200:]}")
+        if not output_path.is_file():
+            raise RuntimeError("GVHMR world motion failed: output JSON missing")
+
+        with output_path.open("r", encoding="utf-8") as f:
+            payload = json.load(f)
+
+    if not isinstance(payload, dict):
+        raise RuntimeError("GVHMR world motion output invalid")
+    payload.setdefault("metadata", {})
+    payload["metadata"]["runtimeMs"] = round((time.time() - started_at) * 1000)
+    return payload
+
+
+def _write_still_video_from_image(image_path, video_path):
+    command = [
+        str(_ffmpeg_executable_path()),
+        "-y",
+        "-loop",
+        "1",
+        "-framerate",
+        "30",
+        "-i",
+        str(image_path),
+        "-t",
+        "1",
+        "-vf",
+        "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
+        "-r",
+        "30",
+        str(video_path),
+    ]
+    result = subprocess.run(
+        command,
+        cwd=str(BASE_DIR),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=90,
+        check=False,
+        creationflags=_gvhmr_subprocess_creationflags(),
+    )
+    if result.returncode != 0 or not Path(video_path).is_file():
+        detail = (result.stderr or result.stdout or "").strip()
+        raise RuntimeError(f"ffmpeg still video failed: {detail[-1000:]}")
+
+
+def _run_mediapipe_hand_pass(video_path, skeleton_json, output_json):
+    python_path = _server_python_path()
+    sidecar = SERVER_DIR / "scripts" / "mediapipe_hand_pass.py"
+    if not python_path.is_file() or not sidecar.is_file():
+        return None
+
+    command = [
+        str(python_path),
+        str(sidecar),
+        "--video",
+        str(video_path),
+        "--skeleton-json",
+        str(skeleton_json),
+        "--output-json",
+        str(output_json),
+    ]
+    try:
+        result = subprocess.run(
+            command,
+            cwd=str(BASE_DIR),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=HAND_POSE_TIMEOUT_SEC,
+            check=False,
+            creationflags=_gvhmr_subprocess_creationflags(),
+        )
+    except subprocess.TimeoutExpired:
+        return None
+    if result.returncode != 0 or not Path(output_json).is_file():
+        return None
+    return Path(output_json)
+
+
+def _run_gvhmr_keyframe_picker(output_dir):
+    sidecar = SERVER_DIR / "scripts" / "gvhmr_keyframe_picker.py"
+    output_dir = Path(output_dir)
+    if not sidecar.is_file() or not (output_dir / "hmr4d_results.pt").is_file():
+        return None
+    result = subprocess.run(
+        [str(_gvhmr_python_path()), str(sidecar), str(output_dir)],
+        cwd=str(SERVER_DIR),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=90,
+        env=_gvhmr_runtime_env(),
+        creationflags=_gvhmr_subprocess_creationflags(),
+        check=False,
+    )
+    report = output_dir / "keyframes_report.json"
+    return report if result.returncode == 0 and report.is_file() else None
+
+
+def _run_alicia_blender_bake(input_json, output_json, hand_json=None):
+    blender_path = _blender_executable_path()
+    bake_script = SERVER_DIR / "scripts" / "gvhmr_to_alicia_blender_bake.py"
+    model_path = BASE_DIR / "models" / "mascot.vrm"
+    if not bake_script.is_file():
+        raise RuntimeError(f"Blender bake script not found: {bake_script}")
+    if not model_path.is_file():
+        raise RuntimeError(f"Alicia VRM model not found: {model_path}")
+
+    command = [
+        str(blender_path),
+        "-b",
+        "--python",
+        str(bake_script),
+        "--",
+        "--input-json",
+        str(input_json),
+        "--output-json",
+        str(output_json),
+        "--model",
+        str(model_path),
+        "--fps",
+        "30",
+    ]
+    if hand_json:
+        command.extend(["--hand-json", str(hand_json)])
+    result = subprocess.run(
+        command,
+        cwd=str(BASE_DIR),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=GVHMR_TIMEOUT_SEC,
+        check=False,
+        creationflags=_gvhmr_subprocess_creationflags(),
+    )
+    if result.returncode != 0 or not Path(output_json).is_file():
+        detail = (result.stderr or result.stdout or "").strip()
+        raise RuntimeError(f"Blender Alicia bake failed: {detail[-1200:]}")
+
+
+def _write_alicia_demo_motion_artifacts(video_path, world_motion):
+    output_dir = _gvhmr_demo_output_dir_for_video(video_path)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    backup_dir = _backup_existing_gvhmr_artifacts(output_dir)
+    skeleton_path = output_dir / "alicia_intermediate_landmarks.json"
+    motion_path = output_dir / "alicia_blender_bake_motion.json"
+    demo_video_path = output_dir / "0_input_video.mp4"
+    if not demo_video_path.is_file():
+        shutil.copy2(video_path, demo_video_path)
+    skeleton_path.write_text(json.dumps(world_motion, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    hand_path = _run_mediapipe_hand_pass(demo_video_path, skeleton_path, output_dir / "mediapipe_hand_poses.json")
+    _run_alicia_blender_bake(skeleton_path, motion_path, hand_json=hand_path)
+    keyframes_path = _run_gvhmr_keyframe_picker(output_dir)
+    return {
+        "outputDir": output_dir,
+        "videoPath": demo_video_path,
+        "skeletonPath": skeleton_path,
+        "motionPath": motion_path,
+        "handPath": hand_path,
+        "keyframesPath": keyframes_path,
+        "backupDir": backup_dir,
+    }
+
+
+def _list_gvhmr_demo_motions():
+    demo_root = _gvhmr_root_dir() / "outputs" / "demo"
+    if not demo_root.is_dir():
+        return []
+    motions = []
+    for item in demo_root.iterdir():
+        if not item.is_dir():
+            continue
+        motion_path = item / "alicia_blender_bake_motion.json"
+        skeleton_path = item / "alicia_intermediate_landmarks.json"
+        video_path = item / "0_input_video.mp4"
+        if not motion_path.is_file() or not skeleton_path.is_file() or not video_path.is_file():
+            continue
+        motions.append({
+            "label": f"{item.name} / Blender IK + SMPL toe",
+            "url": _local_file_url(motion_path),
+            "skeletonUrl": _local_file_url(skeleton_path),
+            "videoUrl": _local_file_url(video_path),
+            "updatedAt": datetime.fromtimestamp(motion_path.stat().st_mtime).astimezone().isoformat(timespec="seconds"),
+        })
+    return sorted(motions, key=lambda item: item["updatedAt"], reverse=True)
+
+
+def _filter_world_motion_capture_range(payload, start_ms=0, end_ms=None):
+    if not isinstance(payload, dict):
+        return payload
+
+    frames = payload.get("frames")
+    if not isinstance(frames, list):
+        return payload
+
+    start_ms = max(0.0, float(start_ms or 0))
+    end_ms = None if end_ms is None else float(end_ms)
+    filtered = [
+        frame for frame in frames
+        if isinstance(frame, dict)
+        and (float(frame.get("t") or 0) * 1000) >= start_ms
+        and (end_ms is None or (float(frame.get("t") or 0) * 1000) <= end_ms)
+    ]
+    if filtered:
+        payload["frames"] = filtered
+
+    payload.setdefault("metadata", {})
+    payload["metadata"]["captureRange"] = {
+        "startMs": round(start_ms, 3),
+        "endMs": None if end_ms is None else round(end_ms, 3),
+        "sourceFrameCount": len(frames),
+        "filteredFrameCount": len(payload.get("frames") or []),
+    }
+    return payload
 
 
 def _assert_motionbert_runtime_ready():
@@ -947,6 +1727,11 @@ def serve_youtube_capture(filename):
     return "File not found", 404
 
 
+@app.route('/api/capture/services/status', methods=['GET'])
+def capture_services_status():
+    return jsonify(_capture_service_status_report())
+
+
 @app.route('/api/capture/youtube', methods=['POST'])
 def capture_youtube():
     data = request.get_json() or {}
@@ -964,6 +1749,124 @@ def capture_youtube():
         "ok": True,
         "source": source,
     })
+
+
+@app.route('/api/capture/video/upload', methods=['POST'])
+def capture_video_upload():
+    video_file = request.files.get("video")
+    try:
+        upload_result = _save_uploaded_capture_video(video_file)
+        source = _build_uploaded_video_source(upload_result)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except RuntimeError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 503
+
+    return jsonify({
+        "ok": True,
+        "source": source,
+    })
+
+
+@app.route('/api/capture/image/pose', methods=['POST'])
+def capture_image_pose():
+    image_file = request.files.get("image")
+    if not image_file or not image_file.filename:
+        return jsonify({"ok": False, "error": "請選擇或貼上一張圖片"}), 400
+
+    suffix = Path(image_file.filename).suffix.lower()
+    if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
+        suffix = ".png"
+
+    job_id = f"image_pose_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}"
+    work_dir = _image_pose_capture_dir() / job_id
+    image_path = work_dir / f"source{suffix}"
+    video_path = work_dir / f"{job_id}.mp4"
+    started_at = time.time()
+    steps = []
+
+    def finish_step(label, step_started_at):
+        steps.append({
+            "label": label,
+            "runtimeMs": round((time.time() - step_started_at) * 1000),
+        })
+
+    try:
+        work_dir.mkdir(parents=True, exist_ok=True)
+        step_started_at = time.time()
+        image_file.save(image_path)
+        finish_step("儲存來源圖片", step_started_at)
+
+        step_started_at = time.time()
+        _write_still_video_from_image(image_path, video_path)
+        finish_step("轉成 still mp4", step_started_at)
+
+        step_started_at = time.time()
+        asset_status = _run_gvhmr_asset_check()
+        finish_step("檢查 GVHMR 模型資產", step_started_at)
+        if not asset_status.get("ok"):
+            return jsonify({
+                "ok": False,
+                "reason": "missing_assets",
+                "missing": list(asset_status.get("missing") or []),
+                "assetStatus": asset_status,
+                "steps": steps,
+            }), 503
+
+        step_started_at = time.time()
+        world_motion = _run_gvhmr_world_motion(video_path, static_camera=True)
+        finish_step("執行 GVHMR World Motion", step_started_at)
+        if not isinstance(world_motion, dict) or world_motion.get("ok") is not True:
+            return jsonify({
+                "ok": False,
+                "reason": world_motion.get("reason") if isinstance(world_motion, dict) else "invalid_world_motion",
+                "worldMotion": world_motion,
+                "assetStatus": asset_status,
+                "steps": steps,
+            }), 503
+
+        step_started_at = time.time()
+        output_dir = _gvhmr_demo_output_dir_for_video(video_path)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        skeleton_path = output_dir / "alicia_intermediate_landmarks.json"
+        motion_path = output_dir / "alicia_image_pose.json"
+        shutil.copy2(video_path, output_dir / "0_input_video.mp4")
+        shutil.copy2(image_path, output_dir / f"source_image{suffix}")
+
+        world_motion.setdefault("metadata", {})
+        world_motion["metadata"]["imagePose"] = {
+            "jobId": job_id,
+            "sourceImageUrl": _local_file_url(image_path),
+            "stillVideoUrl": _local_file_url(video_path),
+        }
+        skeleton_path.write_text(json.dumps(world_motion, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+        finish_step("寫入中介骨架 JSON", step_started_at)
+
+        step_started_at = time.time()
+        hand_path = _run_mediapipe_hand_pass(output_dir / "0_input_video.mp4", skeleton_path, output_dir / "mediapipe_hand_poses.json")
+        finish_step("MediaPipe 手部偵測", step_started_at)
+
+        step_started_at = time.time()
+        _run_alicia_blender_bake(skeleton_path, motion_path, hand_json=hand_path)
+        finish_step("Blender IK bake Alicia pose", step_started_at)
+
+        return jsonify({
+            "ok": True,
+            "jobId": job_id,
+            "runtimeMs": round((time.time() - started_at) * 1000),
+            "imageUrl": _local_file_url(image_path),
+            "videoUrl": _local_file_url(output_dir / "0_input_video.mp4"),
+            "skeletonUrl": _local_file_url(skeleton_path),
+            "motionUrl": _local_file_url(motion_path),
+            "handPoseUrl": _local_file_url(hand_path) if hand_path else "",
+            "assetStatus": asset_status,
+            "frameCount": len(world_motion.get("frames") or []),
+            "steps": steps,
+        })
+    except RuntimeError as exc:
+        return jsonify({"ok": False, "reason": "failed", "error": str(exc), "steps": steps}), 503
+    except Exception as exc:
+        return jsonify({"ok": False, "reason": "failed", "error": str(exc), "steps": steps}), 500
 
 
 @app.route('/api/capture/video/skeleton', methods=['POST'])
@@ -997,6 +1900,140 @@ def capture_video_skeleton():
     return jsonify(result)
 
 
+def _clip_video_ffmpeg(video_path, start_ms, end_ms):
+    ffmpeg_exe = _ffmpeg_executable_path()
+    start_sec = start_ms / 1000.0
+
+    suffix = Path(video_path).suffix or ".mp4"
+    temp_dir = tempfile.gettempdir()
+    temp_clip_path = Path(temp_dir) / f"gvhmr_clip_{uuid.uuid4().hex}{suffix}"
+
+    command = [
+        str(ffmpeg_exe),
+        "-y",
+        "-ss", f"{start_sec:.3f}"
+    ]
+
+    if end_ms is not None:
+        duration_sec = (end_ms - start_ms) / 1000.0
+        command.extend(["-t", f"{duration_sec:.3f}"])
+
+    command.extend([
+        "-i", str(video_path),
+        "-c:v", "libx264",
+        "-c:a", "aac",
+        "-avoid_negative_ts", "1",
+        str(temp_clip_path)
+    ])
+
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        creationflags=_gvhmr_subprocess_creationflags(),
+        check=False
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or b"").decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"FFmpeg clipping failed: {detail[-1200:]}")
+
+    return temp_clip_path
+
+
+@app.route('/api/capture/video/world-motion', methods=['POST'])
+def capture_video_world_motion():
+    data = request.get_json() or {}
+    started_at = time.time()
+    steps = []
+
+    def finish_step(label, step_started_at):
+        steps.append({
+            "label": label,
+            "runtimeMs": round((time.time() - step_started_at) * 1000),
+        })
+
+    try:
+        step_started_at = time.time()
+        video_path = _resolve_local_video_url(data.get("videoUrl"))
+        start_ms, end_ms = _normalize_video_capture_range(data)
+        finish_step("解析影片與擷取範圍", step_started_at)
+
+        step_started_at = time.time()
+        asset_status = _run_gvhmr_asset_check()
+        finish_step("檢查 GVHMR 模型資產", step_started_at)
+        if not asset_status.get("ok"):
+            return jsonify({
+                "ok": False,
+                "reason": "missing_assets",
+                "missing": list(asset_status.get("missing") or []),
+                "assetStatus": asset_status,
+                "steps": steps,
+            })
+
+        step_started_at = time.time()
+        clipped_video_path = None
+        run_video_path = video_path
+        if start_ms > 0 or end_ms is not None:
+            clipped_video_path = _clip_video_ffmpeg(video_path, start_ms, end_ms)
+            run_video_path = clipped_video_path
+
+        try:
+            world_motion = _run_gvhmr_world_motion(
+                run_video_path,
+                static_camera=data.get("staticCamera") is not False,
+            )
+            if clipped_video_path is not None and isinstance(world_motion, dict) and "frames" in world_motion:
+                offset_sec = start_ms / 1000.0
+                for frame in world_motion["frames"]:
+                    if isinstance(frame, dict) and "t" in frame:
+                        frame["t"] = round(float(frame["t"]) + offset_sec, 3)
+        finally:
+            if clipped_video_path is not None:
+                try:
+                    os.unlink(clipped_video_path)
+                except Exception:
+                    pass
+        finish_step("執行 GVHMR World Motion", step_started_at)
+
+        step_started_at = time.time()
+        world_motion = _filter_world_motion_capture_range(world_motion, start_ms, end_ms)
+        finish_step("套用擷取範圍", step_started_at)
+
+        step_started_at = time.time()
+        demo_artifacts = _write_alicia_demo_motion_artifacts(video_path, world_motion)
+        finish_step("Blender IK bake Alicia demo motion", step_started_at)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc), "steps": steps}), 400
+    except FileNotFoundError as exc:
+        return jsonify({"ok": False, "error": str(exc), "steps": steps}), 404
+    except RuntimeError as exc:
+        return jsonify({"ok": False, "reason": "failed", "error": str(exc), "steps": steps}), 503
+
+    ok = isinstance(world_motion, dict) and world_motion.get("ok") is True
+    return jsonify({
+        "ok": ok,
+        "reason": world_motion.get("reason") if isinstance(world_motion, dict) else "invalid_world_motion",
+        "assetStatus": asset_status,
+        "worldMotion": world_motion,
+        "motionUrl": _local_file_url(demo_artifacts["motionPath"]),
+        "skeletonUrl": _local_file_url(demo_artifacts["skeletonPath"]),
+        "videoUrl": _local_file_url(demo_artifacts["videoPath"]),
+        "handPoseUrl": _local_file_url(demo_artifacts["handPath"]) if demo_artifacts.get("handPath") else "",
+        "keyframesUrl": _local_file_url(demo_artifacts["keyframesPath"]) if demo_artifacts.get("keyframesPath") else "",
+        "backupUrl": _local_file_url(demo_artifacts["backupDir"]) if demo_artifacts.get("backupDir") else "",
+        "runtimeMs": round((time.time() - started_at) * 1000),
+        "steps": steps,
+    })
+
+
+@app.route('/api/gvhmr/demo-motions', methods=['GET'])
+def gvhmr_demo_motions():
+    return jsonify({
+        "ok": True,
+        "motions": _list_gvhmr_demo_motions(),
+    })
+
+
 @app.route('/api/vrma-samples', methods=['GET'])
 def vrma_samples():
     return jsonify({
@@ -1005,6 +2042,384 @@ def vrma_samples():
         "localBase": "local_assets/vrma",
         "samples": _list_vrma_samples(),
     })
+
+
+@app.route('/api/characters', methods=['GET'])
+def characters_list():
+    return jsonify({"ok": True, "characters": _list_characters()})
+
+
+@app.route('/api/characters/import', methods=['POST'])
+def characters_import():
+    model_file = request.files.get("model")
+    if not model_file or not model_file.filename:
+        return jsonify({"ok": False, "error": "請選擇 VRM 檔"}), 400
+    if not model_file.filename.lower().endswith(".vrm"):
+        return jsonify({"ok": False, "error": "只支援 .vrm 檔"}), 400
+
+    character_id = _safe_character_id(request.form.get("id") or Path(model_file.filename).stem)
+    if character_id == BUILTIN_CHARACTER_ID:
+        return jsonify({"ok": False, "error": "角色 ID alicia 為內建保留值"}), 409
+
+    required_metadata = {
+        "author": request.form.get("author"),
+        "sourceUrl": request.form.get("sourceUrl"),
+        "license": request.form.get("license"),
+    }
+    missing = [name for name, value in required_metadata.items() if not str(value or "").strip()]
+    if missing:
+        return jsonify({"ok": False, "error": f"缺少角色來源欄位: {', '.join(missing)}"}), 400
+
+    character_dir = CHARACTER_POOL_DIR / character_id
+    if (character_dir / "character.json").exists():
+        return jsonify({"ok": False, "error": f"角色已存在: {character_id}"}), 409
+
+    character_dir.mkdir(parents=True, exist_ok=True)
+    model_file.save(character_dir / "model.vrm")
+    character = {
+        "id": character_id,
+        "name": request.form.get("name") or character_id,
+        "model": "model.vrm",
+        "sourceType": "local",
+        "thumbnail": "thumbnail.png" if (character_dir / "thumbnail.png").is_file() else "",
+        "sourceUrl": request.form.get("sourceUrl") or "",
+        "author": request.form.get("author") or "",
+        "license": request.form.get("license") or "",
+        "allowCommercialUse": _bool_form_value("allowCommercialUse"),
+        "allowRedistribution": _bool_form_value("allowRedistribution"),
+        "allowModification": _bool_form_value("allowModification"),
+        "motionProfile": request.form.get("motionProfile") or "vrm_humanoid_v1",
+        "status": request.form.get("status") or "testing",
+        "testResults": {},
+        "createdAt": _now_iso(),
+    }
+    _write_character(character_dir, character)
+    return jsonify({"ok": True, "character": _read_character_file(character_dir / "character.json")})
+
+
+@app.route('/api/characters/<character_id>', methods=['PATCH'])
+def characters_update(character_id):
+    if _safe_character_id(character_id) == BUILTIN_CHARACTER_ID:
+        return jsonify({"ok": False, "error": "內建角色不可修改"}), 409
+
+    path = _character_json_path(character_id)
+    if not path.is_file():
+        return jsonify({"ok": False, "error": "character not found"}), 404
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"ok": False, "error": "payload 必須是 JSON 物件"}), 400
+    character = _read_character_file(path)
+    updated_character = dict(character)
+    for key in (
+        "name",
+        "sourceUrl",
+        "author",
+        "license",
+        "allowCommercialUse",
+        "allowRedistribution",
+        "allowModification",
+        "motionProfile",
+        "status",
+        "testResults",
+    ):
+        if key in payload:
+            updated_character[key] = payload[key]
+    missing = [
+        name
+        for name in ("author", "sourceUrl", "license")
+        if not str(updated_character.get(name) or "").strip()
+    ]
+    if missing:
+        return jsonify({"ok": False, "error": f"缺少角色來源欄位: {', '.join(missing)}"}), 400
+    updated_character.pop("modelUrl", None)
+    updated_character.pop("thumbnailUrl", None)
+    updated_character["updatedAt"] = _now_iso()
+    _write_character(path.parent, updated_character)
+    return jsonify({"ok": True, "character": _read_character_file(path)})
+
+
+def _pose_db_payload():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        raise ValueError("payload 必須是 JSON 物件")
+    return data
+
+
+@app.route('/api/pose-db/kinds', methods=['GET', 'POST'])
+def pose_db_kinds():
+    try:
+        if request.method == 'GET':
+            return jsonify({"ok": True, "kinds": pose_db.list_kinds(POSE_DB_PATH)})
+        data = _pose_db_payload()
+        kind = pose_db.create_kind(
+            POSE_DB_PATH,
+            data.get("name"),
+            data.get("character") or data.get("charactor") or "alicia",
+        )
+        return jsonify({"ok": True, "kind": kind})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route('/api/pose-db/kinds/<int:kind_id>', methods=['PATCH', 'DELETE'])
+def pose_db_kind(kind_id):
+    try:
+        if request.method == 'DELETE':
+            pose_db.delete_kind(POSE_DB_PATH, kind_id)
+            return jsonify({"ok": True})
+        kind = pose_db.update_kind(POSE_DB_PATH, kind_id, _pose_db_payload())
+        if not kind:
+            return jsonify({"ok": False, "error": "kind not found"}), 404
+        return jsonify({"ok": True, "kind": kind})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route('/api/pose-db/items', methods=['GET', 'POST'])
+def pose_db_items():
+    try:
+        if request.method == 'GET':
+            items = pose_db.list_items(
+                POSE_DB_PATH,
+                {
+                    "kinds_id": request.args.get("kinds_id"),
+                    "status": request.args.get("status"),
+                    "source_kind": request.args.get("source_kind"),
+                    "q": request.args.get("q"),
+                },
+            )
+            return jsonify({"ok": True, "items": items})
+        item = pose_db.create_item(POSE_DB_PATH, _pose_db_payload())
+        return jsonify({"ok": True, "item": item})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route('/api/pose-db/upload', methods=['POST'])
+def pose_db_upload():
+    uploaded = request.files.get("file")
+    source_kind = str(request.form.get("source_kind") or "").strip()
+    allowed = {
+        "local_mp4": {".mp4", ".mov", ".webm", ".mkv"},
+        "image": {".png", ".jpg", ".jpeg", ".webp"},
+        "vrma": {".vrma"},
+        "pose_json": {".json"},
+    }
+    if source_kind not in allowed:
+        return jsonify({"ok": False, "error": "source_kind does not support upload"}), 400
+    if not uploaded or not uploaded.filename:
+        return jsonify({"ok": False, "error": "file is required"}), 400
+    suffix = Path(uploaded.filename).suffix.lower()
+    if suffix not in allowed[source_kind]:
+        return jsonify({"ok": False, "error": f"{source_kind} does not accept {suffix or 'this file'}"}), 400
+
+    target_dir = POSE_DB_UPLOAD_DIR / source_kind
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target_path = target_dir / _safe_upload_filename(uploaded.filename)
+    uploaded.save(target_path)
+    return jsonify({
+        "ok": True,
+        "path": _local_file_url(target_path),
+        "url": _local_file_url(target_path),
+        "filename": uploaded.filename,
+        "size": target_path.stat().st_size,
+    })
+
+
+@app.route('/api/pose-db/items/<int:item_id>', methods=['GET', 'PATCH', 'DELETE'])
+def pose_db_item(item_id):
+    try:
+        if request.method == 'GET':
+            item = pose_db.get_item(POSE_DB_PATH, item_id)
+        elif request.method == 'DELETE':
+            item = pose_db.soft_delete_item(POSE_DB_PATH, item_id)
+        else:
+            item = pose_db.update_item(POSE_DB_PATH, item_id, _pose_db_payload())
+        if not item:
+            return jsonify({"ok": False, "error": "item not found"}), 404
+        return jsonify({"ok": True, "item": item})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route('/api/pose-db/items/<int:item_id>/corrected-pose-json', methods=['POST'])
+def pose_db_item_corrected_pose_json(item_id):
+    try:
+        item = pose_db.get_item(POSE_DB_PATH, item_id)
+        if not item:
+            return jsonify({"ok": False, "error": "item not found"}), 404
+        document = _pose_db_payload()
+        if not isinstance(document.get("manualCorrections"), dict):
+            return jsonify({"ok": False, "error": "manualCorrections is required"}), 400
+
+        target_dir = BASE_DIR / "local_assets" / "pose_db" / "corrected"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target_path = target_dir / _safe_upload_filename(f"pose_{item_id}_corrected_pose.json")
+        target_path.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        rel_path = _local_file_url(target_path)
+        updated = pose_db.update_item(POSE_DB_PATH, item_id, {
+            "pose_json": "",
+            "pose_json_path": rel_path,
+            "frames": int(document.get("frame_count") or document.get("frameCount") or item.get("frames") or 0),
+            "duration_ms": int(document.get("duration_ms") or document.get("durationMs") or item.get("duration_ms") or 0),
+            "status": 2,
+            "progress": 100,
+            "error_message": "",
+        })
+        return jsonify({"ok": True, "item": updated, "path": rel_path})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route('/api/pose-db/items/<int:item_id>/queue', methods=['POST'])
+def pose_db_item_queue(item_id):
+    item = pose_db.queue_item(POSE_DB_PATH, item_id)
+    if not item:
+        return jsonify({"ok": False, "error": "item not found"}), 404
+    return jsonify({"ok": True, "item": item})
+
+
+@app.route('/api/pose-db/items/<int:item_id>/queue-vrma', methods=['POST'])
+def pose_db_item_queue_vrma(item_id):
+    item = pose_db.queue_vrma(POSE_DB_PATH, item_id)
+    if not item:
+        return jsonify({"ok": False, "error": "item not found"}), 404
+    return jsonify({"ok": True, "item": item})
+
+
+@app.route('/api/pose-db/items/<int:item_id>/convert-vrma-pose-json', methods=['POST'])
+def pose_db_item_convert_vrma_pose_json(item_id):
+    try:
+        item = pose_db.convert_vrma_item_to_pose_json(POSE_DB_PATH, BASE_DIR, item_id)
+        if not item:
+            return jsonify({"ok": False, "error": "item not found"}), 404
+        return jsonify({"ok": True, "item": item})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route('/api/pose-db/items/<int:item_id>/convert-pose-json-vrma', methods=['POST'])
+def pose_db_item_convert_pose_json_vrma(item_id):
+    try:
+        item = pose_db.convert_pose_json_item_to_vrma(POSE_DB_PATH, BASE_DIR, item_id)
+        if not item:
+            return jsonify({"ok": False, "error": "item not found"}), 404
+        return jsonify({"ok": True, "item": item})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route('/api/pose-db/import/demo', methods=['POST'])
+def pose_db_import_demo():
+    result = pose_db.import_gvhmr_demo_outputs(
+        POSE_DB_PATH,
+        BASE_DIR,
+        _gvhmr_root_dir() / "outputs" / "demo",
+    )
+    return jsonify({"ok": True, "result": result})
+
+
+@app.route('/api/pose-db/import/vrma', methods=['POST'])
+def pose_db_import_vrma():
+    result = pose_db.import_vrma_samples(
+        POSE_DB_PATH,
+        BASE_DIR,
+        [VRMA_SAMPLE_DIR, LOCAL_VRMA_SAMPLE_DIR],
+    )
+    return jsonify({"ok": True, "result": result})
+
+
+def _pose_db_existing_path(path_value):
+    if not path_value:
+        return None
+    path = Path(str(path_value))
+    if not path.is_absolute():
+        path = BASE_DIR / path
+    try:
+        resolved = path.resolve()
+        if not _path_is_inside(resolved, BASE_DIR):
+            return None
+    except OSError:
+        return None
+    return resolved if resolved.is_file() else None
+
+
+def _process_pose_db_job(job):
+    item_id = job["id"]
+    source_kind = job.get("source_kind")
+    pose_db.append_progress(POSE_DB_PATH, item_id, f"Worker picked {source_kind}", 5)
+
+    if source_kind == "pose_json":
+        motion_path = _pose_db_existing_path(job.get("pose_json_path") or job.get("source_url"))
+        if not motion_path:
+            pose_db.finish_job(POSE_DB_PATH, item_id, ok=False, error_message="pose_json file not found")
+            return
+        metadata = {}
+        try:
+            metadata = json.loads(motion_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+        frames = metadata.get("frameCount")
+        if not isinstance(frames, int):
+            frame_list = metadata.get("frames")
+            frames = len(frame_list) if isinstance(frame_list, list) else int(job.get("frames") or 0)
+        pose_db.append_progress(POSE_DB_PATH, item_id, "pose_json verified", 95)
+        pose_db.finish_job(
+            POSE_DB_PATH,
+            item_id,
+            ok=True,
+            frames=frames,
+            pose_json_path=job.get("pose_json_path") or job.get("source_url"),
+        )
+        return
+
+    if source_kind == "vrma":
+        pose_db.append_progress(POSE_DB_PATH, item_id, "VRMA registered; pose_json conversion is queued separately", 95)
+        pose_db.finish_job(POSE_DB_PATH, item_id, ok=True, status_vrma=job.get("status_vrma") or 3)
+        return
+
+    # ponytail: keep the first DB worker harmless; heavy GVHMR jobs stay in the lab until queue UX is proven.
+    pose_db.finish_job(
+        POSE_DB_PATH,
+        item_id,
+        ok=False,
+        error_message="M20.7 worker only verifies existing pose_json/vrma. Use Motion/Image Lab to generate assets first.",
+    )
+
+
+def _pose_db_worker_loop():
+    _bootstrap_pose_db()
+    while True:
+        try:
+            job = pose_db.claim_next_job(POSE_DB_PATH)
+            if job:
+                _process_pose_db_job(job)
+            else:
+                time.sleep(2)
+        except Exception as exc:
+            print(f"[pose-db-worker] {exc}", file=sys.stderr)
+            time.sleep(5)
+
+
+def _bootstrap_pose_db():
+    if not POSE_DB_PATH.exists():
+        print(f"[pose-db] creating {POSE_DB_PATH}")
+    pose_db.init_db(POSE_DB_PATH)
+
+
+def _start_pose_db_worker_once():
+    global POSE_DB_WORKER_STARTED
+    if POSE_DB_WORKER_STARTED:
+        return
+    POSE_DB_WORKER_STARTED = True
+    threading.Thread(target=_pose_db_worker_loop, name="pose-db-worker", daemon=True).start()
 
 
 @app.route('/api/motion-profiles', methods=['GET', 'POST'])
@@ -1481,8 +2896,28 @@ def serve_manifests(filepath):
     if release_path.is_file():
         return send_from_directory(release_path.parent, release_path.name)
     return "File not found", 404
+@app.route('/api/log', methods=['POST'])
+def api_log():
+    try:
+        data = request.json or {}
+        log_type = data.get('type', 'INFO')
+        message = data.get('message', '')
+        with open(BASE_DIR / "browser_console.log", "a", encoding="utf-8") as f:
+            f.write(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] [{log_type}] {message}\n")
+        return jsonify(success=True)
+    except Exception as e:
+        return jsonify(success=False, error=str(e)), 500
 
 
 if __name__ == '__main__':
+    _bootstrap_pose_db()
+    _start_pose_db_worker_once()
     # 保護點 1：限制本機 127.0.0.1，關閉對外綁定
-    app.run(host='127.0.0.1', port=8765, debug=True)
+    # ponytail: 日常工具頁不要開 Flask reloader，專案內有 conda/model 目錄時 Windows 會被檔案監看拖慢。
+    app.run(
+        host='127.0.0.1',
+        port=8765,
+        debug=os.environ.get("ALICIA_SERVER_DEBUG") == "1",
+        use_reloader=False,
+        threaded=True,
+    )

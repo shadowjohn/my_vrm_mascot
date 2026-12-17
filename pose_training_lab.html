@@ -3,1637 +3,3146 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alicia Pose Training Lab — 姿勢訓練室</title>
+  <title>Alicia GVHMR 姿勢校正台</title>
+  <link rel="icon" href="data:,">
+  <script>
+    if (new URLSearchParams(location.search).get('postId') || new URLSearchParams(location.search).get('id')) {
+      document.documentElement.classList.add('pose-db-mode');
+    }
+  </script>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #07111f;
-      --panel: #101827;
-      --panel-strong: #162033;
-      --text: #e6edf7;
-      --muted: #9fb0c8;
-      --line: rgba(148, 163, 184, 0.22);
-      --accent: #2dd4bf;
-      --accent-strong: #67e8f9;
-      --accent-2: #8b5cf6;
-      --danger: #fca5a5;
-      --ok: #86efac;
+      --bg: #080f0d;
+      --panel: #121f19;
+      --panel-2: #182821;
+      --line: rgba(157, 175, 159, 0.26);
+      --text: #eff7ee;
+      --muted: #9daf9f;
+      --accent: #9ee493;
+      --accent-2: #f0c86a;
+      --danger: #ff8d7a;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    html, body {
-      height: 100%;
-      overflow: hidden;
-    }
+    [hidden] { display: none !important; }
 
+    html,
     body {
+      height: 100%;
       margin: 0;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: "Segoe UI", "Noto Sans TC", sans-serif;
-      height: 100vh;
-      min-height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      letter-spacing: 0;
     }
 
-    .topbar {
-      flex: 0 0 auto;
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 20px;
-      background: linear-gradient(180deg, rgba(16, 24, 39, 0.95), rgba(16, 24, 39, 0.8));
+      gap: 18px;
+      padding: 14px 18px;
+      background: rgba(7, 13, 11, 0.96);
       border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(10px);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand h1 {
+    h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 22px;
       line-height: 1.1;
     }
 
-    .brand p {
-      margin: 2px 0 0;
+    .subtitle {
+      margin-top: 4px;
       color: var(--muted);
-      font-size: 12px;
-    }
-
-    .status-badge {
       font-size: 13px;
-      color: var(--accent-strong);
-      border: 1px solid rgba(103, 232, 249, 0.3);
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(103, 232, 249, 0.08);
     }
 
-    .main-layout {
-      flex: 1 1 auto;
-      display: grid;
-      grid-template-columns: 280px 1fr 400px;
+    #trainingStatus {
+      max-width: 58vw;
+      color: var(--accent);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    main {
       min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(560px, 1.35fr) minmax(380px, 0.9fr);
+      grid-template-rows: minmax(0, auto) minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px;
       overflow: hidden;
     }
 
-    /* Left Sidebar */
-    .sidebar {
-      background: rgba(16, 24, 39, 0.6);
-      border-right: 1px solid var(--line);
-      padding: 16px;
+    .panel {
       min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-    }
-
-    .category-group {
+      min-width: 0;
+      overflow: auto;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.4);
-      margin-bottom: 8px;
-      overflow: hidden;
+      background: linear-gradient(180deg, rgba(18, 31, 25, 0.96), rgba(13, 22, 18, 0.96));
+      padding: 14px;
     }
 
-    .category-header {
-      padding: 10px 12px;
-      background: rgba(22, 32, 51, 0.8);
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      user-select: none;
-    }
-
-    .category-header:hover {
-      background: rgba(45, 212, 191, 0.1);
-    }
-
-    .category-list {
-      padding: 6px 0;
-      list-style: none;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .pose-item {
-      padding: 8px 16px;
-      font-size: 13.5px;
-      cursor: pointer;
-      color: var(--text);
+    .panel-title {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      transition: background 0.15s;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .pose-item:hover {
-      background: rgba(103, 232, 249, 0.1);
-      color: var(--accent-strong);
-    }
-
-    .pose-item.active {
-      background: rgba(45, 212, 191, 0.2);
-      color: var(--accent);
-      font-weight: 600;
-      border-left: 3px solid var(--accent);
-    }
-
-    /* Center Stage */
-    .viewport-container {
-      position: relative;
-      min-height: 0;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, #111e2f 0%, #07111f 100%);
-    }
-
-    #viewport {
-      display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-    }
-
-    .viewport-container canvas {
-      cursor: crosshair;
-    }
-
-    .viewport-overlay {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
-      pointer-events: none;
-      background: rgba(5, 10, 18, 0.75);
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* Right Panel */
-    .control-panel {
-      background: var(--panel);
-      border-left: 1px solid var(--line);
-      padding: 20px;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .panel-section {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 16px;
-      background: rgba(15, 23, 42, 0.3);
-    }
-
-    .panel-section h2 {
-      margin: 0 0 14px;
-      font-size: 15px;
-      color: var(--accent-strong);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 6px;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-group label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .form-group input, .form-group select {
-      background: var(--panel-strong);
-      border: 1px solid var(--line);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13.5px;
-      width: 100%;
-    }
-
-    .form-group input:focus, .form-group select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .form-group input:disabled {
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.6);
-      cursor: not-allowed;
-    }
-
-    /* Bone Slider Rows */
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .slider-row span.axis {
-      font-weight: 700;
-      color: var(--accent);
-      min-width: 12px;
-      font-size: 13px;
-    }
-
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-    }
-
-    .slider-row span.val {
-      min-width: 48px;
-      text-align: right;
-      font-size: 12.5px;
-      font-family: monospace;
-    }
-
-    /* QA Checklists */
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 13.5px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .checkbox-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-    }
-
-    .score-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13.5px;
-      margin-bottom: 8px;
-    }
-
-    .score-row input[type="range"] {
-      width: 120px;
-      accent-color: var(--accent);
-    }
-
-    /* Badges & Placeholders */
-    .badge {
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-
-    .badge-ok {
-      background: rgba(134, 239, 172, 0.15);
-      color: var(--ok);
-      border: 1px solid rgba(134, 239, 172, 0.3);
-    }
-
-    .badge-gray {
-      background: rgba(159, 176, 200, 0.15);
-      color: var(--muted);
-      border: 1px solid rgba(159, 176, 200, 0.3);
-    }
-
-    /* Buttons */
-    .btn {
+    .step {
       display: inline-flex;
+      width: 30px;
+      height: 30px;
       align-items: center;
       justify-content: center;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: rgba(22, 32, 51, 0.8);
+      border-radius: 50%;
+      background: var(--accent);
+      color: #102012;
+      font-weight: 800;
+    }
+
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    h2 {
+      color: var(--accent);
+      font-size: 17px;
+    }
+
+    h3 {
       color: var(--text);
-      transition: all 0.15s;
-      width: 100%;
+      font-size: 14px;
+      margin-bottom: 10px;
     }
 
-    .btn:hover {
-      background: rgba(45, 212, 191, 0.1);
-      border-color: var(--accent);
-    }
-
-    .btn-primary {
-      background: linear-gradient(180deg, var(--accent), #14b8a6);
-      color: #042f2e;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(180deg, var(--accent-strong), var(--accent));
-      box-shadow: 0 0 12px rgba(45, 212, 191, 0.3);
-    }
-
-    .actions-grid {
+    .group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    details.group {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(8, 15, 13, 0.35);
+      min-width: 0;
+    }
+
+    details.group[open] {
       gap: 10px;
     }
 
-    .future-placeholder {
-      font-size: 12px;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.5);
-      border: 1px dashed var(--line);
-      padding: 10px;
-      border-radius: 6px;
-      line-height: 1.4;
-      margin-top: 8px;
+    summary {
+      cursor: pointer;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      user-select: none;
     }
 
-    /* Utilities */
-    .collapse-content {
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+      min-width: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #17241e;
+      color: var(--text);
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(158, 228, 147, 0.78);
+      box-shadow: 0 0 0 2px rgba(158, 228, 147, 0.12);
+    }
+
+    input[type="range"] {
+      min-height: auto;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      min-height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .progress-panel {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #0b150f;
+      padding: 10px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #28382f;
+    }
+
+    #gvhmrProgressBar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    #gvhmrProgress.running #gvhmrProgressBar {
+      background-size: 200% 100%;
+      animation: progressPulse 1.2s linear infinite;
+    }
+
+    #gvhmrProgressLog {
+      display: grid;
+      gap: 4px;
+      margin-top: 10px;
+      max-height: 170px;
+      overflow: auto;
+      color: var(--muted);
+      font: 12px/1.5 ui-monospace, Consolas, monospace;
+    }
+
+    .log-line.done {
+      color: var(--accent);
+    }
+
+    .log-line.error {
+      color: var(--danger);
+    }
+
+    .gvhmr-progress-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .gvhmr-progress-modal.active {
+      display: grid;
+    }
+
+    .gvhmr-progress-dialog {
+      width: min(760px, calc(100vw - 48px));
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      border: 1px solid rgba(158, 228, 147, 0.46);
+      border-radius: 10px;
+      background: #0a1610;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      padding: 14px;
+    }
+
+    .gvhmr-progress-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .gvhmr-progress-title h3 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    #btnCloseGvhmrProgress {
+      min-height: 32px;
+      padding: 5px 10px;
+    }
+
+    .gvhmr-progress-modal #gvhmrProgressLog {
+      max-height: min(58vh, 520px);
+    }
+
+    @keyframes progressPulse {
+      from { background-position: 0 0; }
+      to { background-position: 200% 0; }
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid rgba(158, 228, 147, 0.44);
+      border-radius: 6px;
+      background: #234c2a;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #2d6534;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+    }
+
+    .secondary {
+      background: #4c3f17;
+      border-color: rgba(240, 200, 106, 0.42);
+    }
+
+    .secondary:hover {
+      background: #62501b;
+      border-color: var(--accent-2);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    video {
+      width: 100%;
+      max-height: 34vh;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #050807;
+    }
+
+    .range-label,
+    .readout {
+      color: var(--accent-2);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .range-stack {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(8, 15, 13, 0.48);
+    }
+
+    .preview-wrap {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(420px, 1fr) auto auto auto;
+      min-height: 0;
+      min-width: 0;
+      overflow: auto;
+    }
+
+    #aliciaPreview {
+      min-height: 0;
+      height: clamp(420px, 58vh, 680px);
+      border: 1px solid rgba(90, 110, 151, 0.78);
+      border-radius: 8px;
+      background: #101827;
+      overflow: hidden;
+    }
+
+    .source-video-overlay {
+      position: absolute;
+      top: 58px;
+      left: 24px;
+      z-index: 4;
+      width: clamp(150px, 15vw, 260px);
+      overflow: hidden;
+      border: 1px solid rgba(158, 228, 147, 0.5);
+      border-radius: 8px;
+      background: rgba(8, 15, 13, 0.86);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .source-video-overlay strong {
+      display: block;
+      padding: 6px 8px;
+      color: var(--accent-2);
+      font-size: 12px;
+    }
+
+    #trainingSourceVideoOverlay {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #050807;
+    }
+
+    .bone-quick-editor {
+      position: absolute;
+      z-index: 20;
+      display: none;
+      width: 230px;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid rgba(158, 228, 147, 0.58);
+      border-radius: 8px;
+      background: rgba(8, 15, 13, 0.9);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+
+    .bone-quick-editor.visible {
+      display: grid;
+    }
+
+    .bone-quick-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .bone-quick-title button {
+      width: 28px;
+      min-height: 28px;
+      padding: 0;
+    }
+
+    .bone-mini-slider {
+      display: grid;
+      grid-template-columns: 18px 1fr 46px;
+      gap: 6px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .bone-mini-slider output {
+      color: var(--accent-2);
+      font-family: Consolas, monospace;
+      text-align: right;
+    }
+
+    .bone-quick-slider {
+      touch-action: none;
+    }
+
+    .bone-quick-select {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .preview-controls {
+      display: grid;
+      grid-template-columns: minmax(90px, auto) repeat(3, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(8, 15, 13, 0.92);
+      align-items: center;
+    }
+
+    .skeleton-display-slider {
+      display: grid;
+      grid-template-columns: 18px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(8, 15, 13, 0.35);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .skeleton-display-slider output {
+      color: var(--accent-2);
+      font-family: Consolas, monospace;
+      text-align: right;
+    }
+
+    .source-panel {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .json-panel {
+      grid-column: 2;
+      grid-row: 2;
+      min-width: 0;
+    }
+
+    html.pose-db-mode main,
+    body.pose-db-mode main {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    html.pose-db-mode .source-panel,
+    body.pose-db-mode .source-panel {
       display: none;
     }
 
-    .collapse-content.show {
+    html.pose-db-mode .preview-wrap,
+    html.pose-db-mode .json-panel,
+    body.pose-db-mode .preview-wrap,
+    body.pose-db-mode .json-panel {
+      grid-row: 1;
+    }
+
+    html.pose-db-mode .step,
+    body.pose-db-mode .step {
+      display: none;
+    }
+
+    html.pose-db-mode .panel-title,
+    body.pose-db-mode .panel-title {
+      margin-bottom: 10px;
+    }
+
+    html.pose-db-mode .json-panel,
+    body.pose-db-mode .json-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      overflow: auto;
+    }
+
+    html.pose-db-mode .maintenance-group,
+    body.pose-db-mode .maintenance-group {
+      margin-top: auto;
+    }
+
+    .switch-row {
       display: flex;
-      flex-direction: column;
-    }
-
-    .chevron::after {
-      content: "▼";
-      font-size: 9px;
-      color: var(--muted);
-      margin-left: 8px;
-    }
-
-    .collapsed .chevron::after {
-      content: "▶";
-    }
-
-    .reset-bar {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(8, 15, 13, 0.35);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
     }
 
-    .reset-bar button {
-      width: auto;
-      padding: 6px 12px;
+    .slider-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) 46px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--muted);
       font-size: 12px;
+      font-weight: 800;
     }
 
-    /* Playground Styles */
-    .btn-group-row button.active {
-      background: var(--accent);
-      color: #042f2e;
-      border-color: var(--accent);
+    .slider-row output {
+      color: var(--accent-2);
+      font-family: Consolas, monospace;
+      text-align: right;
     }
-    .badge-active {
-      background: rgba(45, 212, 191, 0.2);
-      color: var(--accent-strong);
-      border: 1px solid rgba(45, 212, 191, 0.4);
+
+    .metric {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(157, 175, 159, 0.14);
+      color: var(--muted);
+      font-size: 13px;
     }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.1);
-      color: #f87171;
-      border-color: rgba(239, 68, 68, 0.3);
+
+    .metric strong {
+      color: var(--text);
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-align: right;
     }
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: #ef4444;
+
+    .bone-map {
+      position: absolute;
+      top: 58px;
+      right: 24px;
+      z-index: 4;
+      display: block;
+      width: clamp(108px, 8vw, 148px);
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(8, 15, 13, 0.72);
+    }
+
+    .bone-map [data-bone] {
+      cursor: pointer;
+      stroke: rgba(203, 213, 225, 0.82);
+      stroke-width: 9;
+      stroke-linecap: round;
+      fill: none;
+      opacity: 0.82;
+      transition: opacity 0.12s ease, stroke 0.12s ease;
+    }
+
+    .bone-map [data-bone]:hover,
+    .bone-map [data-bone].active {
+      stroke: var(--accent-2);
+      opacity: 1;
+    }
+
+    .bone-map text {
+      pointer-events: none;
+      fill: var(--muted);
+      font: 10px "Segoe UI", sans-serif;
+    }
+
+    #trainingRecommendedKeyframes {
+      max-height: 150px;
+      overflow: auto;
+    }
+
+    #trainingRecommendedKeyframes .switch-row {
+      min-height: 34px;
+      padding: 6px 8px;
+    }
+
+    html.pose-db-mode #aliciaPreview,
+    body.pose-db-mode #aliciaPreview {
+      height: clamp(460px, 62vh, 720px);
+    }
+
+    textarea {
+      min-height: 200px;
+      resize: vertical;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    @media (max-width: 1200px) {
+      main {
+        grid-template-columns: 1fr;
+        overflow: auto;
+      }
+
+      .source-panel,
+      .preview-wrap,
+      .json-panel {
+        grid-column: auto;
+        grid-row: auto;
+      }
+
+      #aliciaPreview {
+        height: 58vh;
+      }
     }
   </style>
-  <!-- Three.js and VRM Vendor libs -->
   <script src="vendor/three.min.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
   <script src="vendor/OrbitControls.js"></script>
   <script src="vendor/three-vrm.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <h1>Alicia Pose Training Lab</h1>
-      <p>姿勢訓練與靜態評分 <span>v1.0</span></p>
+  <header>
+    <div>
+      <h1>Alicia GVHMR 姿勢校正台</h1>
+      <div class="subtitle">GVHMR 骨架 - Alicia 對齊 - 可重用修正參數</div>
     </div>
-    <div id="labStatus" class="status-badge">預載模型中...</div>
+    <div id="trainingStatus" role="status">就緒。</div>
   </header>
 
-  <main class="main-layout">
-    <!-- Left Sidebar: Pose Library -->
-    <aside class="sidebar">
-      <div class="section-title">姿勢資料庫</div>
-      <button id="btnCreateNew" class="btn" style="margin-bottom: 12px;">+ 新增姿勢</button>
-      <div id="categoryContainer">
-        <!-- Rendered dynamically -->
+  <main>
+    <section class="panel source-panel">
+      <div class="panel-title">
+        <span class="step">1</span>
+        <h2>影片與 GVHMR</h2>
       </div>
-    </aside>
 
-    <!-- Center Stage: Viewport -->
-    <section class="viewport-container">
-      <div id="viewport"></div>
-      <div class="viewport-overlay">
-        <span>滑鼠拖曳：旋轉視角 | 滾輪：縮放 | 右鍵拖曳：平移</span>
+      <div class="group">
+        <label for="trainingYoutubeUrl">
+          YouTube 網址
+          <input id="trainingYoutubeUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+        </label>
+        <button id="btnTrainingLoadYoutube" type="button">載入 YouTube 影片</button>
+      </div>
+
+      <div class="group">
+        <label for="trainingVideoUpload">
+          本機影片
+          <input id="trainingVideoUpload" type="file" accept="video/mp4,video/*">
+        </label>
+        <button id="btnTrainingUploadVideo" type="button">上傳本機影片</button>
+      </div>
+
+      <div class="group">
+        <h3>影片預覽</h3>
+        <video id="trainingVideoPreview" controls muted playsinline></video>
+      </div>
+
+      <div class="range-stack">
+        <div class="row">
+          <h3>擷取範圍</h3>
+          <output id="trainingCaptureRangeLabel" class="range-label">0.00 秒 - 0.00 秒</output>
+        </div>
+        <input id="trainingCaptureStartSlider" type="range" min="0" max="0" value="0" step="100" aria-label="擷取開始">
+        <input id="trainingCaptureEndSlider" type="range" min="0" max="0" value="0" step="100" aria-label="擷取結束">
+        <div class="row">
+          <label for="trainingCaptureStartMs">
+            開始 ms
+            <input id="trainingCaptureStartMs" type="number" min="0" value="0" step="100">
+          </label>
+          <label for="trainingCaptureEndMs">
+            結束 ms
+            <input id="trainingCaptureEndMs" type="number" min="0" value="0" step="100">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="btnTrainingSetStart" type="button" class="secondary">設為開始</button>
+          <button id="btnTrainingSetEnd" type="button" class="secondary">設為結束</button>
+        </div>
+        <button id="btnTrainingRunGvhmr" type="button" class="full">執行 GVHMR 動作重建</button>
+      </div>
+
+    </section>
+
+    <section class="panel preview-wrap">
+      <div class="panel-title">
+        <span class="step">2</span>
+        <h2>動畫師工作台</h2>
+      </div>
+      <div id="aliciaPreview"></div>
+      <div id="trainingSourceVideoBox" class="source-video-overlay">
+        <strong>原片</strong>
+        <video id="trainingSourceVideoOverlay" muted playsinline></video>
+      </div>
+      <svg id="trainingBoneMap" class="bone-map" viewBox="0 0 240 360" role="img" aria-label="骨頭快速選擇圖">
+        <g transform="translate(240 0) scale(-1 1)">
+          <line data-bone="neck" x1="120" y1="48" x2="120" y2="72"></line>
+          <line data-bone="upperChest" x1="132" y1="78" x2="120" y2="96"></line>
+          <line data-bone="chest" x1="108" y1="98" x2="120" y2="128"></line>
+          <line data-bone="spine" x1="132" y1="130" x2="120" y2="162"></line>
+          <line data-bone="hips" x1="86" y1="166" x2="154" y2="166"></line>
+          <line data-bone="leftShoulder" x1="120" y1="82" x2="78" y2="90"></line>
+          <line data-bone="leftUpperArm" x1="78" y1="90" x2="58" y2="146"></line>
+          <line data-bone="leftLowerArm" x1="58" y1="146" x2="52" y2="206"></line>
+          <line data-bone="leftHand" x1="52" y1="206" x2="48" y2="226"></line>
+          <line data-bone="rightShoulder" x1="120" y1="82" x2="162" y2="90"></line>
+          <line data-bone="rightUpperArm" x1="162" y1="90" x2="182" y2="146"></line>
+          <line data-bone="rightLowerArm" x1="182" y1="146" x2="188" y2="206"></line>
+          <line data-bone="rightHand" x1="188" y1="206" x2="192" y2="226"></line>
+          <line data-bone="leftUpperLeg" x1="100" y1="168" x2="88" y2="240"></line>
+          <line data-bone="leftLowerLeg" x1="88" y1="240" x2="80" y2="314"></line>
+          <line data-bone="leftFoot" x1="80" y1="314" x2="58" y2="322"></line>
+          <line data-bone="rightUpperLeg" x1="140" y1="168" x2="152" y2="240"></line>
+          <line data-bone="rightLowerLeg" x1="152" y1="240" x2="160" y2="314"></line>
+          <line data-bone="rightFoot" x1="160" y1="314" x2="182" y2="322"></line>
+          <circle data-bone="head" cx="120" cy="30" r="19"></circle>
+        </g>
+        <text x="137" y="87">upperChest</text>
+        <text x="70" y="104">chest</text>
+        <text x="137" y="143">spine</text>
+        <text x="158" y="173">hips</text>
+      </svg>
+      <div id="boneQuickEditor" class="bone-quick-editor" aria-live="polite">
+        <div class="bone-quick-title">
+          <span id="boneQuickTitle">骨頭</span>
+          <button id="btnCloseBoneQuickEditor" type="button" class="secondary" aria-label="關閉">×</button>
+        </div>
+        <div id="boneQuickSliders"></div>
+      </div>
+      <div class="preview-controls">
+        <label class="switch-row" for="trainingOverlayEnabled">
+          顯示骨架
+          <input id="trainingOverlayEnabled" type="checkbox" checked>
+        </label>
+        <label class="skeleton-display-slider" for="trainingSkeletonViewOffsetX">
+          <span>X</span>
+          <input id="trainingSkeletonViewOffsetX" type="range" min="-2" max="2" value="0" step="0.01">
+          <output id="trainingSkeletonViewOffsetXValue">0.00</output>
+        </label>
+        <label class="skeleton-display-slider" for="trainingSkeletonViewOffsetY">
+          <span>Y</span>
+          <input id="trainingSkeletonViewOffsetY" type="range" min="-2" max="2" value="0" step="0.01">
+          <output id="trainingSkeletonViewOffsetYValue">0.00</output>
+        </label>
+        <label class="skeleton-display-slider" for="trainingSkeletonViewOffsetZ">
+          <span>Z</span>
+          <input id="trainingSkeletonViewOffsetZ" type="range" min="-2" max="2" value="0" step="0.01">
+          <output id="trainingSkeletonViewOffsetZValue">0.00</output>
+        </label>
+      </div>
+      <div class="group range-stack">
+        <h3>影格控制</h3>
+        <label for="gvhmrFrameSlider">
+          對齊影格
+          <input id="gvhmrFrameSlider" type="range" min="0" max="0" value="0" step="1">
+        </label>
+        <output id="gvhmrFrameLabel" class="readout">0 / 0 - 0.00 秒</output>
+        <div class="actions">
+          <button id="btnTrainingApplyCalibration" type="button" hidden>套用修正</button>
+          <button id="btnTrainingDeleteCurrentKeyframe" type="button" class="secondary">刪除本格校正</button>
+        </div>
+      </div>
+      <div id="trainingRecommendedKeyframes" class="group">
+        <h3>推薦校正影格</h3>
+        <p class="hint">GVHMR 完成後會列出腳接地、轉身、手腳變化大的影格。</p>
       </div>
     </section>
 
-    <!-- Right Panel: Editor -->
-    <aside class="control-panel">
-      <!-- Pose Metadata -->
-      <section class="panel-section">
-        <h2>基本欄位</h2>
-        <div class="form-group">
-          <label for="poseId">姿勢 ID (Slug)</label>
-          <input type="text" id="poseId" placeholder="例如: stand_relaxed_002" required>
-        </div>
-        <div class="form-group">
-          <label for="poseLabel">中文名稱 (Label)</label>
-          <input type="text" id="poseLabel" placeholder="例如: 自然放鬆站姿" required>
-        </div>
-        <div class="form-group">
-          <label for="poseCategory">分類 (Category)</label>
-          <select id="poseCategory">
-            <option value="standing">standing - 站立</option>
-            <option value="walking">walking - 走路</option>
-            <option value="crouching">crouching - 蹲下</option>
-            <option value="stretch">stretch - 伸展</option>
-            <option value="touch_face">touch_face - 摸臉/手勢</option>
-            <option value="breathing">breathing - 呼吸調息</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="poseModel">適用模型</label>
-          <input type="text" id="poseModel" value="AliciaSolid">
-        </div>
-      </section>
+    <section class="panel json-panel">
+      <div class="panel-title">
+        <span class="step">3</span>
+        <h2>骨頭校正</h2>
+      </div>
 
-      <!-- Skeleton Sliders -->
-      <section class="panel-section">
-        <h2>骨骼角度微調</h2>
-        <div class="form-group">
-          <label for="boneSelect">選擇骨骼 (Bone)</label>
-          <select id="boneSelect">
-            <option value="hips">hips (骨盆/位置+旋轉)</option>
-            <option value="spine">spine (脊椎)</option>
-            <option value="chest">chest (胸部)</option>
-            <option value="leftShoulder">leftShoulder (左肩膀)</option>
-            <option value="rightShoulder">rightShoulder (右肩膀)</option>
-            <option value="leftUpperArm">leftUpperArm (左上臂)</option>
-            <option value="rightUpperArm">rightUpperArm (右上臂)</option>
-            <option value="leftLowerArm">leftLowerArm (左前臂)</option>
-            <option value="rightLowerArm">rightLowerArm (右前臂)</option>
-            <option value="leftHand">leftHand (左手掌)</option>
-            <option value="rightHand">rightHand (右手掌)</option>
-            <option value="leftUpperLeg">leftUpperLeg (左大腿)</option>
-            <option value="rightUpperLeg">rightUpperLeg (右大腿)</option>
-            <option value="leftLowerLeg">leftLowerLeg (左小腿)</option>
-            <option value="rightLowerLeg">rightLowerLeg (右小腿)</option>
-            <option value="leftFoot">leftFoot (左腳踝)</option>
-            <option value="rightFoot">rightFoot (右腳踝)</option>
-          </select>
+      <div class="group" hidden>
+        <h3>預設參數</h3>
+        <div class="actions">
+          <button id="btnTrainingSaveDefaultProfile" type="button">存成預設</button>
+          <button id="btnTrainingLoadDefaultProfile" type="button" class="secondary">載入預設</button>
+          <button id="btnTrainingClearDefaultProfile" type="button" class="secondary full">清除預設</button>
         </div>
+      </div>
 
-        <label class="checkbox-row" style="margin-bottom: 14px;">
-          <input type="checkbox" id="mirrorMode" checked>
-          <span>鏡像模式 (Mirror Mode)</span>
+      <details class="group">
+        <summary>全域對齊</summary>
+        <div class="slider-row">
+          <span>縮</span>
+          <input id="trainingScale" type="range" min="0.3" max="2.5" value="1" step="0.01">
+          <output id="trainingScaleValue">1.00</output>
+        </div>
+        <div class="slider-row">
+          <span>X</span>
+          <input id="trainingOffsetX" type="range" min="-2" max="2" value="0" step="0.01">
+          <output id="trainingOffsetXValue">0.00</output>
+        </div>
+        <div class="slider-row">
+          <span>Y</span>
+          <input id="trainingOffsetY" type="range" min="-2" max="2" value="0" step="0.01">
+          <output id="trainingOffsetYValue">0.00</output>
+        </div>
+        <div class="slider-row">
+          <span>Z</span>
+          <input id="trainingOffsetZ" type="range" min="-2" max="2" value="0" step="0.01">
+          <output id="trainingOffsetZValue">0.00</output>
+        </div>
+        <div class="slider-row">
+          <span>朝向</span>
+          <input id="trainingYaw" type="range" min="-180" max="180" value="0" step="1">
+          <output id="trainingYawValue">0°</output>
+        </div>
+      </details>
+
+      <div class="group">
+        <h3>目前選取骨頭</h3>
+        <label for="trainingBoneSelect">
+          骨頭
+          <select id="trainingBoneSelect"></select>
         </label>
+        <div id="trainingBoneOffsetSliders"></div>
+      </div>
 
-        <!-- Slider list -->
-        <div id="boneSliders">
-          <!-- Rendered dynamically based on select -->
-        </div>
-
-        <div class="reset-bar">
-          <button id="btnResetBone" class="btn">重設此骨骼</button>
-          <button id="btnResetAll" class="btn">還原預設姿勢</button>
-        </div>
-      </section>
-
-      <!-- Humanization Settings -->
-      <section class="panel-section">
-        <h2>擬人化層級 <span id="lblHumanizationLevel" class="badge badge-gray">Level 2</span></h2>
-        <div class="form-group">
-          <label for="humanizationProfile">擬人化設定檔 (Profile)</label>
-          <select id="humanizationProfile">
-            <option value="alicia">alicia (預設)</option>
-            <option value="default">default (基本)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="humanizationLevel">行為複雜度 (Level)</label>
-          <select id="humanizationLevel">
-            <option value="0">0 robot (靜態/無擬人)</option>
-            <option value="1">1 assistant (呼吸 + 眨眼)</option>
-            <option value="2" selected>2 alicia (呼吸 + 眨眼 + 重心位移 + 肩頸微動)</option>
-            <option value="3">3 streamer (Level 2 + 摸臉摸髮/短手勢)</option>
-            <option value="4">4 scene_actor (Level 3 + 場景意識 + 伸展)</option>
-          </select>
-        </div>
-      </section>
-
-      <!-- Human Motion Playground -->
-      <section class="panel-section">
-        <h2>擬人化行為遊樂場 (Playground)</h2>
-        <div class="form-group">
-          <label>模擬擬人化層級 (Level 0-4)</label>
-          <div class="btn-group-row" style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
-            <button id="btnPlaygroundL0" class="btn btn-level" style="width: auto; padding: 6px 10px; font-size: 12px;" data-level="0">L0</button>
-            <button id="btnPlaygroundL1" class="btn btn-level" style="width: auto; padding: 6px 10px; font-size: 12px;" data-level="1">L1</button>
-            <button id="btnPlaygroundL2" class="btn btn-level" style="width: auto; padding: 6px 10px; font-size: 12px;" data-level="2">L2</button>
-            <button id="btnPlaygroundL3" class="btn btn-level" style="width: auto; padding: 6px 10px; font-size: 12px;" data-level="3">L3</button>
-            <button id="btnPlaygroundL4" class="btn btn-level" style="width: auto; padding: 6px 10px; font-size: 12px;" data-level="4">L4</button>
-          </div>
-        </div>
-
-        <div style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px;">
-          <div class="score-row" style="margin-bottom: 0;">
-            <span>眼睛眨眼 (Blink)</span>
-            <span id="badgePlaygroundBlink" class="badge badge-gray">Inactive</span>
-          </div>
-          <div class="score-row" style="margin-bottom: 0;">
-            <span>呼吸微動 (Breathing)</span>
-            <span id="badgePlaygroundBreathing" class="badge badge-gray">Inactive</span>
-          </div>
-          <div class="score-row" style="margin-bottom: 0;">
-            <span>重心位移 (Weight Shift)</span>
-            <span id="badgePlaygroundWeightShift" class="badge badge-gray">Inactive</span>
-          </div>
-          <div class="score-row" style="margin-bottom: 0;">
-            <span>摸臉測試 (Touch Face)</span>
-            <span id="badgePlaygroundTouchFace" class="badge badge-gray">Inactive</span>
-          </div>
-          <div class="score-row" style="margin-bottom: 0;">
-            <span>伸展測試 (Stretch)</span>
-            <span id="badgePlaygroundStretch" class="badge badge-gray">Inactive</span>
-          </div>
-        </div>
-
-        <!-- Auto Director Toggle -->
-        <div style="margin-bottom: 8px;">
-          <label class="checkbox-row" style="margin-bottom: 4px;">
-            <input type="checkbox" id="chkAutoDirector">
-            <span>啟動自動導演 (Auto Director)</span>
+      <div class="group">
+        <h3>手型</h3>
+        <div class="row">
+          <label for="trainingRightHandPose">
+            右手
+            <select id="trainingRightHandPose"></select>
+          </label>
+          <label for="trainingLeftHandPose">
+            左手
+            <select id="trainingLeftHandPose"></select>
           </label>
         </div>
-
-        <!-- Auto Director HUD Status -->
-        <div id="autoDirectorHud" style="margin-bottom: 12px; font-size: 12px; border: 1px solid var(--line); padding: 8px; border-radius: 6px; background: rgba(15, 23, 42, 0.4); display: flex; flex-direction: column; gap: 4px;">
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--muted);">狀態:</span>
-            <span id="txtAutoDirectorStatus" style="font-weight: bold; color: var(--muted);">已關閉</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--muted);">觸發資格:</span>
-            <span id="txtAutoDirectorEligible" style="font-weight: bold; color: #f87171;">Blocked</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--muted);">上次動作:</span>
-            <span id="txtAutoDirectorLastAction" style="font-family: monospace;">none</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--muted);">摸臉倒數 (Touch Face):</span>
-            <span id="txtAutoDirectorTouchFaceSec" style="font-family: monospace;">--</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--muted);">伸展倒數 (Stretch):</span>
-            <span id="txtAutoDirectorStretchSec" style="font-family: monospace;">--</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--muted);">冷卻倒數 (Cooldown):</span>
-            <span id="txtAutoDirectorCooldownSec" style="font-family: monospace;">--</span>
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-          <button id="btnTestTouchFace" class="btn" style="padding: 6px 8px; font-size: 12.5px;">觸摸臉部</button>
-          <button id="btnTestStretch" class="btn" style="padding: 6px 8px; font-size: 12.5px;">身體伸展</button>
-        </div>
-        <button id="btnStopPlayground" class="btn btn-danger" style="width: 100%; padding: 8px; font-size: 13.5px;">停止遊樂場預覽 (Stop)</button>
-      </section>
-
-      <!-- Motion Quality Tuner -->
-      <section class="panel-section">
-        <h2>Motion Quality Tuner <span id="lblMotionIntensity" class="badge badge-gray">1x</span></h2>
-        <div class="form-group">
-          <label for="motionIntensity">整體動作強度 (motionIntensity)</label>
-          <select id="motionIntensity">
-            <option value="0.5">0.5x quiet</option>
-            <option value="1" selected>1x normal</option>
-            <option value="1.5">1.5x expressive</option>
-            <option value="2">2x stage</option>
-          </select>
-        </div>
-        <div class="score-row">
-          <span>呼吸幅度</span>
-          <div>
-            <input type="range" id="breathingAmplitude" min="0" max="2" step="0.1" value="1">
-            <span id="lblBreathingAmplitude" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>重心位移</span>
-          <div>
-            <input type="range" id="weightShiftAmplitude" min="0" max="2" step="0.1" value="1">
-            <span id="lblWeightShiftAmplitude" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>肩頸放鬆</span>
-          <div>
-            <input type="range" id="shoulderRelax" min="0" max="2" step="0.1" value="1">
-            <span id="lblShoulderRelax" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>頭部漂移</span>
-          <div>
-            <input type="range" id="headDrift" min="0" max="2" step="0.1" value="1">
-            <span id="lblHeadDrift" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>手勢 easing</span>
-          <div>
-            <input type="range" id="gestureEase" min="0.5" max="2" step="0.1" value="1">
-            <span id="lblGestureEase" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>手勢時長</span>
-          <div>
-            <input type="range" id="gestureDuration" min="0.5" max="2" step="0.1" value="1">
-            <span id="lblGestureDuration" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>Idle 不對稱</span>
-          <div>
-            <input type="range" id="idleAsymmetry" min="0" max="2" step="0.1" value="1">
-            <span id="lblIdleAsymmetry" style="margin-left: 6px; font-family: monospace;">1.0</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Static QA checklist -->
-      <section class="panel-section">
-        <h2>Static QA 姿勢檢核</h2>
-        <div class="score-row">
-          <span>重心平衡度 (Balance)</span>
-          <div>
-            <input type="range" id="qaBalance" min="1" max="5" value="5">
-            <span id="lblQaBalance" style="margin-left: 6px; font-family: monospace;">5</span>
-          </div>
-        </div>
-        <div class="score-row">
-          <span>剪影辨識度 (Silhouette)</span>
-          <div>
-            <input type="range" id="qaSilhouette" min="1" max="5" value="5">
-            <span id="lblQaSilhouette" style="margin-left: 6px; font-family: monospace;">5</span>
-          </div>
-        </div>
-        <label class="checkbox-row">
-          <input type="checkbox" id="qaNoTpose" checked>
-          <span>排除原始 T-Pose (noTpose)</span>
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="qaNoArmCross" checked>
-          <span>避免雙手嚴重穿體 (noArmCrossBody)</span>
-        </label>
-      </section>
-
-      <!-- Runtime QA (placeholder) -->
-      <section class="panel-section">
-        <h2>Runtime QA 動態相容性</h2>
-        <div class="score-row">
-          <span>轉場流暢度 (Transition Score)</span>
-          <span style="font-family: monospace; font-weight: bold;">0</span>
-        </div>
-        <label class="checkbox-row" style="opacity: 0.6; pointer-events: none;">
-          <input type="checkbox" id="rtIdleCompat" checked disabled>
-          <span>Idle 動態相容性 (idleCompatibility)</span>
-        </label>
-        <label class="checkbox-row" style="opacity: 0.6; pointer-events: none;">
-          <input type="checkbox" id="rtClipCompat" checked disabled>
-          <span>短動作相容性 (clipCompatibility)</span>
-        </label>
-        <label class="checkbox-row" style="opacity: 0.6; pointer-events: none;">
-          <input type="checkbox" id="rtVrmaCompat" checked disabled>
-          <span>VRMA 混動相容性 (vrmaCompatibility)</span>
-        </label>
-        <div class="future-placeholder">
-          ⚠️ M20.1 僅作欄位規劃與呈現。動態相容性測量值將於 M20.2 實作對接。
-        </div>
-      </section>
-
-      <!-- Actions -->
-      <div style="margin-top: 10px;">
-        <button id="btnSavePose" class="btn btn-primary" style="height: 48px; font-size: 15px;">儲存姿勢資料 (Save Pose)</button>
       </div>
-    </aside>
+
+      <div class="group">
+        <h3>姿勢校正軌</h3>
+        <div id="trainingCalibrationFrameStatus" class="hint">目前影格：--</div>
+        <p class="hint">單格校正用來記住目前影格；整套 pose_json 會套用校正軌輸出完整動作。</p>
+        <div class="actions">
+          <button id="btnTrainingInferCalibration" type="button">自動姿勢推論</button>
+          <button id="btnTrainingRestoreInference" type="button" class="secondary">還原推論前</button>
+          <button id="btnTrainingCaptureKeyframe" type="button" class="secondary">儲存本格</button>
+          <button id="btnTrainingDownloadCorrectedJson" type="button">輸出整段修正版</button>
+        </div>
+        <div id="trainingCalibrationTrackList" class="group"></div>
+      </div>
+
+      <div class="group">
+        <h3>摘要</h3>
+        <div class="metric"><span>來源</span><strong id="trainingSourceSummary">--</strong></div>
+        <div class="metric"><span>GVHMR 影格</span><strong id="trainingFrameSummary">0</strong></div>
+        <div class="metric"><span>對齊影格</span><strong id="trainingKeyframeSummary">0</strong></div>
+        <div class="metric" hidden><span>預設參數</span><strong id="trainingProfileSummary">未儲存</strong></div>
+      </div>
+
+      <details class="group maintenance-group">
+        <summary>維護 / 重建</summary>
+        <p class="hint">重跑 GVHMR 會覆蓋素材庫內這筆素材的骨架與 pose_json 路徑。</p>
+        <button id="btnTrainingRunGvhmrInline" type="button" class="secondary full">重跑 GVHMR</button>
+      </details>
+
+      <div class="group" hidden>
+        <h3>校正 JSON</h3>
+        <div class="actions">
+          <button id="btnTrainingDownloadJson" type="button">匯出 JSON</button>
+          <button id="btnTrainingLoadJson" type="button" class="secondary">匯入 JSON</button>
+        </div>
+        <input id="trainingJsonInput" type="file" accept=".json,application/json" hidden>
+        <textarea id="trainingJsonOutput" spellcheck="false" readonly placeholder="校正 JSON 會顯示在這裡。"></textarea>
+        <p class="hint">保存 GVHMR → Alicia 的全域校正、骨頭偏移、對齊影格與本次動作重建資料。</p>
+      </div>
+    </section>
   </main>
+
+  <div id="gvhmrProgressModal" class="gvhmr-progress-modal" role="dialog" aria-modal="true" aria-labelledby="gvhmrProgressTitle">
+    <div class="gvhmr-progress-dialog">
+      <div class="gvhmr-progress-title">
+        <h3 id="gvhmrProgressTitle">GVHMR 轉檔進度</h3>
+        <button id="btnCloseGvhmrProgress" type="button" class="secondary">關閉</button>
+      </div>
+      <div id="gvhmrProgress" class="progress-panel" hidden>
+        <div class="progress-head">
+          <span id="gvhmrProgressLabel">等待執行</span>
+          <span id="gvhmrProgressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="gvhmrProgressBar"></div>
+        </div>
+        <div id="gvhmrProgressLog"></div>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { VrmMascot } from './js/VrmMascot.js';
-    import { AutoDirectorLite } from './js/AutoDirectorLite.js';
+    import { AliciaMotionPreviewAdapter } from './js/AliciaMotionPreviewAdapter.js';
+    import { DEFAULT_CHARACTER, getActiveModelUrl } from './js/CharacterPoolClient.js';
 
-    const CATEGORIES = ["standing", "walking", "crouching", "stretch", "touch_face", "breathing"];
-    const CATEGORY_NAMES = {
-      standing: "standing - 站立",
-      walking: "walking - 走路",
-      crouching: "crouching - 蹲下",
-      stretch: "stretch - 伸展",
-      touch_face: "touch_face - 預防摸臉",
-      breathing: "breathing - 呼吸調息"
+    const $ = (id) => document.getElementById(id);
+    const ACTIVE_VRM_MODEL_URL = getActiveModelUrl();
+    const DEFAULT_PROFILE_STORAGE_KEY = 'alicia.gvhmr.defaultProfile.v1';
+    const TRAINING_DRAFT_STORAGE_PREFIX = 'alicia.poseTraining.postDraft.v1.';
+    const ALICIA_GROUND_Y = -0.95;
+    const DEG = Math.PI / 180;
+
+    const SKELETON_JOINTS = Object.freeze([
+      'head',
+      'neck',
+      'chest',
+      'hips',
+      'leftShoulder',
+      'leftElbow',
+      'leftWrist',
+      'rightShoulder',
+      'rightElbow',
+      'rightWrist',
+      'leftKnee',
+      'leftAnkle',
+      'leftFoot',
+      'rightKnee',
+      'rightAnkle',
+      'rightFoot'
+    ]);
+
+    const SKELETON_BONES = Object.freeze([
+      ['head', 'chest'],
+      ['leftShoulder', 'chest'],
+      ['rightShoulder', 'chest'],
+      ['chest', 'hips'],
+      ['leftShoulder', 'leftElbow'],
+      ['leftElbow', 'leftWrist'],
+      ['rightShoulder', 'rightElbow'],
+      ['rightElbow', 'rightWrist'],
+      ['hips', 'leftKnee'],
+      ['leftKnee', 'leftAnkle'],
+      ['leftAnkle', 'leftFoot'],
+      ['hips', 'rightKnee'],
+      ['rightKnee', 'rightAnkle'],
+      ['rightAnkle', 'rightFoot']
+    ]);
+
+    const BONE_OFFSET_AXES = Object.freeze(['x', 'y', 'z']);
+    const BONE_PICK_ITEMS = Object.freeze([
+      { value: 'head', label: '頭部' },
+      { value: 'neck', label: '頸部' },
+      { value: 'upperChest', label: '上胸' },
+      { value: 'chest', label: '胸部' },
+      { value: 'spine', label: '脊椎' },
+      { value: 'hips', label: '臀部' },
+      { value: 'leftShoulder', label: '左肩' },
+      { value: 'leftUpperArm', label: '左上臂' },
+      { value: 'leftLowerArm', label: '左前臂' },
+      { value: 'leftHand', label: '左手' },
+      { value: 'rightShoulder', label: '右肩' },
+      { value: 'rightUpperArm', label: '右上臂' },
+      { value: 'rightLowerArm', label: '右前臂' },
+      { value: 'rightHand', label: '右手' },
+      { value: 'leftUpperLeg', label: '左大腿' },
+      { value: 'leftLowerLeg', label: '左小腿' },
+      { value: 'leftFoot', label: '左腳' },
+      { value: 'leftToes', label: '左腳趾' },
+      { value: 'rightUpperLeg', label: '右大腿' },
+      { value: 'rightLowerLeg', label: '右小腿' },
+      { value: 'rightFoot', label: '右腳' },
+      { value: 'rightToes', label: '右腳趾' }
+    ]);
+    const BONE_PICK_NAMES = Object.freeze(BONE_PICK_ITEMS.map((item) => item.value));
+    const BONE_LABELS = Object.freeze(Object.fromEntries(BONE_PICK_ITEMS.map((item) => [item.value, item.label])));
+    const BONE_PICK_SEGMENTS = Object.freeze({
+      neck: ['neck', 'head'],
+      spine: ['spine', 'chest'],
+      chest: ['chest', 'upperChest'],
+      upperChest: ['upperChest', 'neck'],
+      leftShoulder: ['leftShoulder', 'leftUpperArm'],
+      leftUpperArm: ['leftUpperArm', 'leftLowerArm'],
+      leftLowerArm: ['leftLowerArm', 'leftHand'],
+      rightShoulder: ['rightShoulder', 'rightUpperArm'],
+      rightUpperArm: ['rightUpperArm', 'rightLowerArm'],
+      rightLowerArm: ['rightLowerArm', 'rightHand'],
+      leftUpperLeg: ['leftUpperLeg', 'leftLowerLeg'],
+      leftLowerLeg: ['leftLowerLeg', 'leftFoot'],
+      leftFoot: ['leftFoot', 'leftToes'],
+      rightUpperLeg: ['rightUpperLeg', 'rightLowerLeg'],
+      rightLowerLeg: ['rightLowerLeg', 'rightFoot'],
+      rightFoot: ['rightFoot', 'rightToes']
+    });
+    const CALIBRATION_NUMERIC_FIELDS = Object.freeze(['scale', 'offsetX', 'offsetY', 'offsetZ', 'yawDegrees']);
+    const HAND_POSE_OPTIONS = Object.freeze([
+      { value: '', label: '沿用 JSON' },
+      { value: 'open', label: '開掌' },
+      { value: 'relaxed', label: '半握拳（自然）' },
+      { value: 'fist', label: '握拳' },
+      { value: 'trigger', label: '扣扳機' },
+      { value: 'peace', label: '比 YA' },
+      { value: 'thumbsUp', label: '比讚' }
+    ]);
+
+    const state = {
+      source: null,
+      currentVideoUrl: '',
+      captureRange: { startMs: 0, endMs: 0, durationMs: 0 },
+      worldMotion: null,
+      poseMotion: null,
+      frames: [],
+      keyframes: [],
+      recommendedKeyframes: [],
+      boneOffsets: {},
+      handPoseOverride: { left: '', right: '' },
+      mascot: null,
+      previewAdapter: null,
+      skeletonGroup: null,
+      jointMeshes: {},
+      boneLine: null,
+      hoverMarker: null,
+      selectedMarker: null,
+      selectedBone: '',
+      inferenceBackup: null,
+      basePosePreset: null,
+      objectUrl: null,
+      jsonRefreshTimer: 0,
+      boneOffsetApplyRaf: 0,
+      bonePickerBound: false,
+      gvhmrProgressTimer: 0
     };
 
-    const MIRROR_PAIRS = {
-      leftShoulder: "rightShoulder",
-      rightShoulder: "leftShoulder",
-      leftUpperArm: "rightUpperArm",
-      rightUpperArm: "leftUpperArm",
-      leftLowerArm: "rightLowerArm",
-      rightLowerArm: "leftLowerArm",
-      leftHand: "rightHand",
-      rightHand: "leftHand",
-      leftUpperLeg: "rightUpperLeg",
-      rightUpperLeg: "leftUpperLeg",
-      leftLowerLeg: "rightLowerLeg",
-      rightLowerLeg: "leftLowerLeg",
-      leftFoot: "rightFoot",
-      rightFoot: "leftFoot"
-    };
-    const MIRROR_INVERT_AXES = new Set(["y", "z"]);
+    function setStatus(message, tone = 'ok') {
+      $('trainingStatus').textContent = message;
+      $('trainingStatus').style.color = tone === 'error' ? 'var(--danger)' : 'var(--accent)';
+    }
 
-    const BONE_PICK_RADIUS_PX = 42;
-    const BONE_PICK_TARGETS = [
-      { bone: 'hips', label: 'hips / 骨盆', radius: 48 },
-      { bone: 'spine', label: 'spine / 脊椎', radius: 44 },
-      { bone: 'chest', label: 'chest / 胸部', radius: 50 },
-      { bone: 'leftShoulder', label: 'leftShoulder / 左肩膀', radius: 40 },
-      { bone: 'rightShoulder', label: 'rightShoulder / 右肩膀', radius: 40 },
-      { bone: 'leftUpperArm', label: 'leftUpperArm / 左上臂', radius: 38 },
-      { bone: 'rightUpperArm', label: 'rightUpperArm / 右上臂', radius: 38 },
-      { bone: 'leftLowerArm', label: 'leftLowerArm / 左前臂', radius: 38 },
-      { bone: 'rightLowerArm', label: 'rightLowerArm / 右前臂', radius: 38 },
-      { bone: 'leftHand', label: 'leftHand / 左手掌', radius: 40 },
-      { bone: 'rightHand', label: 'rightHand / 右手掌', radius: 40 },
-      { bone: 'leftUpperLeg', label: 'leftUpperLeg / 左大腿', radius: 42 },
-      { bone: 'rightUpperLeg', label: 'rightUpperLeg / 右大腿', radius: 42 },
-      { bone: 'leftLowerLeg', label: 'leftLowerLeg / 左小腿', radius: 38 },
-      { bone: 'rightLowerLeg', label: 'rightLowerLeg / 右小腿', radius: 38 },
-      { bone: 'leftFoot', label: 'leftFoot / 左腳踝', radius: 38 },
-      { bone: 'rightFoot', label: 'rightFoot / 右腳踝', radius: 38 }
-    ];
+    function assetUrl(path) {
+      if (!path) return '';
+      if (/^https?:\/\//.test(path) || path.startsWith('/')) return path;
+      return encodeURI(path).replace(/#/g, '%23');
+    }
 
-    let mascot = null;
-    let poseLibrary = {};
-    let activePoseId = null;
-    let autoDirector = null;
+    function formatRuntime(ms) {
+      const value = finiteNumber(ms);
+      return value >= 1000 ? `${(value / 1000).toFixed(1)} 秒` : `${Math.round(value)} ms`;
+    }
 
-    // Default pose preset structure
-    let currentPose = {
-      schemaVersion: 1,
-      id: "",
-      category: "standing",
-      label: "",
-      model: "AliciaSolid",
-      basePose: {
-        rotation: {},
-        position: {}
-      },
-      humanization: {
-        profile: "alicia",
-        level: 2
-      },
-      qa: {
-        balance: 5,
-        silhouette: 5,
-        noTpose: true,
-        noArmCrossBody: true
-      },
-      runtimeQa: {
-        transitionScore: 0,
-        idleCompatibility: true,
-        clipCompatibility: true,
-        vrmaCompatibility: true
-      },
-      source: {
-        type: "manual",
-        tool: "pose_training_lab"
+    function setGvhmrProgress(percent, label) {
+      const value = clamp(Math.round(finiteNumber(percent)), 0, 100);
+      $('gvhmrProgress').hidden = false;
+      $('gvhmrProgressBar').style.width = `${value}%`;
+      $('gvhmrProgressPercent').textContent = `${value}%`;
+      $('gvhmrProgressLabel').textContent = label;
+    }
+
+    function showGvhmrProgressModal() {
+      $('gvhmrProgressModal').classList.add('active');
+    }
+
+    function hideGvhmrProgressModal() {
+      $('gvhmrProgressModal').classList.remove('active');
+    }
+
+    function addGvhmrProgressLog(text, className = '') {
+      const line = document.createElement('div');
+      line.className = `log-line ${className}`.trim();
+      line.textContent = text;
+      $('gvhmrProgressLog').appendChild(line);
+      $('gvhmrProgressLog').scrollTop = $('gvhmrProgressLog').scrollHeight;
+    }
+
+    function startGvhmrProgressLog(captureRange) {
+      if (state.gvhmrProgressTimer) clearInterval(state.gvhmrProgressTimer);
+      showGvhmrProgressModal();
+      $('gvhmrProgress').hidden = false;
+      $('gvhmrProgress').classList.add('running');
+      $('gvhmrProgressLog').textContent = '';
+      setGvhmrProgress(5, '準備送出 GVHMR 任務');
+      addGvhmrProgressLog(`擷取範圍：${formatSeconds(captureRange.startMs)} - ${formatSeconds(captureRange.endMs)}`);
+      addGvhmrProgressLog(`來源影片：${state.currentVideoUrl || '--'}`);
+      const startedAt = performance.now();
+      state.gvhmrProgressTimer = setInterval(() => {
+        const elapsedSec = (performance.now() - startedAt) / 1000;
+        const percent = Math.min(94, 8 + elapsedSec * 0.85);
+        const label = elapsedSec < 8
+          ? '解析影片 / 檢查 GVHMR 資產'
+          : elapsedSec < 90
+            ? 'GVHMR World Motion 執行中'
+            : '整理輸出與套用擷取範圍';
+        setGvhmrProgress(percent, label);
+      }, 1000);
+    }
+
+    function finishGvhmrProgressLog(body) {
+      if (state.gvhmrProgressTimer) clearInterval(state.gvhmrProgressTimer);
+      state.gvhmrProgressTimer = 0;
+      $('gvhmrProgress').classList.remove('running');
+      for (const [index, step] of (body.steps || []).entries()) {
+        addGvhmrProgressLog(`${index + 1}. ${step.label}：${formatRuntime(step.runtimeMs)}`, 'done');
       }
-    };
+      setGvhmrProgress(100, '完成');
+      if (body.backupUrl) {
+        addGvhmrProgressLog(`已備份舊成果：${body.backupUrl}`, 'done');
+      }
+      addGvhmrProgressLog(`完成：${state.frames.length} 個影格 / ${formatRuntime(body.runtimeMs)}`, 'done');
+    }
 
-    // DOM Elements
-    const els = {
-      viewport: document.getElementById('viewport'),
-      labStatus: document.getElementById('labStatus'),
-      categoryContainer: document.getElementById('categoryContainer'),
-      btnCreateNew: document.getElementById('btnCreateNew'),
-      btnSavePose: document.getElementById('btnSavePose'),
-      btnResetBone: document.getElementById('btnResetBone'),
-      btnResetAll: document.getElementById('btnResetAll'),
-      poseId: document.getElementById('poseId'),
-      poseLabel: document.getElementById('poseLabel'),
-      poseCategory: document.getElementById('poseCategory'),
-      poseModel: document.getElementById('poseModel'),
-      boneSelect: document.getElementById('boneSelect'),
-      mirrorMode: document.getElementById('mirrorMode'),
-      boneSliders: document.getElementById('boneSliders'),
-      humanizationProfile: document.getElementById('humanizationProfile'),
-      humanizationLevel: document.getElementById('humanizationLevel'),
-      lblHumanizationLevel: document.getElementById('lblHumanizationLevel'),
-      qaBalance: document.getElementById('qaBalance'),
-      lblQaBalance: document.getElementById('lblQaBalance'),
-      qaSilhouette: document.getElementById('qaSilhouette'),
-      lblQaSilhouette: document.getElementById('lblQaSilhouette'),
-      qaNoTpose: document.getElementById('qaNoTpose'),
-      qaNoArmCross: document.getElementById('qaNoArmCross'),
-      playgroundLevels: [
-        document.getElementById('btnPlaygroundL0'),
-        document.getElementById('btnPlaygroundL1'),
-        document.getElementById('btnPlaygroundL2'),
-        document.getElementById('btnPlaygroundL3'),
-        document.getElementById('btnPlaygroundL4')
-      ],
-      badgePlaygroundBlink: document.getElementById('badgePlaygroundBlink'),
-      badgePlaygroundBreathing: document.getElementById('badgePlaygroundBreathing'),
-      badgePlaygroundWeightShift: document.getElementById('badgePlaygroundWeightShift'),
-      badgePlaygroundTouchFace: document.getElementById('badgePlaygroundTouchFace'),
-      badgePlaygroundStretch: document.getElementById('badgePlaygroundStretch'),
-      btnTestTouchFace: document.getElementById('btnTestTouchFace'),
-      btnTestStretch: document.getElementById('btnTestStretch'),
-      btnStopPlayground: document.getElementById('btnStopPlayground'),
-      motionIntensity: document.getElementById('motionIntensity'),
-      lblMotionIntensity: document.getElementById('lblMotionIntensity'),
-      breathingAmplitude: document.getElementById('breathingAmplitude'),
-      lblBreathingAmplitude: document.getElementById('lblBreathingAmplitude'),
-      weightShiftAmplitude: document.getElementById('weightShiftAmplitude'),
-      lblWeightShiftAmplitude: document.getElementById('lblWeightShiftAmplitude'),
-      shoulderRelax: document.getElementById('shoulderRelax'),
-      lblShoulderRelax: document.getElementById('lblShoulderRelax'),
-      headDrift: document.getElementById('headDrift'),
-      lblHeadDrift: document.getElementById('lblHeadDrift'),
-      gestureEase: document.getElementById('gestureEase'),
-      lblGestureEase: document.getElementById('lblGestureEase'),
-      gestureDuration: document.getElementById('gestureDuration'),
-      lblGestureDuration: document.getElementById('lblGestureDuration'),
-      idleAsymmetry: document.getElementById('idleAsymmetry'),
-      lblIdleAsymmetry: document.getElementById('lblIdleAsymmetry'),
-      chkAutoDirector: document.getElementById('chkAutoDirector'),
-      txtAutoDirectorStatus: document.getElementById('txtAutoDirectorStatus'),
-      txtAutoDirectorEligible: document.getElementById('txtAutoDirectorEligible'),
-      txtAutoDirectorLastAction: document.getElementById('txtAutoDirectorLastAction'),
-      txtAutoDirectorTouchFaceSec: document.getElementById('txtAutoDirectorTouchFaceSec'),
-      txtAutoDirectorStretchSec: document.getElementById('txtAutoDirectorStretchSec'),
-      txtAutoDirectorCooldownSec: document.getElementById('txtAutoDirectorCooldownSec'),
-      motionQualityInputs: [
-        document.getElementById('motionIntensity'),
-        document.getElementById('breathingAmplitude'),
-        document.getElementById('weightShiftAmplitude'),
-        document.getElementById('shoulderRelax'),
-        document.getElementById('headDrift'),
-        document.getElementById('gestureEase'),
-        document.getElementById('gestureDuration'),
-        document.getElementById('idleAsymmetry')
-      ]
-    };
+    function failGvhmrProgressLog(error) {
+      if (state.gvhmrProgressTimer) clearInterval(state.gvhmrProgressTimer);
+      state.gvhmrProgressTimer = 0;
+      $('gvhmrProgress').classList.remove('running');
+      for (const [index, step] of (error.steps || []).entries()) {
+        addGvhmrProgressLog(`${index + 1}. ${step.label}：${formatRuntime(step.runtimeMs)}`, 'done');
+      }
+      setGvhmrProgress(100, '失敗');
+      addGvhmrProgressLog(`失敗：${error.message}`, 'error');
+    }
 
-    function configurePoseLabCamera(mascotInstance) {
+    function finiteNumber(value, fallback = 0) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : fallback;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function formatSeconds(ms) {
+      return `${(finiteNumber(ms) / 1000).toFixed(2)} 秒`;
+    }
+
+    function round3(value) {
+      return Number(finiteNumber(value).toFixed(3));
+    }
+
+    function cloneJson(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function readStoredDefaultProfile() {
+      try {
+        const raw = localStorage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function currentPoseTrainingPostId() {
+      return state.source?.postId
+        || new URLSearchParams(location.search).get('postId')
+        || new URLSearchParams(location.search).get('id')
+        || '';
+    }
+
+    function currentPoseTrainingDraftKey() {
+      const postId = currentPoseTrainingPostId();
+      return postId ? `${TRAINING_DRAFT_STORAGE_PREFIX}${postId}` : '';
+    }
+
+    function updateDefaultProfileSummary() {
+      const profile = readStoredDefaultProfile();
+      $('trainingProfileSummary').textContent = profile?.updatedAt
+        ? `已儲存 ${profile.updatedAt.slice(0, 19).replace('T', ' ')}`
+        : '未儲存';
+    }
+
+    function currentVideoTimeMs() {
+      return Math.max(0, finiteNumber($('trainingVideoPreview').currentTime) * 1000);
+    }
+
+    function readCaptureRange() {
+      return {
+        startMs: finiteNumber($('trainingCaptureStartMs').value),
+        endMs: finiteNumber($('trainingCaptureEndMs').value),
+        durationMs: Math.max(0, finiteNumber($('trainingCaptureEndMs').value) - finiteNumber($('trainingCaptureStartMs').value))
+      };
+    }
+
+    function setCaptureRange(startMs, endMs) {
+      const durationMs = Math.max(0, state.captureRange.durationMs || endMs || 0);
+      const start = clamp(finiteNumber(startMs), 0, durationMs);
+      const end = clamp(Math.max(start + 100, finiteNumber(endMs, durationMs)), 0, durationMs);
+      state.captureRange = { startMs: start, endMs: end, durationMs };
+      $('trainingCaptureStartSlider').max = String(durationMs);
+      $('trainingCaptureEndSlider').max = String(durationMs);
+      $('trainingCaptureStartSlider').value = String(start);
+      $('trainingCaptureEndSlider').value = String(end);
+      $('trainingCaptureStartMs').value = String(Math.round(start));
+      $('trainingCaptureEndMs').value = String(Math.round(end));
+      $('trainingCaptureRangeLabel').textContent = `${formatSeconds(start)} - ${formatSeconds(end)}`;
+      scheduleTrainingJsonRefresh();
+      return state.captureRange;
+    }
+
+    function updateCaptureRangeFromVideo() {
+      const durationMs = Math.max(0, finiteNumber($('trainingVideoPreview').duration) * 1000);
+      state.captureRange.durationMs = durationMs;
+      setCaptureRange(0, durationMs);
+    }
+
+    function seekVideoToMs(ms) {
+      const video = $('trainingVideoPreview');
+      if (Number.isFinite(video.duration)) {
+        video.currentTime = clamp(finiteNumber(ms) / 1000, 0, video.duration);
+      }
+      syncSourceVideoOverlay(ms);
+    }
+
+    function syncSourceVideoOverlay(ms = currentVideoTimeMs()) {
+      const video = $('trainingSourceVideoOverlay');
+      if (!video?.src) return;
+      const target = finiteNumber(ms) / 1000;
+      if (Number.isFinite(video.duration) && Math.abs(video.currentTime - target) > 0.08) {
+        video.currentTime = clamp(target, 0, video.duration);
+      }
+    }
+
+    function readCalibration() {
+      return {
+        scale: finiteNumber($('trainingScale').value, 1),
+        offsetX: finiteNumber($('trainingOffsetX').value),
+        offsetY: finiteNumber($('trainingOffsetY').value),
+        offsetZ: finiteNumber($('trainingOffsetZ').value),
+        yawDegrees: finiteNumber($('trainingYaw').value)
+      };
+    }
+
+    function writeCalibration(calibration = {}) {
+      const values = {
+        scale: finiteNumber(calibration.scale, 1),
+        offsetX: finiteNumber(calibration.offsetX),
+        offsetY: finiteNumber(calibration.offsetY),
+        offsetZ: finiteNumber(calibration.offsetZ),
+        yawDegrees: finiteNumber(calibration.yawDegrees ?? calibration.yaw)
+      };
+      $('trainingScale').value = String(values.scale);
+      $('trainingOffsetX').value = String(values.offsetX);
+      $('trainingOffsetY').value = String(values.offsetY);
+      $('trainingOffsetZ').value = String(values.offsetZ);
+      $('trainingYaw').value = String(values.yawDegrees);
+      updateCalibrationLabels();
+      return values;
+    }
+
+    function updateCalibrationLabels() {
+      const c = readCalibration();
+      $('trainingScaleValue').textContent = c.scale.toFixed(2);
+      $('trainingOffsetXValue').textContent = c.offsetX.toFixed(2);
+      $('trainingOffsetYValue').textContent = c.offsetY.toFixed(2);
+      $('trainingOffsetZValue').textContent = c.offsetZ.toFixed(2);
+      $('trainingYawValue').textContent = `${Math.round(c.yawDegrees)}°`;
+    }
+
+    function readSkeletonViewOffset() {
+      return {
+        x: finiteNumber($('trainingSkeletonViewOffsetX')?.value),
+        y: finiteNumber($('trainingSkeletonViewOffsetY')?.value),
+        z: finiteNumber($('trainingSkeletonViewOffsetZ')?.value)
+      };
+    }
+
+    function updateSkeletonViewOffsetLabels() {
+      const offset = readSkeletonViewOffset();
+      $('trainingSkeletonViewOffsetXValue').textContent = offset.x.toFixed(2);
+      $('trainingSkeletonViewOffsetYValue').textContent = offset.y.toFixed(2);
+      $('trainingSkeletonViewOffsetZValue').textContent = offset.z.toFixed(2);
+    }
+
+    function worldMotionFrames(payload = state.worldMotion) {
+      return Array.isArray(payload?.frames) ? payload.frames : [];
+    }
+
+    function trainingFramesFromWorldMotion(payload, captureRange = state.captureRange) {
+      const frames = worldMotionFrames(payload)
+        .filter((frame) => frame?.landmarks)
+        .map((frame, index) => ({
+          timeMs: Math.round(Math.max(0, finiteNumber(frame.t)) * 1000),
+          frameIndex: frame.frameIndex ?? index,
+          sourceFrame: frame,
+          landmarks: cloneJson(frame.landmarks)
+        }));
+      if (!frames.length) {
+        return [];
+      }
+      const startMs = finiteNumber(captureRange.startMs, frames[0].timeMs);
+      const endMs = finiteNumber(captureRange.endMs, frames.at(-1).timeMs);
+      const ranged = frames.filter((frame) => frame.timeMs >= startMs && frame.timeMs <= endMs);
+      return ranged.length ? ranged : frames;
+    }
+
+    function nearestFrameAtMs(timeMs) {
+      if (!state.frames.length) {
+        return null;
+      }
+      const target = finiteNumber(timeMs);
+      return state.frames.reduce((nearest, frame) => (
+        Math.abs(frame.timeMs - target) < Math.abs(nearest.timeMs - target) ? frame : nearest
+      ), state.frames[0]);
+    }
+
+    function frameBySlider() {
+      return state.frames[finiteNumber($('gvhmrFrameSlider').value)] || state.frames[0] || null;
+    }
+
+    function updateFrameSlider(index = 0) {
+      const max = Math.max(0, state.frames.length - 1);
+      const safeIndex = clamp(Math.round(finiteNumber(index)), 0, max);
+      $('gvhmrFrameSlider').max = String(max);
+      $('gvhmrFrameSlider').value = String(safeIndex);
+      const frame = state.frames[safeIndex];
+      $('gvhmrFrameLabel').textContent = frame
+        ? `${safeIndex} / ${max} - ${formatSeconds(frame.timeMs)}`
+        : '0 / 0 - 0.00 秒';
+      $('trainingFrameSummary').textContent = String(state.frames.length);
+      renderCalibrationTrack();
+      updateWorkbenchStatus(frame);
+    }
+
+    function updateWorkbenchStatus(frame = frameBySlider()) {
+      const isPoseDbMode = document.body.classList.contains('pose-db-mode') ||
+        document.documentElement.classList.contains('pose-db-mode');
+      if (!isPoseDbMode) return;
+      const postId = state.source?.postId ? `素材 #${state.source.postId}` : '素材';
+      const frameText = frame ? `frame ${frame.frameIndex ?? $('gvhmrFrameSlider').value} / ${formatSeconds(frame.timeMs)}` : 'frame -- / 0.00 秒';
+      const calibrated = findCalibrationNeighbors(frame).exact ? '已校正' : '未校正';
+      setStatus(`${postId} / ${frameText} / ${calibrated}`);
+    }
+
+    function buildGvhmrSkeletonOverlay() {
+      if (state.skeletonGroup) {
+        return state.skeletonGroup;
+      }
+      const group = new THREE.Group();
+      group.name = 'poseTrainingGvhmrSkeleton';
+
+      const jointGeo = new THREE.SphereGeometry(0.022, 12, 12);
+      const jointMat = new THREE.MeshBasicMaterial({
+        color: 0xf0c86a,
+        depthTest: false,
+        transparent: true,
+        opacity: 0.96
+      });
+      for (const jointName of SKELETON_JOINTS) {
+        const mesh = new THREE.Mesh(jointGeo, jointMat);
+        mesh.name = `gvhmr_${jointName}`;
+        mesh.renderOrder = 1000;
+        group.add(mesh);
+        state.jointMeshes[jointName] = mesh;
+      }
+
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SKELETON_BONES.length * 6), 3));
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0xcbd5e1,
+        depthTest: false,
+        transparent: true,
+        opacity: 0.9
+      });
+      state.boneLine = new THREE.LineSegments(lineGeo, lineMat);
+      state.boneLine.renderOrder = 999;
+      group.add(state.boneLine);
+      state.skeletonGroup = group;
+      return group;
+    }
+
+    function configureTrainingCamera(mascotInstance) {
       const context = mascotInstance?.getSceneContext?.();
       const camera = context?.camera;
       const controls = context?.controls;
-      if (!camera) return;
-
-      camera.fov = 32;
-      camera.position.set(0, 0.48, 7.2);
+      if (!camera) {
+        return;
+      }
+      camera.fov = 30;
+      camera.position.set(0, 0.35, 5.6);
       camera.updateProjectionMatrix?.();
-
       if (controls) {
-        controls.target.set(0, -0.36, 0);
+        controls.target.set(0, -0.42, 0);
         controls.minDistance = Math.max(controls.minDistance ?? 2.2, 2.2);
-        controls.maxDistance = Math.max(controls.maxDistance ?? 10, 10);
+        controls.maxDistance = Math.max(controls.maxDistance ?? 9, 9);
         controls.update?.();
       } else {
-        camera.lookAt?.(0, -0.36, 0);
+        camera.lookAt?.(0, -0.42, 0);
       }
     }
 
-    function getBonePickCanvas() {
-      const context = mascot?.getSceneContext?.();
-      return context?.renderer?.domElement || els.viewport.querySelector('canvas');
-    }
-
-    function projectBonePickTarget(target, context, rect) {
-      const camera = context?.camera;
-      const boneNode = mascot?._getBoneNode?.(target.bone);
-      if (!camera || !boneNode || !rect?.width || !rect?.height) return null;
-
-      const worldPosition = new THREE.Vector3();
-      boneNode.getWorldPosition(worldPosition);
-      const projected = worldPosition.clone().project(camera);
-      if (projected.z < -1 || projected.z > 1) return null;
-
-      return {
-        bone: target.bone,
-        label: target.label || target.bone,
-        radius: target.radius || BONE_PICK_RADIUS_PX,
-        x: (projected.x * 0.5 + 0.5) * rect.width,
-        y: (-projected.y * 0.5 + 0.5) * rect.height
-      };
-    }
-
-    function findNearestBonePickTarget(event) {
-      if (!mascot?.isLoaded) return null;
-
-      const context = mascot.getSceneContext?.();
-      const canvas = getBonePickCanvas();
-      if (!context?.camera || !canvas) return null;
-
-      const rect = canvas.getBoundingClientRect();
-      const pointerX = event.clientX - rect.left;
-      const pointerY = event.clientY - rect.top;
-      let nearest = null;
-
-      for (const target of BONE_PICK_TARGETS) {
-        const projected = projectBonePickTarget(target, context, rect);
-        if (!projected) continue;
-
-        const distance = Math.hypot(pointerX - projected.x, pointerY - projected.y);
-        if (distance > projected.radius) continue;
-
-        if (!nearest || distance < nearest.distance) {
-          nearest = { ...projected, distance };
-        }
+    function placeAliciaOnGround(mascotInstance) {
+      const root = mascotInstance?.getSceneContext?.()?.vrmRoot;
+      if (!root) {
+        return;
       }
-
-      return nearest;
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      if (Number.isFinite(box.min.y)) {
+        root.position.y += ALICIA_GROUND_Y - box.min.y;
+      }
     }
 
-    function selectBoneFromViewportClick(event) {
-      const picked = findNearestBonePickTarget(event);
-      if (!picked) return false;
+    function getHumanoidBoneNode(vrm, boneName) {
+      const h = vrm?.humanoid;
+      if (!h) {
+        return null;
+      }
+      try {
+        return h.getNormalizedBoneNode?.(boneName) ?? h.getBoneNode?.(boneName) ?? null;
+      } catch {
+        return null;
+      }
+    }
 
-      els.boneSelect.value = picked.bone;
-      renderBoneSliders();
-      setStatus(`已選擇骨骼: ${picked.label}`);
-      event.preventDefault();
+    function renderTrainingBoneSelect() {
+      const select = $('trainingBoneSelect');
+      const current = select.value;
+      select.innerHTML = '';
+      BONE_PICK_ITEMS.forEach((item, index) => {
+        const option = document.createElement('option');
+        option.value = item.value;
+        option.textContent = `${index + 1}. ${item.label} ${item.value}`;
+        select.appendChild(option);
+      });
+      if (BONE_PICK_NAMES.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function selectTrainingBone(boneName) {
+      const select = $('trainingBoneSelect');
+      if (!select || !boneName || ![...select.options].some((option) => option.value === boneName)) {
+        return false;
+      }
+      select.value = boneName;
+      state.selectedBone = boneName;
+      renderBoneOffsetSliders();
+      renderBoneQuickEditor();
+      updateBoneMapActive();
+      updateSelectedBoneMarker();
+      setStatus(`已切換到 ${BONE_LABELS[boneName] || boneName}。`);
       return true;
     }
 
-    function bindViewportBonePicking() {
-      const canvas = getBonePickCanvas();
-      if (!canvas || canvas.dataset.poseBonePicking === '1') return;
-
-      canvas.dataset.poseBonePicking = '1';
-      canvas.title = '點 Alicia 身體部位即可選擇對應骨骼';
-      canvas.addEventListener('click', selectBoneFromViewportClick);
-    }
-
-    // Initialize 3D Mascot
-    async function initMascot() {
-      try {
-        mascot = new VrmMascot(els.viewport, { orbitControls: true, grid: true });
-        await mascot.load('models/mascot.vrm');
-        configurePoseLabCamera(mascot);
-        bindViewportBonePicking();
-        setStatus('吉祥物載入完成');
-        // Initial setup of bone sliders
-        renderBoneSliders();
-      } catch (err) {
-        console.error("Failed to load VRM model:", err);
-        setStatus('模型載入失敗');
-      }
-    }
-
-    function setStatus(text) {
-      els.labStatus.textContent = text;
-    }
-
-    // Category tree UI
-    function renderCategoryTree() {
-      els.categoryContainer.innerHTML = CATEGORIES.map(cat => {
-        const catPoses = Object.values(poseLibrary).filter(p => p.category === cat);
-        const count = catPoses.length;
-        return `
-          <div class="category-group" id="group_${cat}">
-            <div class="category-header chevron" onclick="document.getElementById('list_${cat}').classList.toggle('show'); document.getElementById('group_${cat}').classList.toggle('collapsed')">
-              <span>${CATEGORY_NAMES[cat] || cat} (${count})</span>
-            </div>
-            <ul id="list_${cat}" class="category-list collapse-content show">
-              ${catPoses.map(pose => `
-                <li class="pose-item ${pose.id === activePoseId ? 'active' : ''}" data-pose-id="${pose.id}">
-                  <span>${pose.label}</span>
-                  <small style="color: var(--muted); font-size:11px;">${pose.id}</small>
-                </li>
-              `).join('')}
-              ${count === 0 ? '<li style="padding: 8px 16px; font-size: 12px; color: var(--muted); font-style: italic;">無姿勢</li>' : ''}
-            </ul>
-          </div>
-        `;
-      }).join('');
-
-      // Add click listeners to pose items
-      document.querySelectorAll('.pose-item').forEach(item => {
-        item.addEventListener('click', () => {
-          const poseId = item.dataset.poseId;
-          loadPoseFromServer(poseId);
-        });
+    function updateBoneMapActive() {
+      const selected = state.selectedBone || $('trainingBoneSelect')?.value || '';
+      document.querySelectorAll('#trainingBoneMap [data-bone]').forEach((item) => {
+        item.classList.toggle('active', item.dataset.bone === selected);
       });
     }
 
-    // Fetch library manifest
-    async function loadPoseLibrary() {
-      try {
-        const res = await fetch('/api/pose-library');
-        const data = await res.json();
-        if (data.ok && data.manifest) {
-          poseLibrary = data.manifest.poses || {};
-          renderCategoryTree();
+    function markerMesh(color, radius) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 18, 18),
+        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.82 })
+      );
+      mesh.renderOrder = 1600;
+      mesh.visible = false;
+      return mesh;
+    }
+
+    function ensureBoneMarkers() {
+      const context = state.mascot?.getSceneContext?.();
+      if (!state.mascot || !context?.scene) return;
+      if (!state.hoverMarker) {
+        state.hoverMarker = markerMesh(0x9ee493, 0.045);
+        state.mascot.addSceneObject(state.hoverMarker);
+      }
+      if (!state.selectedMarker) {
+        state.selectedMarker = markerMesh(0xf0c86a, 0.06);
+        state.mascot.addSceneObject(state.selectedMarker);
+      }
+    }
+
+    function nodeWorldPosition(vrm, boneName) {
+      const node = getHumanoidBoneNode(vrm, boneName);
+      if (!node) return null;
+      const point = new THREE.Vector3();
+      node.getWorldPosition(point);
+      return point;
+    }
+
+    function pointSegmentDistanceSquared(point, start, end) {
+      const segment = end.clone().sub(start);
+      const lengthSq = segment.lengthSq();
+      if (lengthSq <= 0.000001) return point.distanceToSquared(start);
+      const ratio = clamp(point.clone().sub(start).dot(segment) / lengthSq, 0, 1);
+      return point.distanceToSquared(start.clone().add(segment.multiplyScalar(ratio)));
+    }
+
+    function bonePickTarget(vrm, boneName) {
+      const segment = BONE_PICK_SEGMENTS[boneName];
+      if (segment) {
+        const start = nodeWorldPosition(vrm, segment[0]);
+        const end = nodeWorldPosition(vrm, segment[1]);
+        if (start && end) {
+          return {
+            boneName,
+            point: start.clone().lerp(end, 0.5),
+            start,
+            end
+          };
         }
-      } catch (err) {
-        console.error("Failed to load pose library:", err);
       }
+      const point = nodeWorldPosition(vrm, boneName);
+      return point ? { boneName, point, start: null, end: null } : null;
     }
 
-    // Load full pose JSON from server
-    async function loadPoseFromServer(poseId) {
-      const poseMeta = poseLibrary[poseId];
-      if (!poseMeta || !poseMeta.path) return;
+    function boneWorldPosition(boneName) {
+      const context = state.mascot?.getSceneContext?.();
+      return bonePickTarget(context?.vrm, boneName)?.point || null;
+    }
 
-      try {
-        setStatus(`讀取 ${poseId}...`);
-        const res = await fetch(`/${poseMeta.path}`);
-        const pose = await res.json();
-
-        activePoseId = poseId;
-        currentPose = pose;
-
-        // Apply to mascot
-        if (mascot && mascot.motion) {
-          mascot.motion.loadPosePreset(currentPose);
+    function pickNearestAliciaBone(hitPoint) {
+      const context = state.mascot?.getSceneContext?.();
+      const vrm = context?.vrm;
+      let best = null;
+      for (const boneName of BONE_PICK_NAMES) {
+        const target = bonePickTarget(vrm, boneName);
+        if (!target) continue;
+        const distance = target.start && target.end
+          ? pointSegmentDistanceSquared(hitPoint, target.start, target.end)
+          : target.point.distanceToSquared(hitPoint);
+        if (!best || distance < best.distance) {
+          best = { boneName, distance };
         }
+      }
+      return best?.boneName || null;
+    }
 
-        // Update UI fields
-        els.poseId.value = pose.id;
-        els.poseId.disabled = true; // Disable ID editing for existing approved poses
-        els.poseLabel.value = pose.label;
-        els.poseCategory.value = pose.category;
-        els.poseModel.value = pose.model || "AliciaSolid";
+    function moveMarkerToBone(marker, boneName) {
+      const point = boneWorldPosition(boneName);
+      if (!marker || !point) {
+        if (marker) marker.visible = false;
+        return false;
+      }
+      marker.position.copy(point);
+      marker.visible = true;
+      return true;
+    }
 
-        els.humanizationProfile.value = pose.humanization?.profile || "alicia";
-        els.humanizationLevel.value = String(pose.humanization?.level ?? 2);
-        updateHumanizationLevelLabel(pose.humanization?.level ?? 2);
-
-        els.qaBalance.value = String(pose.qa?.balance ?? 5);
-        els.lblQaBalance.textContent = pose.qa?.balance ?? 5;
-        els.qaSilhouette.value = String(pose.qa?.silhouette ?? 5);
-        els.lblQaSilhouette.textContent = pose.qa?.silhouette ?? 5;
-        els.qaNoTpose.checked = !!pose.qa?.noTpose;
-        els.qaNoArmCross.checked = !!pose.qa?.noArmCrossBody;
-
-        renderCategoryTree();
-        renderBoneSliders();
-        setStatus(`姿勢 ${pose.label} 載入完成`);
-      } catch (err) {
-        console.error("Failed to load pose:", err);
-        setStatus(`姿勢載入失敗`);
+    function updateSelectedBoneMarker(options = {}) {
+      ensureBoneMarkers();
+      moveMarkerToBone(state.selectedMarker, state.selectedBone);
+      if (!options.keepQuickEditorPosition) {
+        positionBoneQuickEditor();
       }
     }
 
-    function updateHumanizationLevelLabel(level) {
-      const labels = ["0 robot", "1 assistant", "2 alicia", "3 streamer", "4 scene_actor"];
-      els.lblHumanizationLevel.textContent = labels[level] || `Level ${level}`;
-    }
-
-    // Render Bone sliders
-    function renderBoneSliders() {
-      const selectedBone = els.boneSelect.value;
-      const isPosition = selectedBone === 'hips'; // Position editing only for hips
-      const preset = mascot ? mascot.motion.getPosePreset() : currentPose;
-
-      const rotation = preset.basePose?.rotation?.[selectedBone] || { x: 0, y: 0, z: 0 };
-      const position = preset.basePose?.position?.[selectedBone] || { x: 0, y: 0, z: 0 };
-
-      let html = '';
-
-      // If hips, display position controls first
-      if (isPosition) {
-        html += `
-          <div style="font-size:12.5px; font-weight:600; margin-bottom:8px; color:var(--muted);">位置 (Position - 米)</div>
-          ${['x', 'y', 'z'].map(axis => {
-            const val = Number(position[axis] || 0);
-            return `
-              <label class="slider-row">
-                <span class="axis">${axis.toUpperCase()}</span>
-                <input type="range" class="bone-pos-slider" data-axis="${axis}" min="-1" max="1" step="0.001" value="${val}">
-                <span class="val">${val.toFixed(3)}m</span>
-              </label>
-            `;
-          }).join('')}
-          <div style="font-size:12.5px; font-weight:600; margin-top:12px; margin-bottom:8px; color:var(--muted);">旋轉 (Rotation - 度)</div>
-        `;
-      }
-
-      // Display rotation controls
-      html += ['x', 'y', 'z'].map(axis => {
-        const val = Number(rotation[axis] || 0);
-        return `
-          <label class="slider-row">
-            <span class="axis">${axis.toUpperCase()}</span>
-            <input type="range" class="bone-rot-slider" data-axis="${axis}" min="-180" max="180" step="1" value="${val}">
-            <span class="val">${val.toFixed(0)}°</span>
-          </label>
-        `;
-      }).join('');
-
-      els.boneSliders.innerHTML = html;
-
-      // Bind slide events
-      els.boneSliders.querySelectorAll('.bone-rot-slider').forEach(slider => {
-        slider.addEventListener('input', (e) => {
-          const axis = e.target.dataset.axis;
-          const deg = Number(e.target.value);
-          e.target.nextElementSibling.textContent = `${deg.toFixed(0)}°`;
-
-          if (mascot && mascot.motion) {
-            mascot.motion.setBasePoseRotation(selectedBone, axis, deg);
-
-            // Mirror
-            if (els.mirrorMode.checked) {
-              const mirrorBone = MIRROR_PAIRS[selectedBone];
-              if (mirrorBone) {
-                const mirroredVal = MIRROR_INVERT_AXES.has(axis) ? -deg : deg;
-                mascot.motion.setBasePoseRotation(mirrorBone, axis, mirroredVal);
-              }
-            }
-            // Update preset values
-            currentPose.basePose = mascot.motion.getPosePreset().basePose;
-          }
-          setStatus('姿勢已編輯');
-        });
-      });
-
-      els.boneSliders.querySelectorAll('.bone-pos-slider').forEach(slider => {
-        slider.addEventListener('input', (e) => {
-          const axis = e.target.dataset.axis;
-          const m = Number(e.target.value);
-          e.target.nextElementSibling.textContent = `${m.toFixed(3)}m`;
-
-          if (mascot && mascot.motion) {
-            mascot.motion.setBasePosePosition(selectedBone, axis, m);
-            // Update preset values
-            currentPose.basePose = mascot.motion.getPosePreset().basePose;
-          }
-          setStatus('姿勢已編輯');
-        });
-      });
-    }
-
-    // Save Pose entry to server
-    async function savePoseToServer() {
-      const poseId = els.poseId.value.trim();
-      const label = els.poseLabel.value.trim();
-      const category = els.poseCategory.value;
-      const model = els.poseModel.value.trim() || "AliciaSolid";
-
-      if (!poseId || !label) {
-        alert("請填寫姿勢 ID 與中文名稱！");
+    function renderBoneQuickEditor(options = {}) {
+      const bone = state.selectedBone || $('trainingBoneSelect').value;
+      const editor = $('boneQuickEditor');
+      if (!bone || !BONE_PICK_NAMES.includes(bone)) {
+        editor.classList.remove('visible');
         return;
       }
-
-      // Sync latest preset from mascot
-      if (mascot && mascot.motion) {
-        currentPose.basePose = mascot.motion.getPosePreset().basePose;
-      }
-
-      currentPose.id = poseId;
-      currentPose.label = label;
-      currentPose.category = category;
-      currentPose.model = model;
-      currentPose.humanization = {
-        profile: els.humanizationProfile.value,
-        level: Number(els.humanizationLevel.value)
-      };
-      currentPose.qa = {
-        balance: Number(els.qaBalance.value),
-        silhouette: Number(els.qaSilhouette.value),
-        noTpose: els.qaNoTpose.checked,
-        noArmCrossBody: els.qaNoArmCross.checked
-      };
-
-      try {
-        setStatus('儲存中...');
-        const res = await fetch('/api/pose-library', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pose: currentPose })
+      state.selectedBone = bone;
+      const offsets = state.boneOffsets[bone] || { x: 0, y: 0, z: 0 };
+      const handSide = handSideFromBone(bone);
+      const handShapeHtml = handSide ? `
+        <label class="bone-quick-select">
+          形狀
+          <select id="boneQuickHandPose">
+            ${HAND_POSE_OPTIONS.map((option) => `
+              <option value="${option.value}" ${state.handPoseOverride[handSide] === option.value ? 'selected' : ''}>${option.label}</option>
+            `).join('')}
+          </select>
+        </label>
+      ` : '';
+      $('boneQuickTitle').textContent = `${BONE_LABELS[bone] || bone} ${bone}`;
+      $('boneQuickSliders').innerHTML = BONE_OFFSET_AXES.map((axis) => `
+        <div class="bone-mini-slider">
+          <span>${axis.toUpperCase()}</span>
+          <input class="bone-quick-slider" data-axis="${axis}" type="range" min="-180" max="180" value="${finiteNumber(offsets[axis])}" step="1">
+          <output>${Math.round(finiteNumber(offsets[axis]))}°</output>
+        </div>
+      `).join('') + handShapeHtml;
+      $('boneQuickSliders').querySelectorAll('.bone-quick-slider').forEach((slider) => {
+        slider.addEventListener('input', () => {
+          const axis = slider.dataset.axis;
+          state.boneOffsets[bone] = {
+            ...(state.boneOffsets[bone] || { x: 0, y: 0, z: 0 }),
+            [axis]: finiteNumber(slider.value)
+          };
+          slider.nextElementSibling.textContent = `${Math.round(finiteNumber(slider.value))}°`;
+          scheduleBoneOffsetApply({ keepQuickEditorPosition: true });
+          scheduleTrainingJsonRefresh();
         });
-        const data = await res.json();
-
-        if (data.ok) {
-          poseLibrary = data.manifest.poses || {};
-          activePoseId = poseId;
-          els.poseId.disabled = true; // Disable editing ID once saved
-          renderCategoryTree();
-          setStatus(`姿勢 ${label} 儲存完成！`);
-        } else {
-          alert(`儲存失敗: ${data.error}`);
-          setStatus('儲存失敗');
-        }
-      } catch (err) {
-        console.error("Failed to save pose:", err);
-        setStatus('儲存連線失敗');
+        slider.addEventListener('change', () => {
+          renderBoneOffsetSliders({ keepQuickEditorPosition: true });
+          applyTrainingCalibration({ keepQuickEditorPosition: true });
+        });
+      });
+      const handSelect = $('boneQuickHandPose');
+      if (handSelect && handSide) {
+        handSelect.addEventListener('change', (event) => {
+          setTrainingHandPoseOverride({
+            ...state.handPoseOverride,
+            [handSide]: event.target.value
+          });
+          renderBoneQuickEditor({ keepPosition: true });
+          applyTrainingCalibration({ refreshJson: false, keepQuickEditorPosition: true });
+          scheduleTrainingJsonRefresh();
+        });
+      }
+      editor.classList.add('visible');
+      if (!options.keepPosition) {
+        positionBoneQuickEditor();
       }
     }
 
-    // Create New Pose
-    function createNewPose() {
-      activePoseId = null;
-      currentPose = {
+    function positionBoneQuickEditor() {
+      const editor = $('boneQuickEditor');
+      const point = boneWorldPosition(state.selectedBone);
+      const context = state.mascot?.getSceneContext?.();
+      const camera = context?.camera;
+      const preview = $('aliciaPreview');
+      if (!editor.classList.contains('visible') || !point || !camera) return;
+      const projected = point.clone().project(camera);
+      const width = preview.clientWidth;
+      const height = preview.clientHeight;
+      const screenX = preview.offsetLeft + ((projected.x + 1) / 2) * width;
+      const screenY = preview.offsetTop + ((-projected.y + 1) / 2) * height;
+      const safeGap = 96;
+      const rightX = screenX + safeGap;
+      const leftX = screenX - editor.offsetWidth - safeGap;
+      const maxX = preview.offsetLeft + width - editor.offsetWidth - 10;
+      const x = rightX <= maxX ? rightX : leftX;
+      const y = screenY - editor.offsetHeight - 36;
+      editor.style.left = `${clamp(x, 10, Math.max(10, maxX))}px`;
+      editor.style.top = `${clamp(y, 52, Math.max(52, preview.offsetTop + height - editor.offsetHeight - 10))}px`;
+    }
+
+    function bindAliciaBonePicker() {
+      if (state.bonePickerBound) {
+        return;
+      }
+      const context = state.mascot?.getSceneContext?.();
+      const canvas = context?.renderer?.domElement;
+      const vrmRoot = context?.vrmRoot;
+      const camera = context?.camera;
+      if (!canvas || !vrmRoot || !camera) {
+        return;
+      }
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const pickBoneFromEvent = (event) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObject(vrmRoot, true).filter((hit) => hit.object?.isMesh);
+        return hits.length ? pickNearestAliciaBone(hits[0].point) : '';
+      };
+      canvas.style.cursor = 'pointer';
+      ensureBoneMarkers();
+      canvas.addEventListener('mousemove', (event) => {
+        const boneName = pickBoneFromEvent(event);
+        if (boneName) {
+          moveMarkerToBone(state.hoverMarker, boneName);
+          canvas.title = `${BONE_LABELS[boneName] || boneName} ${boneName}`;
+        } else if (state.hoverMarker) {
+          state.hoverMarker.visible = false;
+          canvas.title = '';
+        }
+        positionBoneQuickEditor();
+      });
+      canvas.addEventListener('mouseleave', () => {
+        if (state.hoverMarker) state.hoverMarker.visible = false;
+        canvas.title = '';
+      });
+      canvas.addEventListener('click', (event) => {
+        const boneName = pickBoneFromEvent(event);
+        selectTrainingBone(boneName);
+      });
+      state.bonePickerBound = true;
+    }
+
+    function ensureSkeletonOverlayAttached() {
+      if (!state.mascot) {
+        return;
+      }
+      const group = buildGvhmrSkeletonOverlay();
+      if (!group.parent) {
+        state.mascot.addSceneObject(group);
+      }
+    }
+
+    function removeSkeletonOverlay() {
+      if (state.mascot && state.skeletonGroup?.parent) {
+        state.mascot.removeSceneObject(state.skeletonGroup);
+      }
+    }
+
+    function updateSkeletonOverlayTransform() {
+      const group = state.skeletonGroup;
+      if (!group) {
+        return;
+      }
+      const c = readCalibration();
+      const displayOffset = readSkeletonViewOffset();
+      group.visible = $('trainingOverlayEnabled').checked && state.frames.length > 0;
+      group.scale.set(c.scale, c.scale, c.scale);
+      group.position.set(
+        c.offsetX + displayOffset.x,
+        c.offsetY + displayOffset.y,
+        c.offsetZ + displayOffset.z
+      );
+      group.rotation.y = c.yawDegrees * DEG;
+    }
+
+    function updateSkeletonOverlayFrame(frame = frameBySlider()) {
+      if (!state.mascot || !frame) {
+        return;
+      }
+      ensureSkeletonOverlayAttached();
+      const landmarks = frame.landmarks || {};
+      for (const jointName of SKELETON_JOINTS) {
+        const mesh = state.jointMeshes[jointName];
+        const point = landmarks[jointName];
+        if (!mesh) {
+          continue;
+        }
+        if (!point) {
+          mesh.visible = false;
+          continue;
+        }
+        mesh.visible = true;
+        mesh.position.set(finiteNumber(point.x), finiteNumber(point.y), finiteNumber(point.z));
+      }
+
+      const attr = state.boneLine?.geometry?.getAttribute('position');
+      if (attr) {
+        SKELETON_BONES.forEach(([fromName, toName], index) => {
+          const from = landmarks[fromName] || {};
+          const to = landmarks[toName] || {};
+          attr.setXYZ(index * 2, finiteNumber(from.x), finiteNumber(from.y), finiteNumber(from.z));
+          attr.setXYZ(index * 2 + 1, finiteNumber(to.x), finiteNumber(to.y), finiteNumber(to.z));
+        });
+        attr.needsUpdate = true;
+        state.boneLine.geometry.computeBoundingSphere();
+      }
+      updateSkeletonOverlayTransform();
+    }
+
+    function renderBoneOffsetSliders(options = {}) {
+      const bone = $('trainingBoneSelect').value;
+      state.selectedBone = bone;
+      const offsets = state.boneOffsets[bone] || { x: 0, y: 0, z: 0 };
+      $('trainingBoneOffsetSliders').innerHTML = BONE_OFFSET_AXES.map((axis) => `
+        <div class="slider-row">
+          <span>${axis.toUpperCase()}</span>
+          <input class="bone-offset-slider" data-axis="${axis}" type="range" min="-180" max="180" value="${finiteNumber(offsets[axis])}" step="1">
+          <output>${Math.round(finiteNumber(offsets[axis]))}°</output>
+        </div>
+      `).join('');
+
+      $('trainingBoneOffsetSliders').querySelectorAll('.bone-offset-slider').forEach((slider) => {
+        slider.addEventListener('input', () => {
+          const axis = slider.dataset.axis;
+          state.boneOffsets[bone] = {
+            ...(state.boneOffsets[bone] || { x: 0, y: 0, z: 0 }),
+            [axis]: finiteNumber(slider.value)
+          };
+          slider.nextElementSibling.textContent = `${Math.round(finiteNumber(slider.value))}°`;
+          renderBoneQuickEditor({ keepPosition: true });
+          scheduleBoneOffsetApply({ keepQuickEditorPosition: true });
+          scheduleTrainingJsonRefresh();
+        });
+        slider.addEventListener('change', () => applyTrainingCalibration({ keepQuickEditorPosition: true }));
+      });
+      updateSelectedBoneMarker({ keepQuickEditorPosition: options.keepQuickEditorPosition });
+    }
+
+    function scheduleBoneOffsetApply(options = {}) {
+      if (state.boneOffsetApplyRaf) {
+        return;
+      }
+      state.boneOffsetApplyRaf = requestAnimationFrame(() => {
+        state.boneOffsetApplyRaf = 0;
+        applyTrainingCalibration({ refreshJson: false, keepQuickEditorPosition: options.keepQuickEditorPosition });
+      });
+    }
+
+    function normalizeTrainingHandPoseOverride(input = {}) {
+      const valid = new Set(HAND_POSE_OPTIONS.map((option) => option.value));
+      const normalized = { left: '', right: '' };
+      for (const side of ['left', 'right']) {
+        const raw = input?.[side];
+        const value = typeof raw === 'string' ? raw : raw?.gesture;
+        normalized[side] = valid.has(value) ? value : '';
+      }
+      return normalized;
+    }
+
+    function handSideFromBone(boneName = '') {
+      if (boneName === 'leftHand') return 'left';
+      if (boneName === 'rightHand') return 'right';
+      return '';
+    }
+
+    function buildTrainingHandPoseOverride() {
+      const output = {};
+      for (const side of ['left', 'right']) {
+        const gesture = state.handPoseOverride?.[side] || '';
+        if (gesture) {
+          output[side] = { gesture };
+        }
+      }
+      return output;
+    }
+
+    function setTrainingHandPoseOverride(input = {}) {
+      state.handPoseOverride = normalizeTrainingHandPoseOverride(input);
+      const left = $('trainingLeftHandPose');
+      const right = $('trainingRightHandPose');
+      if (left) left.value = state.handPoseOverride.left;
+      if (right) right.value = state.handPoseOverride.right;
+    }
+
+    function renderHandPoseControls() {
+      const html = HAND_POSE_OPTIONS
+        .map((option) => `<option value="${option.value}">${option.label}</option>`)
+        .join('');
+      $('trainingLeftHandPose').innerHTML = html;
+      $('trainingRightHandPose').innerHTML = html;
+      setTrainingHandPoseOverride(state.handPoseOverride);
+    }
+
+    function loadBoneOffsetsIntoMascot() {
+      if (!state.mascot?.motion) {
+        return;
+      }
+      state.mascot.motion.loadPosePreset({
         schemaVersion: 1,
-        id: "",
-        category: "standing",
-        label: "",
-        model: "AliciaSolid",
         basePose: {
-          rotation: {},
+          rotation: cloneJson(state.boneOffsets),
           position: {}
         },
-        humanization: {
-          profile: "alicia",
-          level: 2
-        },
-        qa: {
-          balance: 5,
-          silhouette: 5,
-          noTpose: true,
-          noArmCrossBody: true
-        },
-        runtimeQa: {
-          transitionScore: 0,
-          idleCompatibility: true,
-          clipCompatibility: true,
-          vrmaCompatibility: true
-        },
         source: {
-          type: "manual",
-          tool: "pose_training_lab"
+          type: 'gvhmr_alicia_profile_v1',
+          tool: 'pose_training_lab'
         }
-      };
-
-      // Reset UI fields
-      els.poseId.value = "";
-      els.poseId.disabled = false;
-      els.poseLabel.value = "";
-      els.poseCategory.value = "standing";
-      els.poseModel.value = "AliciaSolid";
-
-      els.humanizationProfile.value = "alicia";
-      els.humanizationLevel.value = "2";
-      updateHumanizationLevelLabel(2);
-
-      els.qaBalance.value = "5";
-      els.lblQaBalance.textContent = "5";
-      els.qaSilhouette.value = "5";
-      els.lblQaSilhouette.textContent = "5";
-      els.qaNoTpose.checked = true;
-      els.qaNoArmCross.checked = true;
-
-      if (mascot && mascot.motion) {
-        mascot.motion.loadPosePreset(currentPose);
-      }
-
-      renderCategoryTree();
-      renderBoneSliders();
-      setStatus('準備建立新姿勢');
+      });
     }
 
-    // Reset current selected bone
-    function resetCurrentBone() {
-      const bone = els.boneSelect.value;
-      if (mascot && mascot.motion) {
-        mascot.motion.setBasePoseRotation(bone, 'x', 0);
-        mascot.motion.setBasePoseRotation(bone, 'y', 0);
-        mascot.motion.setBasePoseRotation(bone, 'z', 0);
-        if (bone === 'hips') {
-          mascot.motion.setBasePosePosition(bone, 'x', 0);
-          mascot.motion.setBasePosePosition(bone, 'y', 0);
-          mascot.motion.setBasePosePosition(bone, 'z', 0);
-        }
-        currentPose.basePose = mascot.motion.getPosePreset().basePose;
-        renderBoneSliders();
-        setStatus(`骨骼 ${bone} 已重設`);
+    function loadBasePoseIntoMascot() {
+      if (state.basePosePreset && state.mascot?.motion?.loadPosePreset) {
+        state.mascot.motion.loadPosePreset(state.basePosePreset);
       }
     }
 
-    // Reset entire mascot to default pose
-    function resetAllBones() {
-      if (confirm("是否將所有關節還原至模型預設 Natural Pose？")) {
-        if (mascot && mascot.motion) {
-          mascot.motion.loadPosePreset({});
-          currentPose.basePose = mascot.motion.getPosePreset().basePose;
-          renderBoneSliders();
-          setStatus('所有關節已還原');
+    function findNearestFrame(timeMs) {
+      if (!state.frames.length) return null;
+      return state.frames.reduce((nearest, frame) => (
+        Math.abs(frame.timeMs - timeMs) < Math.abs(nearest.timeMs - timeMs) ? frame : nearest
+      ), state.frames[0]);
+    }
+
+    function applyTrainingCalibration(options = {}) {
+      const { refreshJson = true, syncBoneOffsets = true } = options;
+      updateCalibrationLabels();
+      updateSkeletonOverlayFrame(frameBySlider());
+
+      if (!state.previewAdapter || !state.frames.length) {
+        if (refreshJson) {
+          refreshTrainingJson();
+        }
+        return { ok: false, reason: 'missing_preview_or_frames' };
+      }
+
+      const frame = frameBySlider();
+      const targetTimeMs = frame.timeMs;
+      if (state.poseMotion && typeof state.mascot.motion?.holdCustomPose === 'function') {
+        loadBasePoseIntoMascot();
+        state.mascot.motion.holdCustomPose(state.poseMotion, {
+          timeMs: targetTimeMs,
+          additiveRotation: state.boneOffsets,
+          handPoseOverride: buildTrainingHandPoseOverride()
+        });
+        if (refreshJson) {
+          refreshTrainingJson();
+        }
+        updateSelectedBoneMarker({ keepQuickEditorPosition: options.keepQuickEditorPosition });
+        return { ok: true, adapter: 'pose_json_baked_motion', requestedTimeMs: targetTimeMs };
+      }
+
+      const c = readCalibration();
+      if (syncBoneOffsets) {
+        loadBoneOffsetsIntoMascot();
+      }
+      const targetFrame = findNearestFrame(targetTimeMs) || frame;
+
+      const result = state.previewAdapter.previewPoseAtTimeMs(targetTimeMs, [targetFrame], {
+        id: 'pose_training_frame',
+        kind: 'pose_copier_v1',
+        retargetHints: {
+          directSkeletonPose: true,
+          normalizationYawDegrees: c.yawDegrees
+        }
+      });
+      if (refreshJson) {
+        refreshTrainingJson();
+      }
+      updateSelectedBoneMarker({ keepQuickEditorPosition: options.keepQuickEditorPosition });
+      return result;
+    }
+
+    function keyframeMatchesFrame(keyframe, frame) {
+      return Boolean(frame && Math.abs(finiteNumber(keyframe?.timeMs) - finiteNumber(frame.timeMs)) <= 5);
+    }
+
+    function findCalibrationNeighbors(frame = frameBySlider()) {
+      if (!frame || !state.keyframes.length) {
+        return { exact: null, previous: null, next: null };
+      }
+      const timeMs = finiteNumber(frame.timeMs);
+      const sorted = state.keyframes.slice().sort((a, b) => finiteNumber(a.timeMs) - finiteNumber(b.timeMs));
+      const exact = sorted.find((keyframe) => keyframeMatchesFrame(keyframe, frame)) || null;
+      const previous = sorted.filter((keyframe) => finiteNumber(keyframe.timeMs) <= timeMs).at(-1) || null;
+      const next = sorted.find((keyframe) => finiteNumber(keyframe.timeMs) >= timeMs) || null;
+      return { exact, previous, next };
+    }
+
+    function nearestCalibrationKeyframe(frame, previous, next) {
+      if (!previous) return next || null;
+      if (!next) return previous;
+      const timeMs = finiteNumber(frame?.timeMs);
+      return Math.abs(timeMs - finiteNumber(previous.timeMs)) <= Math.abs(finiteNumber(next.timeMs) - timeMs)
+        ? previous
+        : next;
+    }
+
+    function lerpNumber(a, b, ratio) {
+      return finiteNumber(a) + (finiteNumber(b) - finiteNumber(a)) * ratio;
+    }
+
+    function inferCalibrationForFrame(frame = frameBySlider()) {
+      const { exact, previous, next } = findCalibrationNeighbors(frame);
+      if (!frame || (!exact && !previous && !next)) {
+        return { ok: false, reason: 'no_keyframes' };
+      }
+      if (exact) {
+        return {
+          ok: true,
+          mode: 'exact',
+          previous: exact,
+          next: exact,
+          calibration: cloneJson(exact.calibration || {}),
+          boneOffsets: cloneJson(exact.boneOffsets || {}),
+          handPoseOverride: cloneJson(exact.handPoseOverride || {})
+        };
+      }
+
+      const nearest = nearestCalibrationKeyframe(frame, previous, next);
+      if (!previous || !next || finiteNumber(previous.timeMs) === finiteNumber(next.timeMs)) {
+        return {
+          ok: true,
+          mode: 'nearest',
+          previous,
+          next,
+          calibration: cloneJson(nearest?.calibration || {}),
+          boneOffsets: cloneJson(nearest?.boneOffsets || {}),
+          handPoseOverride: cloneJson(nearest?.handPoseOverride || {})
+        };
+      }
+
+      const ratio = clamp(
+        (finiteNumber(frame.timeMs) - finiteNumber(previous.timeMs)) /
+          (finiteNumber(next.timeMs) - finiteNumber(previous.timeMs)),
+        0,
+        1
+      );
+      const calibration = {};
+      for (const field of CALIBRATION_NUMERIC_FIELDS) {
+        calibration[field] = lerpNumber(previous.calibration?.[field], next.calibration?.[field], ratio);
+      }
+
+      const boneOffsets = {};
+      const boneNames = new Set([
+        ...Object.keys(previous.boneOffsets || {}),
+        ...Object.keys(next.boneOffsets || {})
+      ]);
+      for (const boneName of boneNames) {
+        boneOffsets[boneName] = {};
+        for (const axis of BONE_OFFSET_AXES) {
+          boneOffsets[boneName][axis] = lerpNumber(
+            previous.boneOffsets?.[boneName]?.[axis],
+            next.boneOffsets?.[boneName]?.[axis],
+            ratio
+          );
         }
       }
-    }
 
-    let playgroundActiveLevel = null; // null | 0-4
-
-    function readMotionQualityNumber(el, fallback = 1) {
-      const value = Number(el?.value);
-      return Number.isFinite(value) ? value : fallback;
-    }
-
-    function getMotionQualitySettings() {
+      const handSource = ratio < 0.5 ? previous : next;
       return {
-        motionIntensity: readMotionQualityNumber(els.motionIntensity, 1),
-        breathingAmplitude: readMotionQualityNumber(els.breathingAmplitude, 1),
-        weightShiftAmplitude: readMotionQualityNumber(els.weightShiftAmplitude, 1),
-        shoulderRelax: readMotionQualityNumber(els.shoulderRelax, 1),
-        headDrift: readMotionQualityNumber(els.headDrift, 1),
-        gestureEase: readMotionQualityNumber(els.gestureEase, 1),
-        gestureDuration: readMotionQualityNumber(els.gestureDuration, 1),
-        idleAsymmetry: readMotionQualityNumber(els.idleAsymmetry, 1)
+        ok: true,
+        mode: 'interpolated',
+        previous,
+        next,
+        ratio,
+        calibration,
+        boneOffsets,
+        handPoseOverride: cloneJson(handSource?.handPoseOverride || {})
       };
     }
 
-    function updateMotionQualityLabels() {
-      const quality = getMotionQualitySettings();
-      els.lblMotionIntensity.textContent = `${quality.motionIntensity}x`;
-      els.lblBreathingAmplitude.textContent = quality.breathingAmplitude.toFixed(1);
-      els.lblWeightShiftAmplitude.textContent = quality.weightShiftAmplitude.toFixed(1);
-      els.lblShoulderRelax.textContent = quality.shoulderRelax.toFixed(1);
-      els.lblHeadDrift.textContent = quality.headDrift.toFixed(1);
-      els.lblGestureEase.textContent = quality.gestureEase.toFixed(1);
-      els.lblGestureDuration.textContent = quality.gestureDuration.toFixed(1);
-      els.lblIdleAsymmetry.textContent = quality.idleAsymmetry.toFixed(1);
-    }
-
-    function applyMotionQualityTuner() {
-      updateMotionQualityLabels();
-      if (!mascot || !mascot.humanMotion) return;
-
-      const quality = getMotionQualitySettings();
-      const profile = els.humanizationProfile.value || 'alicia';
-      const level = playgroundActiveLevel ?? Number(els.humanizationLevel.value || 2);
-      mascot.humanMotion.configure({ profile, level, ...quality });
-
-      if (playgroundActiveLevel !== null) {
-        mascot.enableHumanization({ profile, level: playgroundActiveLevel, ...quality });
-        setStatus(`Motion Quality Tuner 已套用 (${quality.motionIntensity}x)`);
-      }
-    }
-
-    function setPlaygroundLevel(level) {
-      if (level === null) {
-        playgroundActiveLevel = null;
-        els.playgroundLevels.forEach(btn => btn.classList.remove('active'));
-        if (mascot) {
-          mascot.disableHumanization();
-          setStatus('停止遊樂場預覽');
-        }
-        els.chkAutoDirector.checked = false;
-        if (autoDirector) {
-          autoDirector.configure({ enabled: false, level: 0 });
-          autoDirector.reset();
-        }
+    function applyCalibrationKeyframe(index) {
+      const keyframe = state.keyframes[finiteNumber(index)];
+      if (!keyframe) {
         return;
       }
+      state.boneOffsets = cloneJson(keyframe.boneOffsets || {});
+      setTrainingHandPoseOverride(keyframe.handPoseOverride || {});
+      writeCalibration(keyframe.calibration || {});
+      renderBoneOffsetSliders();
+      applyTrainingCalibration();
+      setStatus(`已套用 ${formatSeconds(keyframe.timeMs)} 的校正。`);
+    }
 
-      playgroundActiveLevel = Number(level);
-      els.playgroundLevels.forEach((btn, idx) => {
-        if (idx === playgroundActiveLevel) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
+    function jumpToCalibrationKeyframe(index) {
+      const keyframe = state.keyframes[finiteNumber(index)];
+      const frame = keyframe ? nearestFrameAtMs(keyframe.timeMs) : null;
+      if (!keyframe || !frame) {
+        return;
+      }
+      updateFrameSlider(state.frames.indexOf(frame));
+      seekVideoToMs(frame.timeMs);
+      applyTrainingCalibration({ refreshJson: false, syncBoneOffsets: false });
+      renderCalibrationTrack();
+      setStatus(`已跳到 ${formatSeconds(keyframe.timeMs)}。`);
+    }
+
+    function renderRecommendedKeyframes() {
+      const box = $('trainingRecommendedKeyframes');
+      if (!box) return;
+      box.querySelectorAll('.recommended-keyframe-row, .recommended-empty').forEach((item) => item.remove());
+      if (!state.recommendedKeyframes.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint recommended-empty';
+        empty.textContent = '尚無推薦影格。';
+        box.appendChild(empty);
+        return;
+      }
+      state.recommendedKeyframes.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'switch-row recommended-keyframe-row';
+        const label = document.createElement('span');
+        label.textContent = `${index + 1}. ${formatSeconds(item.timeMs)} / frame ${item.frame} / ${item.reason}`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.recommendedKeyframeIndex = String(index);
+        button.textContent = '跳到';
+        row.append(label, button);
+        box.appendChild(row);
       });
-
-      if (mascot) {
-        const profile = els.humanizationProfile.value || 'alicia';
-        mascot.enableHumanization({ profile, level: playgroundActiveLevel, ...getMotionQualitySettings() });
-        setStatus(`已啟用遊樂場預覽 (Level ${playgroundActiveLevel})`);
-      }
-
-      if (autoDirector) {
-        autoDirector.configure({ enabled: els.chkAutoDirector.checked, level: playgroundActiveLevel });
-      }
     }
 
-    function testPlaygroundGesture(gestureName) {
-      if (playgroundActiveLevel === null) {
-        alert('請先在遊樂場切換至對應的 level (Level 3 或 Level 4)！');
-        return;
-      }
-      if (gestureName === 'touch_face' && playgroundActiveLevel < 3) {
-        alert('摸臉手勢需要 Level 3 以上才能預覽！');
-        return;
-      }
-      if (gestureName === 'stretch' && playgroundActiveLevel < 4) {
-        alert('伸展手勢需要 Level 4 以上才能預覽！');
-        return;
-      }
-      if (mascot) {
-        mascot.triggerGesture(gestureName);
-        setStatus(`觸發手勢: ${gestureName}`);
-      }
-      if (autoDirector) {
-        autoDirector.notifyManualGesture(gestureName);
-      }
+    function jumpToRecommendedKeyframe(index) {
+      const item = state.recommendedKeyframes[finiteNumber(index)];
+      const frame = item ? nearestFrameAtMs(item.timeMs) : null;
+      if (!item || !frame) return;
+      updateFrameSlider(state.frames.indexOf(frame));
+      seekVideoToMs(frame.timeMs);
+      applyTrainingCalibration({ refreshJson: false, syncBoneOffsets: false });
+      renderCalibrationTrack();
+      setStatus(`已跳到推薦影格：${formatSeconds(frame.timeMs)} / ${item.reason}`);
     }
 
-    function updatePlaygroundStatusBadges() {
-      if (!mascot || !mascot.humanMotion) return;
-
-      const state = mascot.humanMotion.debugState;
-      const enabled = state.enabled;
-
-      const blinkActive = enabled && state.level >= 0;
-      updateBadge(els.badgePlaygroundBlink, blinkActive);
-      updateBadge(els.badgePlaygroundBreathing, enabled && state.level >= 1);
-      updateBadge(els.badgePlaygroundWeightShift, enabled && state.level >= 2);
-      updateBadge(els.badgePlaygroundTouchFace, enabled && state.level >= 3 && state.activeGesture === 'touch_face');
-      updateBadge(els.badgePlaygroundStretch, enabled && state.level >= 4 && state.activeGesture === 'stretch');
+    async function loadRecommendedKeyframes(url) {
+      state.recommendedKeyframes = [];
+      renderRecommendedKeyframes();
+      if (!url) return;
+      try {
+        const response = await fetch(url, { cache: 'no-store' });
+        const report = await response.json();
+        state.recommendedKeyframes = Array.isArray(report?.recommendedFrames) ? report.recommendedFrames : [];
+      } catch (error) {
+        state.recommendedKeyframes = [];
+      }
+      renderRecommendedKeyframes();
     }
 
-    function updateBadge(badgeEl, isActive) {
-      if (!badgeEl) return;
-      if (isActive) {
-        badgeEl.textContent = "Active";
-        badgeEl.className = "badge badge-active";
+    function deleteCalibrationKeyframe(index) {
+      if (!state.keyframes[finiteNumber(index)]) {
+        return;
+      }
+      state.keyframes.splice(finiteNumber(index), 1);
+      renderCalibrationTrack();
+      refreshTrainingJson();
+      savePoseTrainingDraft();
+      setStatus('已刪除校正影格。');
+    }
+
+    function deleteCurrentCalibrationKeyframe() {
+      const frame = frameBySlider();
+      const index = state.keyframes.findIndex((keyframe) => keyframeMatchesFrame(keyframe, frame));
+      if (index < 0) {
+        setStatus('目前影格沒有已儲存的校正可刪除。', 'error');
+        return;
+      }
+      deleteCalibrationKeyframe(index);
+    }
+
+    function rememberInferenceBackup(frame) {
+      state.inferenceBackup = {
+        timeMs: frame?.timeMs ?? null,
+        frameIndex: frame?.frameIndex ?? null,
+        calibration: readCalibration(),
+        boneOffsets: cloneJson(state.boneOffsets),
+        handPoseOverride: cloneJson(state.handPoseOverride)
+      };
+    }
+
+    function restoreInferenceBackup() {
+      if (!state.inferenceBackup) {
+        setStatus('目前沒有可還原的推論前狀態。', 'error');
+        return;
+      }
+      state.boneOffsets = cloneJson(state.inferenceBackup.boneOffsets || {});
+      setTrainingHandPoseOverride(state.inferenceBackup.handPoseOverride || {});
+      writeCalibration(state.inferenceBackup.calibration || {});
+      renderBoneOffsetSliders();
+      applyTrainingCalibration();
+      renderCalibrationTrack();
+      setStatus(`已還原推論前狀態：frame ${state.inferenceBackup.frameIndex ?? '--'}。`);
+    }
+
+    function applyInferredCalibration() {
+      const frame = frameBySlider();
+      const inferred = inferCalibrationForFrame(frame);
+      if (!inferred.ok) {
+        setStatus('目前沒有可用的校正影格可以推論。', 'error');
+        return;
+      }
+      rememberInferenceBackup(frame);
+      state.boneOffsets = cloneJson(inferred.boneOffsets || {});
+      setTrainingHandPoseOverride(inferred.handPoseOverride || {});
+      writeCalibration(inferred.calibration || {});
+      renderBoneOffsetSliders();
+      applyTrainingCalibration();
+      renderCalibrationTrack();
+      const source = inferred.mode === 'interpolated'
+        ? `${formatSeconds(inferred.previous.timeMs)} -> ${formatSeconds(inferred.next.timeMs)}`
+        : formatSeconds((inferred.previous || inferred.next)?.timeMs);
+      setStatus(`已用 ${source} 推論目前姿勢。`);
+    }
+
+    function renderCalibrationTrack() {
+      const frame = frameBySlider();
+      const status = $('trainingCalibrationFrameStatus');
+      const list = $('trainingCalibrationTrackList');
+      if (!status || !list) {
+        return;
+      }
+
+      const neighbors = findCalibrationNeighbors(frame);
+      const statusText = frame
+        ? `目前影格：frame ${frame.frameIndex} / ${formatSeconds(frame.timeMs)}`
+        : '目前影格：--';
+      const sourceText = neighbors.exact
+        ? '狀態：已校正'
+        : neighbors.previous && neighbors.next
+          ? `狀態：未校正，可用 frame ${neighbors.previous.frameIndex} -> frame ${neighbors.next.frameIndex} 推論`
+          : (neighbors.previous || neighbors.next)
+            ? `狀態：未校正，可套最近 frame ${(neighbors.previous || neighbors.next).frameIndex}`
+            : '狀態：未校正，尚無校正資料';
+      status.textContent = `${statusText}；${sourceText}`;
+
+      list.innerHTML = '';
+      if (!state.keyframes.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = '尚未儲存校正影格。';
+        list.appendChild(empty);
+        return;
+      }
+
+      state.keyframes.forEach((keyframe, index) => {
+        const row = document.createElement('div');
+        row.className = 'switch-row';
+        const label = document.createElement('span');
+        label.textContent = `${index + 1}. ${formatSeconds(keyframe.timeMs)} / frame ${keyframe.frameIndex ?? '--'} / 已校正`;
+        const actions = document.createElement('span');
+        for (const [action, text] of [['jump', '跳到'], ['apply', '套用'], ['delete', '刪除']]) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = action === 'delete' ? 'secondary' : '';
+          button.dataset.calibrationAction = action;
+          button.dataset.calibrationIndex = String(index);
+          button.textContent = text;
+          actions.appendChild(button);
+        }
+        row.append(label, actions);
+        list.appendChild(row);
+      });
+    }
+
+    function captureTrainingKeyframe() {
+      const frame = frameBySlider();
+      if (!frame) {
+        setStatus('請先執行 GVHMR 或載入校正 JSON，再儲存對齊影格。', 'error');
+        return;
+      }
+      const keyframe = {
+        timeMs: frame.timeMs,
+        frameIndex: frame.frameIndex,
+        calibration: readCalibration(),
+        boneOffsets: cloneJson(state.boneOffsets),
+        handPoseOverride: cloneJson(state.handPoseOverride)
+      };
+      const existing = state.keyframes.findIndex((item) => Math.abs(item.timeMs - keyframe.timeMs) <= 5);
+      if (existing >= 0) {
+        state.keyframes[existing] = keyframe;
       } else {
-        badgeEl.textContent = "Inactive";
-        badgeEl.className = "badge badge-gray";
+        state.keyframes.push(keyframe);
+        state.keyframes.sort((a, b) => a.timeMs - b.timeMs);
       }
+      $('trainingKeyframeSummary').textContent = String(state.keyframes.length);
+      renderCalibrationTrack();
+      refreshTrainingJson();
+      const draftSaved = savePoseTrainingDraft();
+      setStatus(`已儲存 ${formatSeconds(frame.timeMs)} 的對齊影格。${draftSaved ? '' : '（本機草稿保存失敗）'}`);
     }
 
-    function updateAutoDirector(dt) {
-      if (autoDirector && mascot) {
-        autoDirector.update(dt, {
-          playgroundActive: (playgroundActiveLevel !== null),
-          currentAction: mascot.motion.currentAction,
-          isVrmaActive: mascot.motion.isVrmaActive,
-          activeGesture: mascot.humanMotion.debugState.activeGesture,
-          onGesture: (name) => {
-            mascot.triggerGesture(name);
-            setStatus(`自動觸發手勢: ${name}`);
+    function correctedFrameForExport(frame, index) {
+      const inferred = inferCalibrationForFrame(frame);
+      const correction = inferred.ok
+        ? inferred
+        : {
+            ok: true,
+            mode: 'current',
+            calibration: readCalibration(),
+            boneOffsets: cloneJson(state.boneOffsets),
+            handPoseOverride: cloneJson(state.handPoseOverride)
+          };
+      return {
+        frameIndex: frame.frameIndex ?? index,
+        timeMs: finiteNumber(frame.timeMs),
+        correctionMode: correction.mode,
+        interpolationRatio: correction.ratio ?? null,
+        calibration: cloneJson(correction.calibration || {}),
+        boneOffsets: cloneJson(correction.boneOffsets || {}),
+        handPoseOverride: cloneJson(correction.handPoseOverride || {}),
+        landmarks: cloneJson(frame.landmarks || {})
+      };
+    }
+
+    function buildCorrectedHandPoses(frames) {
+      const handPoses = cloneJson(state.poseMotion?.hand_poses || {});
+      const corrected = { left: [], right: [] };
+      for (const frame of frames) {
+        for (const side of ['left', 'right']) {
+          const gesture = frame.handPoseOverride?.[side] || '';
+          if (gesture) {
+            corrected[side].push({
+              time_ms: Math.round(finiteNumber(frame.timeMs)),
+              source: 'pose_training_manual',
+              gesture
+            });
           }
-        });
+        }
+      }
+      for (const side of ['left', 'right']) {
+        if (corrected[side].length) {
+          handPoses[side] = corrected[side];
+        }
+      }
+      return handPoses;
+    }
 
-        const state = autoDirector.debugState;
+    function buildManualCorrections() {
+      return {
+        version: 1,
+        sourcePostId: state.source?.postId || null,
+        policy: 'interpolate_bone_nearest_hand',
+        keyframes: state.keyframes.map((keyframe) => ({
+          timeMs: Math.round(finiteNumber(keyframe.timeMs)),
+          frameIndex: keyframe.frameIndex ?? null,
+          calibration: cloneJson(keyframe.calibration || {}),
+          boneOffsets: cloneJson(keyframe.boneOffsets || {}),
+          handPoseOverride: cloneJson(keyframe.handPoseOverride || {})
+        }))
+      };
+    }
 
-        // Update HUD UI readouts
-        els.txtAutoDirectorStatus.textContent = state.enabled ? `已啟用 (Level ${state.level})` : "已關閉";
-        els.txtAutoDirectorStatus.style.color = state.enabled ? "var(--accent-strong)" : "var(--muted)";
+    function applyManualCorrectionsFromPoseMotion() {
+      const keys = state.poseMotion?.manualCorrections?.keyframes;
+      if (!Array.isArray(keys) || !keys.length) return false;
+      state.keyframes = keys.map((keyframe) => ({
+        timeMs: Math.round(finiteNumber(keyframe.timeMs ?? keyframe.time_ms)),
+        frameIndex: keyframe.frameIndex ?? null,
+        calibration: cloneJson(keyframe.calibration || {}),
+        boneOffsets: cloneJson(keyframe.boneOffsets || {}),
+        handPoseOverride: cloneJson(keyframe.handPoseOverride || {})
+      }));
+      const last = state.keyframes.at(-1) || {};
+      state.boneOffsets = cloneJson(last.boneOffsets || {});
+      setTrainingHandPoseOverride(last.handPoseOverride || {});
+      writeCalibration(last.calibration || {});
+      return true;
+    }
 
-        els.txtAutoDirectorEligible.textContent = state.eligible ? "Eligible" : "Blocked";
-        els.txtAutoDirectorEligible.style.color = state.eligible ? "var(--ok)" : "#f87171";
+    function buildCorrectedPoseJson() {
+      const captureRange = readCaptureRange();
+      const baseMotion = state.poseMotion ? cloneJson(state.poseMotion) : {
+        version: 1,
+        source: 'pose_training_lab',
+        retarget_mode: 'manual_corrections_only',
+        name: state.source?.title || 'corrected_pose',
+        fps: 30,
+        duration_ms: state.frames.length
+          ? Math.max(0, finiteNumber(state.frames.at(-1).timeMs) - finiteNumber(state.frames[0].timeMs))
+          : 0,
+        frame_count: state.frames.length,
+        bones: {},
+        hips_position: [],
+        hand_poses: {}
+      };
+      baseMotion.manualCorrections = buildManualCorrections();
+      baseMotion.poseTraining = {
+        correctedAt: new Date().toISOString(),
+        sourcePostId: state.source?.postId || null,
+        sourceTitle: state.source?.title || '',
+        videoUrl: state.currentVideoUrl || '',
+        captureRange
+      };
+      return baseMotion;
+    }
 
-        els.txtAutoDirectorLastAction.textContent = state.lastAction || "none";
+    async function saveCorrectedPoseJsonToPoseDb(documentData) {
+      const postId = state.source?.postId;
+      if (!postId) return null;
+      const response = await fetch(`api/pose-db/items/${encodeURIComponent(postId)}/corrected-pose-json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(documentData)
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) {
+        throw new Error(result?.error || `HTTP ${response.status}`);
+      }
+      state.source.poseJsonPath = result.item?.pose_json_path || result.path || state.source.poseJsonPath;
+      return result;
+    }
 
-        const hasTouchFace = (playgroundActiveLevel !== null) && (playgroundActiveLevel >= 3) && state.enabled;
-        els.txtAutoDirectorTouchFaceSec.textContent = hasTouchFace ? `${state.nextTouchFaceSec.toFixed(1)}s` : "--";
-
-        const hasStretch = (playgroundActiveLevel !== null) && (playgroundActiveLevel >= 4) && state.enabled;
-        els.txtAutoDirectorStretchSec.textContent = hasStretch ? `${state.nextStretchSec.toFixed(1)}s` : "--";
-
-        const hasCooldown = (playgroundActiveLevel !== null) && state.enabled && (state.cooldownRemainingSec > 0);
-        els.txtAutoDirectorCooldownSec.textContent = hasCooldown ? `${state.cooldownRemainingSec.toFixed(1)}s` : "--";
+    async function downloadCorrectedPoseJson() {
+      if (!state.frames.length) {
+        setStatus('目前沒有可輸出的 GVHMR 影格。', 'error');
+        return;
+      }
+      const documentData = buildCorrectedPoseJson();
+      savePoseTrainingDraft();
+      let saveResult = null;
+      let saveError = '';
+      try {
+        saveResult = await saveCorrectedPoseJsonToPoseDb(documentData);
+      } catch (error) {
+        saveError = error.message || String(error);
+      }
+      const slug = (state.source?.title || state.source?.id || documentData.name || 'gvhmr_alicia')
+        .replace(/[^\w.-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 80) || 'gvhmr_alicia';
+      const blob = new Blob([JSON.stringify(documentData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}_corrected_pose.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      if (saveResult) {
+        clearPoseTrainingDraft();
+        setStatus(`已寫回素材 #${state.source.postId}，並下載備份：${a.download}。`);
+      } else if (saveError) {
+        setStatus(`已下載備份，但寫回資料庫失敗：${saveError}`, 'error');
       } else {
-        els.txtAutoDirectorStatus.textContent = "已關閉";
-        els.txtAutoDirectorStatus.style.color = "var(--muted)";
-        els.txtAutoDirectorEligible.textContent = "Blocked";
-        els.txtAutoDirectorEligible.style.color = "#f87171";
-        els.txtAutoDirectorLastAction.textContent = "none";
-        els.txtAutoDirectorTouchFaceSec.textContent = "--";
-        els.txtAutoDirectorStretchSec.textContent = "--";
-        els.txtAutoDirectorCooldownSec.textContent = "--";
+        setStatus(`已輸出修正版 pose_json：${a.download}。`);
       }
     }
 
-    function startPlaygroundStatusLoop() {
-      let lastTime = performance.now();
-      function tick() {
-        const now = performance.now();
-        const dt = (now - lastTime) / 1000.0;
-        lastTime = now;
-
-        updateAutoDirector(dt);
-        updatePlaygroundStatusBadges();
-        requestAnimationFrame(tick);
+    async function saveGvhmrResultToPoseDb(body, captureRange) {
+      const postId = state.source?.postId;
+      if (!postId) return;
+      const times = state.frames.map((frame) => finiteNumber(frame.timeMs)).filter(Number.isFinite);
+      const payload = {
+        status: 2,
+        progress: 100,
+        frames: state.frames.length,
+        source_start_ms: captureRange.startMs,
+        source_end_ms: captureRange.endMs,
+        pose_json_path: body.motionUrl || '',
+        skeleton_json_path: body.skeletonUrl || '',
+        hand_pose_json_path: body.handPoseUrl || '',
+        preview_path: body.videoUrl || state.currentVideoUrl || '',
+        duration_ms: times.length ? Math.max(...times) - Math.min(...times) : null,
+        error_message: '',
+        progress_log: `GVHMR rerun from pose_training_lab: ${new Date().toISOString()}`
+      };
+      const response = await fetch(`api/pose-db/items/${encodeURIComponent(postId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) {
+        throw new Error(result?.error || `HTTP ${response.status}`);
       }
-      tick();
+      Object.assign(state.source, {
+        videoUrl: payload.preview_path,
+        poseJsonPath: payload.pose_json_path,
+        skeletonJsonPath: payload.skeleton_json_path
+      });
     }
 
-    // Bind UI events
-    function bindUiEvents() {
-      els.btnCreateNew.addEventListener('click', createNewPose);
-      els.btnSavePose.addEventListener('click', savePoseToServer);
-      els.btnResetBone.addEventListener('click', resetCurrentBone);
-      els.btnResetAll.addEventListener('click', resetAllBones);
-      els.boneSelect.addEventListener('change', renderBoneSliders);
+    function buildGvhmrAliciaProfile() {
+      return {
+        kind: 'gvhmr_alicia_profile_v1',
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        calibration: readCalibration(),
+        boneOffsets: cloneJson(state.boneOffsets),
+        handPoseOverride: cloneJson(state.handPoseOverride)
+      };
+    }
 
-      els.humanizationLevel.addEventListener('change', (e) => {
-        const val = Number(e.target.value);
-        updateHumanizationLevelLabel(val);
-      });
+    function buildPoseTrainingDocument() {
+      const captureRange = readCaptureRange();
+      const profile = buildGvhmrAliciaProfile();
+      return {
+        kind: 'gvhmr_alicia_calibration_session_v1',
+        schemaVersion: 1,
+        id: state.source?.id || 'pose_training_session',
+        createdAt: new Date().toISOString(),
+        source: {
+          postId: state.source?.postId || null,
+          type: state.source?.type || 'youtube',
+          youtubeUrl: state.source?.youtubeUrl || $('trainingYoutubeUrl').value.trim(),
+          sourceUrl: state.source?.sourceUrl || '',
+          videoUrl: state.currentVideoUrl || '',
+          title: state.source?.title || '',
+          poseJsonPath: state.source?.poseJsonPath || '',
+          skeletonJsonPath: state.source?.skeletonJsonPath || '',
+          captureRange
+        },
+        profile,
+        calibration: profile.calibration,
+        boneOffsets: profile.boneOffsets,
+        handPoseOverride: profile.handPoseOverride,
+        keyframes: cloneJson(state.keyframes),
+        worldMotion: state.worldMotion || null
+      };
+    }
 
-      els.qaBalance.addEventListener('input', (e) => {
-        els.lblQaBalance.textContent = e.target.value;
-      });
-      els.qaSilhouette.addEventListener('input', (e) => {
-        els.lblQaSilhouette.textContent = e.target.value;
-      });
+    function savePoseTrainingDraft() {
+      const key = currentPoseTrainingDraftKey();
+      if (!key) return false;
+      try {
+        const documentData = buildPoseTrainingDocument();
+        documentData.savedAt = new Date().toISOString();
+        documentData.worldMotion = null;
+        documentData.worldMotionSource = 'pose_db_existing_asset';
+        localStorage.setItem(key, JSON.stringify(documentData));
+        return true;
+      } catch (error) {
+        console.warn(error);
+        return false;
+      }
+    }
 
-      // Playground Events
-      els.playgroundLevels.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const lvl = Number(btn.dataset.level);
-          setPlaygroundLevel(lvl);
+    function loadPoseTrainingDraft() {
+      const key = currentPoseTrainingDraftKey();
+      if (!key) return false;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        loadPoseTrainingJson(JSON.parse(raw));
+        return true;
+      } catch (error) {
+        console.warn(error);
+        return false;
+      }
+    }
+
+    function clearPoseTrainingDraft() {
+      const key = currentPoseTrainingDraftKey();
+      if (key) localStorage.removeItem(key);
+    }
+
+    function refreshTrainingJson() {
+      clearTimeout(state.jsonRefreshTimer);
+      state.jsonRefreshTimer = 0;
+      $('trainingKeyframeSummary').textContent = String(state.keyframes.length);
+      $('trainingFrameSummary').textContent = String(state.frames.length);
+      $('trainingSourceSummary').textContent = state.source?.title || state.source?.id || '--';
+      updateDefaultProfileSummary();
+
+      const doc = buildPoseTrainingDocument();
+      if (doc.worldMotion && Array.isArray(doc.worldMotion.frames)) {
+        doc.worldMotion = {
+          ...doc.worldMotion,
+          frames: `[${doc.worldMotion.frames.length} frames - hidden for performance]`
+        };
+      }
+      $('trainingJsonOutput').value = JSON.stringify(doc, null, 2);
+    }
+
+    function scheduleTrainingJsonRefresh() {
+      clearTimeout(state.jsonRefreshTimer);
+      // ponytail: 拖 slider 時不要每格 stringify 整份 GVHMR；停一下再刷新 JSON。
+      state.jsonRefreshTimer = setTimeout(refreshTrainingJson, 250);
+    }
+
+    function downloadPoseTrainingJson() {
+      const documentData = buildPoseTrainingDocument();
+      const slug = (documentData.source.title || documentData.id || 'gvhmr_alicia')
+        .replace(/[^\w.-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 80) || 'gvhmr_alicia';
+      const blob = new Blob([JSON.stringify(documentData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}_gvhmr_alicia_calibration.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus(`已匯出 ${a.download}。`);
+    }
+
+    function applyGvhmrAliciaProfile(profile) {
+      if (profile?.kind !== 'gvhmr_alicia_profile_v1') {
+        setStatus('不支援的參數 JSON，預期 kind 為 gvhmr_alicia_profile_v1。', 'error');
+        return false;
+      }
+      state.boneOffsets = profile.boneOffsets || {};
+      setTrainingHandPoseOverride(profile.handPoseOverride || {});
+      writeCalibration(profile.calibration || {});
+      renderBoneOffsetSliders();
+      applyTrainingCalibration();
+      refreshTrainingJson();
+      return true;
+    }
+
+    function saveDefaultGvhmrProfile() {
+      const profile = buildGvhmrAliciaProfile();
+      localStorage.setItem(DEFAULT_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      updateDefaultProfileSummary();
+      setStatus('已將目前 GVHMR → Alicia 修正參數存成預設。');
+    }
+
+    function loadDefaultGvhmrProfile() {
+      const profile = readStoredDefaultProfile();
+      if (!profile) {
+        setStatus('目前還沒有儲存預設修正參數。', 'error');
+        return;
+      }
+      if (applyGvhmrAliciaProfile(profile)) {
+        setStatus('已載入預設 GVHMR → Alicia 修正參數。');
+      }
+    }
+
+    function clearDefaultGvhmrProfile() {
+      localStorage.removeItem(DEFAULT_PROFILE_STORAGE_KEY);
+      updateDefaultProfileSummary();
+      setStatus('已清除預設 GVHMR → Alicia 修正參數。');
+    }
+
+    function loadPoseTrainingJson(documentData) {
+      if (documentData?.kind === 'gvhmr_alicia_profile_v1') {
+        if (applyGvhmrAliciaProfile(documentData)) {
+          setStatus('已載入 GVHMR → Alicia 參數 JSON。');
+        }
+        return;
+      }
+      if (!['pose_training_v1', 'gvhmr_alicia_calibration_session_v1'].includes(documentData?.kind)) {
+        setStatus('不支援的校正 JSON。', 'error');
+        return;
+      }
+      const previousSource = state.source || {};
+      state.source = { ...previousSource, ...(documentData.source || {}) };
+      if (!state.source.postId && previousSource.postId) {
+        state.source.postId = previousSource.postId;
+      }
+      state.currentVideoUrl = state.source?.videoUrl || state.currentVideoUrl || '';
+      state.worldMotion = documentData.worldMotion || state.worldMotion || null;
+      state.keyframes = Array.isArray(documentData.keyframes) ? documentData.keyframes : [];
+      state.recommendedKeyframes = [];
+      const profile = documentData.profile || {};
+      state.boneOffsets = profile.boneOffsets || documentData.boneOffsets || state.keyframes.at(-1)?.boneOffsets || {};
+      setTrainingHandPoseOverride(profile.handPoseOverride || documentData.handPoseOverride || state.keyframes.at(-1)?.handPoseOverride || {});
+      writeCalibration(profile.calibration || documentData.calibration || state.keyframes.at(-1)?.calibration || {});
+
+      const range = documentData.source?.captureRange || { startMs: 0, endMs: 0, durationMs: 0 };
+      state.captureRange.durationMs = finiteNumber(range.durationMs, finiteNumber(range.endMs));
+      setCaptureRange(finiteNumber(range.startMs), finiteNumber(range.endMs, state.captureRange.durationMs));
+
+      state.frames = trainingFramesFromWorldMotion(state.worldMotion, readCaptureRange());
+      updateFrameSlider(0);
+      renderBoneOffsetSliders();
+      applyTrainingCalibration();
+      renderRecommendedKeyframes();
+      refreshTrainingJson();
+      setStatus(`已載入校正 JSON，共 ${state.frames.length} 個 GVHMR 影格。`);
+    }
+
+    function keyframesReportUrlFromItem(item) {
+      const path = item?.skeleton_json_path || '';
+      return path ? assetUrl(path.replace(/[^/\\]+$/, 'keyframes_report.json')) : '';
+    }
+
+    function applyPostCaptureRange(item) {
+      const startMs = finiteNumber(item?.source_start_ms);
+      const endMs = finiteNumber(item?.source_end_ms);
+      if (endMs > startMs) {
+        setCaptureRange(startMs, endMs);
+        seekVideoToMs(startMs);
+      }
+    }
+
+    async function loadPoseTrainingPost(postId) {
+      if (!postId) return;
+      setStatus(`正在載入素材 #${postId}...`);
+      const itemBody = await fetch(`api/pose-db/items/${encodeURIComponent(postId)}`, { cache: 'no-store' }).then((res) => res.json());
+      if (!itemBody?.ok || !itemBody.item) {
+        throw new Error(itemBody?.error || `素材 #${postId} 不存在`);
+      }
+      const item = itemBody.item;
+      const videoUrl = assetUrl(item.preview_path || (item.source_kind === 'local_mp4' ? item.source_url : ''));
+      if (videoUrl) {
+        applyTrainingVideoSource({
+          id: `pose_db_${item.id}`,
+          type: item.source_kind || 'pose_db',
+          title: item.title || `素材 #${item.id}`,
+          sourceUrl: item.source_url || '',
+          url: videoUrl
+        }, item.source_kind || 'pose_db');
+        $('trainingVideoPreview').addEventListener('loadedmetadata', () => applyPostCaptureRange(item), { once: true });
+      }
+      state.source = {
+        ...(state.source || {}),
+        id: `pose_db_${item.id}`,
+        type: item.source_kind || 'pose_db',
+        title: item.title || `素材 #${item.id}`,
+        postId: item.id,
+        sourceUrl: item.source_url || '',
+        videoUrl
+      };
+      state.poseMotion = null;
+      const poseJsonUrl = assetUrl(item.pose_json_path || (item.source_kind === 'pose_json' ? item.source_url : ''));
+      if (poseJsonUrl) {
+        try {
+          state.poseMotion = await fetch(poseJsonUrl, { cache: 'no-store' }).then((res) => res.json());
+          state.source.poseJsonPath = poseJsonUrl;
+        } catch (error) {
+          console.warn(error);
+        }
+      }
+
+      const skeletonUrl = assetUrl(item.skeleton_json_path);
+      if (!skeletonUrl) {
+        applyPostCaptureRange(item);
+        setStatus(`素材 #${postId} 尚未產生骨架，請確認截取範圍後執行 GVHMR。`, 'error');
+        return;
+      }
+      const skeleton = await fetch(skeletonUrl, { cache: 'no-store' }).then((res) => res.json());
+      if (!Array.isArray(skeleton?.frames) || !skeleton.frames.length) {
+        applyPostCaptureRange(item);
+        setStatus(`素材 #${postId} 的骨架是空的，請重新執行 GVHMR。${skeleton?.reason ? `原因：${skeleton.reason}` : ''}`, 'error');
+        return;
+      }
+
+      state.worldMotion = skeleton;
+      state.frames = trainingFramesFromWorldMotion(state.worldMotion, { startMs: 0, endMs: Number.MAX_SAFE_INTEGER });
+      if (state.frames.length) {
+        const startMs = finiteNumber(state.frames[0].timeMs);
+        const endMs = finiteNumber(state.frames.at(-1).timeMs);
+        state.captureRange.durationMs = endMs;
+        setCaptureRange(startMs, endMs);
+      }
+      const restoredPoseJsonCorrections = applyManualCorrectionsFromPoseMotion();
+      updateFrameSlider(0);
+      applyTrainingCalibration();
+      const restoredDraft = loadPoseTrainingDraft();
+      await loadRecommendedKeyframes(keyframesReportUrlFromItem(item));
+      refreshTrainingJson();
+      if (restoredDraft) {
+        setStatus(`已載入素材 #${item.id}，並套用本機校正草稿：${state.keyframes.length} 格。`);
+      } else if (restoredPoseJsonCorrections) {
+        setStatus(`已載入素材 #${item.id}，並套用 pose_json 校正軌：${state.keyframes.length} 格。`);
+      } else {
+        setStatus(`已載入素材 #${item.id}：${state.frames.length} 個 GVHMR 影格。`);
+      }
+    }
+
+    function syncFrameToVideo() {
+      if (!state.frames.length) {
+        return;
+      }
+      const c = readCalibration();
+      const targetMs = currentVideoTimeMs();
+      const nearest = nearestFrameAtMs(targetMs);
+      const index = Math.max(0, state.frames.indexOf(nearest));
+      updateFrameSlider(index);
+      applyTrainingCalibration({ refreshJson: false, syncBoneOffsets: false });
+      syncSourceVideoOverlay(targetMs);
+    }
+
+    function applyTrainingVideoSource(source, fallbackType = 'video') {
+      state.source = {
+        id: source.id || source.filename || `${fallbackType}_capture`,
+        type: source.type || fallbackType,
+        youtubeUrl: source.sourceUrl || '',
+        title: source.title || source.filename || '影片擷取',
+        filename: source.filename || '',
+        videoUrl: source.url
+      };
+      state.currentVideoUrl = source.url;
+      $('trainingVideoPreview').src = source.url;
+      $('trainingVideoPreview').load();
+      $('trainingSourceVideoOverlay').src = source.url;
+      $('trainingSourceVideoOverlay').load();
+      $('gvhmrProgress').hidden = true;
+      $('gvhmrProgressLog').textContent = '';
+      $('gvhmrProgressBar').style.width = '0%';
+      $('gvhmrProgressPercent').textContent = '0%';
+      $('gvhmrProgressLabel').textContent = '等待執行';
+      hideGvhmrProgressModal();
+      refreshTrainingJson();
+    }
+
+    async function loadYoutubeSource() {
+      const url = $('trainingYoutubeUrl').value.trim();
+      if (!url) {
+        setStatus('請先貼上 YouTube 網址。', 'error');
+        return;
+      }
+      const button = $('btnTrainingLoadYoutube');
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = '載入中...';
+      try {
+        const response = await fetch('api/capture/youtube', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
         });
-      });
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body?.ok) {
+          throw new Error(body?.error || `HTTP ${response.status}`);
+        }
+        applyTrainingVideoSource(body.source, 'youtube');
+        setStatus(`已載入 YouTube 影片：${state.source.title}。`);
+      } catch (error) {
+        setStatus(`YouTube 載入失敗：${error.message}`, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    }
 
-      els.btnTestTouchFace.addEventListener('click', () => {
-        testPlaygroundGesture('touch_face');
-      });
+    async function uploadLocalVideoSource() {
+      const file = $('trainingVideoUpload').files?.[0];
+      if (!file) {
+        setStatus('請先選擇本機影片。', 'error');
+        return;
+      }
+      const button = $('btnTrainingUploadVideo');
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = '上傳中...';
+      try {
+        const form = new FormData();
+        form.append('video', file, file.name || 'upload.mp4');
+        const response = await fetch('api/capture/video/upload', {
+          method: 'POST',
+          body: form
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body?.ok) {
+          throw new Error(body?.error || `HTTP ${response.status}`);
+        }
+        applyTrainingVideoSource(body.source, 'upload');
+        setStatus(`已載入本機影片：${state.source.title}。`);
+      } catch (error) {
+        setStatus(`本機影片上傳失敗：${error.message}`, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    }
 
-      els.btnTestStretch.addEventListener('click', () => {
-        testPlaygroundGesture('stretch');
+    async function runGvhmrWorldMotion() {
+      if (!state.currentVideoUrl) {
+        setStatus('請先載入 YouTube 或本機影片，再執行 GVHMR。', 'error');
+        return;
+      }
+      const captureRange = readCaptureRange();
+      const buttons = [$('btnTrainingRunGvhmr'), $('btnTrainingRunGvhmrInline')].filter(Boolean);
+      const labels = buttons.map((button) => button.textContent);
+      buttons.forEach((button) => {
+        button.disabled = true;
+        button.textContent = 'GVHMR 執行中...';
       });
+      setStatus(`正在執行 GVHMR：${formatSeconds(captureRange.startMs)} - ${formatSeconds(captureRange.endMs)}。`);
+      startGvhmrProgressLog(captureRange);
+      try {
+        const response = await fetch('api/capture/video/world-motion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoUrl: state.currentVideoUrl,
+            startMs: captureRange.startMs,
+            endMs: captureRange.endMs,
+            staticCamera: true
+          })
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body?.ok || !body?.worldMotion?.ok) {
+          const missing = body?.missing || body?.assetStatus?.missing || [];
+          const suffix = missing.length ? ` 缺少：${missing.join(', ')}` : '';
+          const error = new Error(body?.error || body?.reason || body?.worldMotion?.reason || `HTTP ${response.status}${suffix}`);
+          error.steps = body?.steps || [];
+          throw error;
+        }
 
-      els.btnStopPlayground.addEventListener('click', () => {
-        setPlaygroundLevel(null);
-      });
-
-      els.chkAutoDirector.addEventListener('change', (e) => {
-        const enabled = e.target.checked;
-        if (playgroundActiveLevel === null && enabled) {
-          alert('請先切換至 Level 0-4 啟用遊樂場！');
-          e.target.checked = false;
+        state.worldMotion = body.worldMotion;
+        state.frames = trainingFramesFromWorldMotion(state.worldMotion, captureRange);
+        updateFrameSlider(0);
+        applyTrainingCalibration();
+        await loadRecommendedKeyframes(body.keyframesUrl);
+        refreshTrainingJson();
+        finishGvhmrProgressLog(body);
+        try {
+          await saveGvhmrResultToPoseDb(body, captureRange);
+        } catch (saveError) {
+          addGvhmrProgressLog(`寫回素材庫失敗：${saveError.message}`, 'error');
+          setStatus(`GVHMR 已完成，但寫回素材庫失敗：${saveError.message}`, 'error');
           return;
         }
-        if (autoDirector) {
-          autoDirector.configure({ enabled, level: playgroundActiveLevel || 0 });
+        setStatus(`GVHMR 已載入 ${state.frames.length} 個影格，並已寫回素材庫。`);
+      } catch (error) {
+        failGvhmrProgressLog(error);
+        setStatus(`GVHMR 失敗：${error.message}`, 'error');
+      } finally {
+        buttons.forEach((button, index) => {
+          button.disabled = false;
+          button.textContent = labels[index];
+        });
+      }
+    }
+
+    async function bootAliciaPreview() {
+      try {
+        state.mascot = new VrmMascot($('aliciaPreview'), { orbitControls: true, grid: true });
+        state.previewAdapter = new AliciaMotionPreviewAdapter({ mascot: state.mascot });
+        async function loadTrainingModel(modelUrl) {
+          try {
+            await state.mascot.load(modelUrl);
+            return modelUrl;
+          } catch (error) {
+            if (modelUrl === DEFAULT_CHARACTER.modelUrl) throw error;
+            console.warn('Active training model failed; using Alicia:', error);
+            await state.mascot.load(DEFAULT_CHARACTER.modelUrl);
+            return DEFAULT_CHARACTER.modelUrl;
+          }
+        }
+        const loadedModelUrl = await loadTrainingModel(ACTIVE_VRM_MODEL_URL);
+        state.basePosePreset = state.mascot.motion?.getPosePreset?.() || null;
+        placeAliciaOnGround(state.mascot);
+        configureTrainingCamera(state.mascot);
+        bindAliciaBonePicker();
+        setStatus(loadedModelUrl !== ACTIVE_VRM_MODEL_URL
+          ? '預覽已改用 Alicia。請載入影片或校正 JSON。'
+          : 'Alicia 預覽已就緒。請載入影片或校正 JSON。');
+      } catch (error) {
+        if (typeof state.mascot?.dispose === 'function') state.mascot.dispose();
+        state.mascot = null;
+        state.previewAdapter = null;
+        setStatus(`Alicia 預覽無法使用：${error.message}`, 'error');
+      }
+    }
+
+    function bindEvents() {
+      $('btnTrainingLoadYoutube').addEventListener('click', loadYoutubeSource);
+      $('btnTrainingUploadVideo').addEventListener('click', uploadLocalVideoSource);
+      $('btnTrainingRunGvhmr').addEventListener('click', runGvhmrWorldMotion);
+      $('btnTrainingRunGvhmrInline').addEventListener('click', runGvhmrWorldMotion);
+      $('btnCloseGvhmrProgress').addEventListener('click', hideGvhmrProgressModal);
+      $('btnTrainingApplyCalibration').addEventListener('click', applyTrainingCalibration);
+      $('btnTrainingCaptureKeyframe').addEventListener('click', captureTrainingKeyframe);
+      $('btnTrainingInferCalibration').addEventListener('click', applyInferredCalibration);
+      $('btnTrainingRestoreInference').addEventListener('click', restoreInferenceBackup);
+      $('btnTrainingDeleteCurrentKeyframe').addEventListener('click', deleteCurrentCalibrationKeyframe);
+      $('btnTrainingDownloadCorrectedJson').addEventListener('click', downloadCorrectedPoseJson);
+      $('btnTrainingDownloadJson').addEventListener('click', downloadPoseTrainingJson);
+      $('btnTrainingLoadJson').addEventListener('click', () => $('trainingJsonInput').click());
+      $('btnTrainingSaveDefaultProfile').addEventListener('click', saveDefaultGvhmrProfile);
+      $('btnTrainingLoadDefaultProfile').addEventListener('click', loadDefaultGvhmrProfile);
+      $('btnTrainingClearDefaultProfile').addEventListener('click', clearDefaultGvhmrProfile);
+      $('trainingJsonInput').addEventListener('change', (event) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            loadPoseTrainingJson(JSON.parse(String(reader.result || '{}')));
+          } catch (error) {
+            setStatus(`校正 JSON 載入失敗：${error.message}`, 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      $('trainingVideoPreview').addEventListener('loadedmetadata', updateCaptureRangeFromVideo);
+      $('trainingVideoPreview').addEventListener('timeupdate', () => {
+        if (!$('trainingVideoPreview').paused) {
+          syncFrameToVideo();
         }
       });
+      $('trainingVideoPreview').addEventListener('seeked', syncFrameToVideo);
 
-      els.motionQualityInputs.forEach(input => {
-        input.addEventListener('input', applyMotionQualityTuner);
-        input.addEventListener('change', applyMotionQualityTuner);
+      $('trainingCaptureStartSlider').addEventListener('input', (event) => {
+        const range = setCaptureRange(event.target.value, state.captureRange.endMs);
+        seekVideoToMs(range.startMs);
+      });
+      $('trainingCaptureEndSlider').addEventListener('input', (event) => {
+        const range = setCaptureRange(state.captureRange.startMs, event.target.value);
+        seekVideoToMs(range.endMs);
+      });
+      $('trainingCaptureStartMs').addEventListener('change', () => setCaptureRange($('trainingCaptureStartMs').value, state.captureRange.endMs));
+      $('trainingCaptureEndMs').addEventListener('change', () => setCaptureRange(state.captureRange.startMs, $('trainingCaptureEndMs').value));
+      $('btnTrainingSetStart').addEventListener('click', () => setCaptureRange(currentVideoTimeMs(), state.captureRange.endMs));
+      $('btnTrainingSetEnd').addEventListener('click', () => setCaptureRange(state.captureRange.startMs, currentVideoTimeMs()));
+
+      $('gvhmrFrameSlider').addEventListener('input', () => {
+        updateFrameSlider($('gvhmrFrameSlider').value);
+        const frame = frameBySlider();
+        if (frame) syncSourceVideoOverlay(frame.timeMs);
+        applyTrainingCalibration({ refreshJson: false, syncBoneOffsets: false });
+        scheduleTrainingJsonRefresh();
+      });
+      $('gvhmrFrameSlider').addEventListener('change', () => {
+        updateFrameSlider($('gvhmrFrameSlider').value);
+        const frame = frameBySlider();
+        if (frame) {
+          seekVideoToMs(frame.timeMs);
+        }
+        applyTrainingCalibration();
+      });
+
+      for (const id of ['trainingScale', 'trainingOffsetX', 'trainingOffsetY', 'trainingOffsetZ', 'trainingYaw']) {
+        $(id).addEventListener('input', () => {
+          applyTrainingCalibration({ refreshJson: false, syncBoneOffsets: false });
+          scheduleTrainingJsonRefresh();
+        });
+        $(id).addEventListener('change', applyTrainingCalibration);
+      }
+      $('trainingOverlayEnabled').addEventListener('change', () => applyTrainingCalibration());
+      for (const id of ['trainingSkeletonViewOffsetX', 'trainingSkeletonViewOffsetY', 'trainingSkeletonViewOffsetZ']) {
+        $(id).addEventListener('input', () => {
+          updateSkeletonViewOffsetLabels();
+          updateSkeletonOverlayFrame(frameBySlider());
+        });
+      }
+      $('trainingBoneSelect').addEventListener('change', () => {
+        renderBoneOffsetSliders();
+        renderBoneQuickEditor();
+        updateBoneMapActive();
+      });
+      for (const [id, side] of [['trainingLeftHandPose', 'left'], ['trainingRightHandPose', 'right']]) {
+        $(id).addEventListener('change', (event) => {
+          state.handPoseOverride = {
+            ...state.handPoseOverride,
+            [side]: event.target.value
+          };
+          renderBoneQuickEditor({ keepPosition: true });
+          applyTrainingCalibration({ refreshJson: false, keepQuickEditorPosition: true });
+          scheduleTrainingJsonRefresh();
+        });
+      }
+      $('trainingBoneMap').addEventListener('click', (event) => {
+        const item = event.target.closest('[data-bone]');
+        if (item) selectTrainingBone(item.dataset.bone);
+      });
+      $('btnCloseBoneQuickEditor').addEventListener('click', () => {
+        $('boneQuickEditor').classList.remove('visible');
+      });
+      $('trainingCalibrationTrackList').addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-calibration-action]');
+        if (!button) {
+          return;
+        }
+        const index = finiteNumber(button.dataset.calibrationIndex);
+        if (button.dataset.calibrationAction === 'jump') {
+          jumpToCalibrationKeyframe(index);
+        } else if (button.dataset.calibrationAction === 'apply') {
+          applyCalibrationKeyframe(index);
+        } else if (button.dataset.calibrationAction === 'delete') {
+          deleteCalibrationKeyframe(index);
+        }
+      });
+      $('trainingRecommendedKeyframes').addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-recommended-keyframe-index]');
+        if (button) {
+          jumpToRecommendedKeyframe(button.dataset.recommendedKeyframeIndex);
+        }
       });
     }
 
-    // App Initialization
     async function init() {
-      autoDirector = new AutoDirectorLite({
-        touchFaceIntervalSec: 90,
-        stretchIntervalSec: 180,
-        gestureCooldownSec: 8
-      });
-      bindUiEvents();
-      updateMotionQualityLabels();
-      await initMascot();
-      await loadPoseLibrary();
-      startPlaygroundStatusLoop();
+      const postId = new URLSearchParams(location.search).get('postId') || new URLSearchParams(location.search).get('id');
+      if (postId) {
+        document.body.classList.add('pose-db-mode');
+      }
+      bindEvents();
+      updateCalibrationLabels();
+      updateSkeletonViewOffsetLabels();
+      renderTrainingBoneSelect();
+      renderHandPoseControls();
+      renderBoneOffsetSliders();
+      updateBoneMapActive();
+      setCaptureRange(0, 0);
+      updateDefaultProfileSummary();
+      renderCalibrationTrack();
+      renderRecommendedKeyframes();
+      refreshTrainingJson();
+      await bootAliciaPreview();
+      if (postId) {
+        try {
+          await loadPoseTrainingPost(postId);
+        } catch (error) {
+          setStatus(`載入素材失敗：${error.message}`, 'error');
+        }
+      }
     }
+
+    window.poseTrainingLab = {
+      state,
+      applyTrainingCalibration,
+      buildPoseTrainingDocument,
+      buildGvhmrAliciaProfile,
+      loadPoseTrainingJson,
+      loadDefaultGvhmrProfile,
+      loadPoseTrainingPost,
+      runGvhmrWorldMotion,
+      inferCalibrationForFrame,
+      buildCorrectedPoseJson,
+      syncFrameToVideo
+    };
 
     window.addEventListener('DOMContentLoaded', init);
   </script>

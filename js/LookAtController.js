@@ -12,6 +12,9 @@ export class LookAtController {
   #enabled = true;
   #targetMode = 'mouse';
   #elapsed = 0;
+  #previewYawDegrees = 0;
+  #previewPitchDegrees = 0;
+  #previewConfidence = 0;
 
   // 目標（滑鼠正規化座標 -1~1）
   #targetX = 0;
@@ -26,6 +29,9 @@ export class LookAtController {
   #maxYaw = 30;     // 最大左右轉角（度）
   #maxPitch = 20;   // 最大上下仰角（度）
   #neckRatio = 0.3; // 脖子分攤比例
+  #headOffset = null;
+  #neckOffset = null;
+
 
   /**
    * 綁定 VRM 模型
@@ -83,6 +89,23 @@ export class LookAtController {
   }
 
   /**
+   * 設定影片姿勢拷貝的頭部注視方向。
+   * @param {{yawDegrees?:number, pitchDegrees?:number, confidence?:number}} gaze
+   */
+  setPreviewGaze(gaze = {}) {
+    const confidence = Math.max(0, Math.min(1, Number(gaze.confidence) || 0));
+    this.#enabled = true;
+    this.#targetMode = confidence >= 0.35 ? 'preview' : 'preview_low_confidence';
+    this.#previewYawDegrees = this.#targetMode === 'preview'
+      ? Math.max(-45, Math.min(45, Number(gaze.yawDegrees) || 0))
+      : 0;
+    this.#previewPitchDegrees = this.#targetMode === 'preview'
+      ? Math.max(-30, Math.min(30, Number(gaze.pitchDegrees) || 0))
+      : 0;
+    this.#previewConfidence = confidence;
+  }
+
+  /**
    * 處理滑鼠移動（由外部 mousemove 事件呼叫）
    * @param {number} nx - 正規化 X (-1 ~ 1，左到右)
    * @param {number} ny - 正規化 Y (-1 ~ 1，下到上)
@@ -101,6 +124,8 @@ export class LookAtController {
     return {
       yaw: +(this.#smoothX * this.#maxYaw).toFixed(1),
       pitch: +(this.#smoothY * this.#maxPitch).toFixed(1),
+      mode: this.#targetMode,
+      confidence: +this.#previewConfidence.toFixed(2),
     };
   }
 
@@ -108,9 +133,12 @@ export class LookAtController {
    * 每幀更新
    * @param {number} dt - deltaTime in seconds
    */
-  update(dt) {
+  update(dt, offsets = {}) {
     if (!this.#headBone) return;
     this.#elapsed += dt;
+
+    this.#headOffset = offsets.headOffset || null;
+    this.#neckOffset = offsets.neckOffset || null;
 
     if (!this.#enabled) {
       if (this.#targetMode === 'none') {
@@ -119,24 +147,38 @@ export class LookAtController {
       return;
     }
 
+    if (this.#targetMode === 'preview' || this.#targetMode === 'preview_low_confidence') {
+      this.#applyHeadRotation(this.#previewYawDegrees, this.#previewPitchDegrees);
+      return;
+    }
+
     // EMA 平滑
     this.#smoothX += (this.#targetX - this.#smoothX) * this.#alpha;
     this.#smoothY += (this.#targetY - this.#smoothY) * this.#alpha;
 
-    const yawRad = (this.#smoothX * this.#maxYaw) * Math.PI / 180;
-    const pitchRad = (this.#smoothY * this.#maxPitch) * Math.PI / 180;
+    this.#applyHeadRotation(this.#smoothX * this.#maxYaw, this.#smoothY * this.#maxPitch);
+  }
 
-    // 分攤到脖子和頭部
+  #applyHeadRotation(yawDegrees, pitchDegrees) {
+    const yawRad = yawDegrees * Math.PI / 180;
+    const pitchRad = pitchDegrees * Math.PI / 180;
+
+    const DEG = Math.PI / 180;
+    const neckOffset = this.#neckOffset || { x: 0, y: 0, z: 0 };
+    const headOffset = this.#headOffset || { x: 0, y: 0, z: 0 };
+
+    // 分攤到脖子和頭部，並加上 base offset
     if (this.#neckBone) {
-      this.#neckBone.rotation.y = yawRad * this.#neckRatio;
-      this.#neckBone.rotation.x = pitchRad * this.#neckRatio;
+      this.#neckBone.rotation.x = pitchRad * this.#neckRatio + (neckOffset.x || 0) * DEG;
+      this.#neckBone.rotation.y = yawRad * this.#neckRatio + (neckOffset.y || 0) * DEG;
+      this.#neckBone.rotation.z = (neckOffset.z || 0) * DEG;
     }
 
-    // 頭部拿剩餘的旋轉
+    // 頭部拿剩餘的旋轉，並加上 base offset
     const headRatio = 1 - this.#neckRatio;
-    this.#headBone.rotation.y = yawRad * headRatio;
-    this.#headBone.rotation.x = pitchRad * headRatio;
-    this.#headBone.rotation.z = 0;
+    this.#headBone.rotation.x = pitchRad * headRatio + (headOffset.x || 0) * DEG;
+    this.#headBone.rotation.y = yawRad * headRatio + (headOffset.y || 0) * DEG;
+    this.#headBone.rotation.z = (headOffset.z || 0) * DEG;
   }
 
   #applyIdleHeadDrift() {
@@ -144,15 +186,19 @@ export class LookAtController {
     const pitchRad = Math.sin(this.#elapsed * 0.44 + 1.2) * 0.9 * Math.PI / 180;
     const rollRad = Math.sin(this.#elapsed * 0.31 + 0.8) * 0.6 * Math.PI / 180;
 
+    const DEG = Math.PI / 180;
+    const neckOffset = this.#neckOffset || { x: 0, y: 0, z: 0 };
+    const headOffset = this.#headOffset || { x: 0, y: 0, z: 0 };
+
     if (this.#neckBone) {
-      this.#neckBone.rotation.y = yawRad * 0.25;
-      this.#neckBone.rotation.x = pitchRad * 0.25;
-      this.#neckBone.rotation.z = rollRad * 0.2;
+      this.#neckBone.rotation.x = pitchRad * 0.25 + (neckOffset.x || 0) * DEG;
+      this.#neckBone.rotation.y = yawRad * 0.25 + (neckOffset.y || 0) * DEG;
+      this.#neckBone.rotation.z = rollRad * 0.2 + (neckOffset.z || 0) * DEG;
     }
 
-    this.#headBone.rotation.y = yawRad * 0.75;
-    this.#headBone.rotation.x = pitchRad * 0.75;
-    this.#headBone.rotation.z = rollRad * 0.8;
+    this.#headBone.rotation.x = pitchRad * 0.75 + (headOffset.x || 0) * DEG;
+    this.#headBone.rotation.y = yawRad * 0.75 + (headOffset.y || 0) * DEG;
+    this.#headBone.rotation.z = rollRad * 0.8 + (headOffset.z || 0) * DEG;
   }
 
   /** 清理 */

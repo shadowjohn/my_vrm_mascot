@@ -1,6 +1,204 @@
 # My VRM Mascot — 開發歷程
 
+## 2026-12-16
+
+### 長身版魏小姐、阿寶的胸廓起伏與衣料回彈
+
+- `scripts/hayama/tall.py` 依兩人的服裝分片產生呼吸、抬臂、上提和回落四個變形，`build.py` 同時輸出位置及法線差。衣袖、背面、腰線固定。比對前版，靜態位置、法線、骨架和臉部造型維持不變。
+- 阿寶的口袋縮短後仍沿用原高度權重，魏小姐的皮帶和扣環原本只跟髖骨，在試鏡 2.23 秒穿出西裝。`tall_props.py` 改依成形後的高度在外套各圈間內插權重，修正阿寶口袋組 956 點、魏小姐腰帶與扣環 198 點，已重拍檢查。
+- `js/HayamaTorso.js` 讓工房沿用待機的呼吸和揮手抬臂量。試鏡台與髮束共用 60 Hz 動作取樣，依接地後的胸骨升降及前傾求慣性位移，再用阻尼平滑換腳時的急轉。兩人跳回 1.88 秒，變形權重和取樣頂點位移差皆為零，5 秒結尾回穩。
+- 本機 Chrome 操作待機、轉頭、揮手、手部特寫與靜止，另取樣呼吸及跑步。阿寶辮尾對工裝正面取樣，預設造型呼吸最小間距約 0.0024 模型單位，跑步約 0.0032，兩組極端身形跑步最低約 0.0013。屬局部服裝形變和碰撞檢查，非全身布料求解，未驗證外部 VRM 播放器。
+- 26 項 Python、10 支 Node 測試、6 支 JS 語法檢查及 16 份模型重建逐位元組比對通過。僅更新 `models/mswei-tall.vrm` 與 `models/abao-tall.vrm`，兩份 glTF Validator 均為 0 錯誤、0 警告，未涵蓋 VRM 擴充。雙人實拍 `output/hayama/comic-torso-motion/duo.mp4` 為 1280×720、30 fps、10 秒、無聲，已完整解碼。未部署。
+
+### 長身版魏小姐、阿寶的工房髮束與服裝
+
+- 依羽山的 A+2、A+3 設定，魏小姐採 C、阿寶採 D 的漫畫造型比例。只細分兩人胸前的長邊，翻領、襯衫、縫線及工裝口袋沿同一胸廓成形。新點內插蒙皮，12,340 個原有服裝頂點的權重未變。對比前一版，臉、手及 51 根人形骨架相同。
+- 工房原本每幀只呼叫 `vrm.update(0)`。現在兩人長身版的待機、轉頭、揮手由 `js/HayamaHair.js` 每秒推進 60 次彈性骨。轉頭 0.46 秒，頭、頸和胸分攤原本角度。動作中途切換沿用當下姿勢，轉頭停穩後停止持續繪製。手部特寫、站立靜止及拖曳台詞時重設彈性骨。跑步試鏡沿用預先計算好的髮束動畫。
+- 阿寶髮圈、辮身末端與第二節彈性骨共用定位點，胸骨下沿左襟設兩段 VRM 膠囊。以胸骨局部座標，將工裝正面三角形投影後和辮身、髮圈、短尾的蒙皮頂點比深度。預設造型工房 541 幀和跑步 251 點，辮尾最小前後間隔約 0.0043、0.0033 模型單位。身高、臉寬、身形分別設為 85/115/82 及 118/85/124 重測，兩組最小約 0.0017。另以相同的 301 點跑步取樣在測試頁將膠囊半徑設為零，辮尾最小間隔由 +0.00334 變成 -0.011，確認碰撞確實擋住衣袋。只確認取樣區域及動作，未做全身布料模擬或驗證第三方播放器。
+- 本機 Chrome 實際操作兩人及 Q 版阿寶、長身羽山，另以 30/60/120 fps 取樣動作切換和停格。16 份 VRM 重建逐位元組相符，只換兩份長身版模型。24 項 Python、9 支 Node 測試與 3 支 JS 語法檢查通過，兩份 glTF Validator 均為 0 錯誤、0 警告，未涵蓋 VRM 擴充。
+- `output/hayama/comic-studio-motion/` 有 `comparison.png`、`profile.png`、`wave.png` 和 `duo.mp4`。雙人近景 1280×720、30 fps、8 秒、無聲，已全片解碼驗證。未部署。
+
+### 長身版魏小姐、阿寶的跑步髮束回彈
+
+- `scripts/hayama/build.py` 支援指定父骨與多節 VRM 彈性骨。魏小姐 7 組控制瀏海、兩側鮑伯、外翹髮尾和後頸，髮夾及夾住的髮束固定。阿寶 5 組共 6 個旋轉節點，瀏海和側髮分開回彈，三股辮在肩前過渡至胸骨下的兩節彈性骨，髮圈隨辮身，短尾在髮圈下彎曲。確認兩份舊 C 版與新檔各網格的靜態頂點、法線、UV、材質及人形骨架一致，僅頭髮與橘色髮圈的權重有變。
+- 第一輪阿寶辮尾往後的峰值約為身高 2%，加入胸前膠囊碰撞並調整剛度和阻尼後約為 0.6%。最初縮至 85% 身高會使停步時的髮圈仍偏移，因碰撞半徑未跟著縮放。`js/HayamaHair.js` 改為試鏡預算時依身高調整兩種半徑，完成或出錯都復原。實測 85% 和 118% 配合兩組極端臉寬與身形，停步後恢復。工房仍保留靜態造型。碰撞只涵蓋辮尾與左襟附近，未驗證任意動作或外部播放器。
+- 本機 Chrome 進工房、跑步試鏡、暫停、重播與倒拖。兩人各 5 秒每 0.02 秒取樣，共各 251 點。預設造型魏小姐瀏海峰值 5.67°、外翹髮尾 13.80°，阿寶瀏海 5.19°、辮身 5.28°、辮尾相對髮圈 5.25°。跳回 1.88 秒的旋轉差均低於 0.000001 弧度。半速 WebGL 雙人特寫 `output/hayama/comic-hair-spring/duo.mp4` 為 1280×720、30 fps、6 秒、無聲，已解碼驗證。
+- 23 項 Python、9 支 Node 測試與兩支 JS 語法檢查通過。16 份模型重新產製均與本機檔案相符，只更新 `models/mswei-tall.vrm`、`models/abao-tall.vrm`。兩份新檔的 Khronos glTF Validator 為 0 錯誤、0 警告，未涵蓋 VRM 擴充。未部署。
+
+### 魏小姐、阿寶長身版採用 C 版臉型與漫畫髮型
+
+- 依羽山選定的 C 版更新 `tall_face.py`，兩人保留圓下巴、淡唇、眼窩及顴骨起伏。對照本機 `output/hayama/soft-preview/`，臉部幾何、表情位移和貼圖一致。魏小姐維持 6 頭身，阿寶維持 7 頭身。
+- 依 `docs/art/comic-cast-v1/references/` 彩稿在 `scripts/hayama/tall_hair.py` 製作偏分、大束亮面和漸層陰影。魏小姐短髮分出包臉內層與外翹髮尾，三角髮夾隨髮面後收。阿寶的 Q 版側辮套長身比例時，繞肩處會拉長，改沿長身版肩線依弧長編三股辮，同截面的三股共用頭胸權重，末端接回橘色髮圈。兩人的頭髮沒有新增彈性骨或碰撞。
+- 用專案的 `conda_vm/server/env/python.exe` 重建比對 16 份 VRM，均與本機模型一致，只更新 `models/mswei-tall.vrm` 和 `models/abao-tall.vrm`。23 項 Python 測試與 9 支 Node 測試通過。新增下巴、薄唇、髮束 UV、染色和側辮權重檢查。兩份新模型的 Khronos glTF Validator 均為 0 錯誤、0 警告，驗證器未涵蓋 VRM 擴充。
+- 本機 Chrome 檢視正側背、轉頭、染髮、大笑與自動環顧，共用試音記錄五個母音及閉口。工房進試鏡保留角色和比例，跑步各取樣 101 點，兩人起訖均接地、左右腳各有接地幀。對照圖與 360° 雙人轉台在 `output/hayama/comic-hair-c/`，`haircut.mp4` 為 WebGL 逐幀擷取，1376×884、30 fps、7 秒、無聲，已完整解碼。未測外部 VRM 播放器，未部署。
+
+## 2026-12-15
+
+- 選定四格羽山作為第一隻原創 Q 版母模。以本機工房樣角為參考，製作 [2D 設定稿 v1](docs/art/hayama-concept-v1.png) 與[原始提示詞](docs/art/hayama-concept-v1-prompt.txt)。已檢視正側背、揮手與五種表情，造型待確認。
+- 本機 Chrome 驗證既有工房可保存及重載身高、刺頭高度，兩項調至上限時髮尖遭裁切，揮手結束也會蓋掉未儲存提示。現有試鏡跑完 5 秒的是 Alicia，跑步檔另有 Image_0.jpg 缺圖。羽山尚未建成 VRM，蒙皮、表情和同角色試鏡均待實作。
+- 收到 [原味四格角色包](docs/art/comic-cast-v1/README.md)，依彩稿與線稿製作 [v2 三視圖](docs/art/hayama-v2-turnaround.png) 及[表情稿](docs/art/hayama-v2-expressions.png)，使用者確認後改以此版實作。僅製作羽山，鞋底至頭皮為 H，髮尖另計。
+- 新增 `scripts/hayama/build.py` 產出本機 `models/hayama.vrm`，包含 21 個人形骨骼、41 個網格、38,980 頂點、71,420 三角形、四個表情。重建檔案 SHA-256 相同。Khronos glTF Validator 回報 0 錯誤、0 警告，工具不驗 VRMC_vrm 及 VRMC_materials_mtoon 擴充。四項 Python 模型測試、八支 Node 測試與六支 JS 語法檢查通過。
+- 首頁增加工房入口，`comic_studio.html` 和 `audition.html?actor=hayama` 共用 VRM 與六項瀏覽器造型參數。修正髮尖裁切、未存提醒、揮手末端手腕跳動。試鏡只讀動作資料，略過缺圖的來源人偶。羽山專用修正包含負髖高、循環銜接、依移動距離調步頻、依鞋底修正垂直位置。未指定羽山時仍由角色池決定角色。
+- 本機 Chrome 實看站姿四鏡、揮手、屈肘、轉頭、半蹲、四表情、手機寬度模擬、極端參數、儲存重開、跨頁、站跑停、暫停及重播。模擬儲存被拒、模型與動作缺檔，均能辨識失敗，指定羽山不回退。另驗一般試鏡可播放 Alicia。五秒取樣 101 點，起訖鞋底在地面，跑步左右腳皆有接地，雙腳騰空時最低鞋底最高約 0.023 H。影片 `output/hayama/hayama-audition.mp4` 為實際畫面逐幀輸出，1280×720、30 fps、150 幀，無音訊。
+- 模型與試跑影片依原規則留在本機，造型不烘回 VRM。不含手指獨立骨、完整足部 IK 或布料碰撞。急彎時的衣褲擠壓、水平滑步及極側面五官層次仍需人工檢視。未驗證實體手機、Unity、舊演出頁載入羽山或正式部署。重建與使用方式見 [README](README.md)。
+
+
+### 羽山母模 1.1
+
+- 雙手補齊 VRM 1.0 的三節指骨與關節過渡權重，前臂和掌心改為連續網格。工房新增可旋轉的右手特寫與四種手型。揮手自動張掌，試跑依動作權重收指。手型不存入造型，舊版缺指骨的模型會提示重建。
+- 將髮冠重塑為 33 束弧形髮束，分出受光面、挑光和暗側。調髮色時保留極深、極淺顏色下的明暗差與側剃底色。檢查 65%、100%、130% 高度的接縫與退化面。
+- 重分肩袖、外套和膝臀權重，捲袖跟隨上臂，褲袋移至外側，褲腳跟隨靴子。試鏡僅對羽山匯入的髖與膝旋轉軌套用平滑限幅，保留原始 VRMA。以本機 Chrome 擷取預設造型 1.20 至 3.60 秒間 61 組骨架矩陣回放，右膝最大彎曲由 154.55° 降至 119.72°，褲管三角形各邊相對靜止姿勢的最大長度比由 4.346 倍降至 2.490 倍，捲袖邊長比維持 1.000。褲料最低點低於同幀兩腳最低鞋底的取樣由 2 次降至 0 次。這項量測無法排除局部穿插。
+- 在 Chrome 直接讀取 1,376 個褲料頂點，五秒每 0.04 秒取樣一次，共 126 點。最大邊長比 2.490，褲料最低點全程未低於同幀最低鞋底，右拇指在停步時回到初始角度。
+- 重建 2 次 SHA-256 相同，51 根人形骨骼、41 個網格、47,180 頂點、79,656 三角形。Khronos glTF Validator 為 0 錯誤、0 警告，未驗證兩項 VRM 擴充。10 項 Python 測試、9 支 Node 測試及 7 支 JS 語法檢查通過。Chrome 實看四鏡、手型、揮手、半蹲、極端染色、手機寬度模擬與試鏡播放，另測舊模型、缺檔、儲存失敗及一般試鏡 Alicia。五秒 101 點取樣顯示起訖鞋底貼地，左右腳皆有接地，雙腳騰空時最低鞋底最高 0.0219 H。
+- 本機 `output/hayama/` 保留初版，新增 `hands-panel.png`、`hair-panel.png`、`studio-v2.png`、`hayama-compare.png`、`hayama-compare.mp4` 和 `hayama-audition-v2.mp4`。兩支新片皆為實際 WebGL 畫面，1280×720、30 fps、150 幀，無音訊。仍有深屈膝局部擠壓，未加布料碰撞、手指追蹤或髮束物理。未驗證 Unity、實體手機或部署。
+
+### 羽山母模 1.2
+
+- 掌丘、掌紋、指節與短指甲跟隨原有 30 根指骨。右手特寫改由前臂與腕部分攤旋轉，修正背側折線。工作服在外套腰側、袖子、褲管前後加入 18 處立體褶面，兩側材質和主布料共用邊界位置與權重。
+- 33 束頭髮分配到 7 組 `VRMC_springBone`。每組一個旋轉節點和一個末端，51 根人形骨骼維持不變。固定髮根與底髮，髮尖、亮面與暗面同步彎曲。工房保留靜態髮型，羽山試鏡載入時依實際姿勢和接地結果每秒解算 60 次，播放與拖曳共用插值結果。
+- 本機 Chrome 以預設造型每 0.02 秒取樣，共 251 點。最高髮尖相對頭骨位移峰值約 0.020 H，七組最大轉角約 8.15°，停步後回穩。重跳 1.88 秒各組角度差低於 0.000001 弧度。另測 130% 刺頭、暫停重播、舊模型、缺檔、儲存拒絕與一般試鏡 Alicia。五秒 126 點的褲料與衣褶最低點皆未低於同幀最低鞋底，101 點測得左右腳均有接地。
+- 兩次重建 SHA-256 相同。模型共 46 個網格、54,928 頂點、94,568 三角形。15 項 Python 測試、10 支 Node 測試與 8 支 JS 語法檢查通過。Khronos glTF Validator 為 0 錯誤、0 警告，另有三個未驗證擴充及七個髮束末端空節點提示。
+- 本機 `output/hayama/` 新增 `hands-v3.png`、`garment-v3.png`、`hair-spring.png`、`studio-v3.png`、`hayama-audition-v3.mp4` 及 `hayama-hair-slow.mp4`。半速片用同一母模、鏡位和跑姿，左側固定彈性骨，右側保留回彈。兩支影片皆為實際 WebGL 輸出，1280×720、30 fps、無音訊。服裝仍由蒙皮帶動，深屈膝可能擠壓，未做布料或髮束碰撞。尚未驗證其他 VRM 播放器、實體手機或部署。
+
+### 羽山母模 1.3
+
+- 重建 `models/hayama.vrm`。加入 VRM 1.0 表情式 LookAt、跟隨瞳孔的高光、左右挑眉、皺眉、驚訝與五個母音。眼、眉、嘴分開混合，保留原本的大笑與專注。閉眼時衰減視線。兩次重建 SHA-256 一致，47 個網格、53,915 頂點、92,240 三角形。
+- 工房新增[臉部特寫](http://127.0.0.1:8765/comic_studio.html?view=face)，可跟隨指標、輕觸、自動環顧或看前方。台詞試演依播放時間同步嘴型、逐字提示、挑眉、眨眼和點頭。試音 `data/hayama/greeting.wav` 為本機 Microsoft Zhiwei 台灣華語合成，6.665 秒。嘴型依這句話手動編排，「準備、一起、跑步」字間分界依波形估算。未接即時收音或任意語音分析。
+- 試鏡起跑前挑眉、跑動收眉、停步先移視線再回頭。頭部動作共用同一組髮束模擬，眼神隨三個鏡位調整。Chrome 重複跳轉核對頭部四元數與眼眉嘴權重一致，101 個時間點中起訖鞋底接地，左右腳在跑動時皆有接地。保留一般試鏡角色池，已試播 Alicia。
+- 21 項 Python 測試、11 支 Node 測試與 11 支 JS 語法檢查通過。Khronos glTF Validator 為 0 錯誤、0 警告，另有三個未驗證的 VRM 擴充和七個空節點提示。Chrome 實測四向視線、轉頭、眉形、五母音、播放與暫停、拖曳與重播、15 字提示、窄版及極端造型。另模擬觸控、儲存被拒、舊模型、模型或動作缺檔、試音缺檔和恢復後重試。試音失敗時仍可拖曳。
+- 本機 `output/hayama/` 新增 `studio-v4.png`、`expressions-v4.png`、有聲 `hayama-speaking.mp4`（200 幀）和無聲 `hayama-audition-v4.mp4`（150 幀）。兩片皆由實際 WebGL 畫面逐幀輸出，1280×720、30 fps，已解碼檢查並聽過成片音軌。互動與試音由網頁驅動，未寫入 VRM。未驗實體手機、其他 VRM 播放器或正式部署。
+
+### 即時對嘴與四格班底
+
+- [臉部特寫](http://127.0.0.1:8765/comic_studio.html?view=face) 加入麥克風、本機音檔和共用試音。Web Audio 依音量、頻譜和共振峰估算五母音，保留羽山原本的逐字台詞。麥克風由使用者啟動，只在本機分析，不回放、錄製或上傳。停止、切換角色、離開特寫或切到背景時釋放音源。共用試音為 Microsoft Zhiwei 台灣華語合成，四人共用一段音檔。
+- 新增自然待機、只看呼吸、靜止。呼吸帶動胸肩，待機會眨眼、偏頭、看手、抬腕和點頭。可與即時對嘴疊加，手部特寫、指定姿勢與原台詞讓位給手動操作。Chrome 每模式採樣 21 秒共 127 點，呼吸時外套胸前 70 個頂點的平均高度差約身高的 0.43%，鞋底保持接地。
+- 依 docs/art/comic-cast-v1 原彩稿新增小黑、小閔、大閔 0.1 樣角。scripts/hayama/build.py 可指定 --actor xiaohei、xiaomin 或 damin 產出同名 VRM。共用羽山的 51 根人形骨骼、表情和試鏡，分別調整體型、五官、服裝與配件。工房依角色分開存造型，沿用羽山存檔。四份模型各自重建的 SHA-256 均與現有檔案一致，羽山維持 1.3。新角的髮帽固定在頭部，未做配件碰撞。
+- 22 項 Python 測試、14 支 Node 測試與 14 支 JS 語法檢查通過。四份模型的 Khronos glTF Validator 均為 0 錯誤、0 警告，VRM 擴充未由該工具驗證。Chrome 確認四人切換、造型獨立儲存與還原、共用試音、窄螢幕及模型缺檔、角色不符、音檔損壞等失敗路徑。四人跑步各採樣 101 點，起訖鞋底接地，跑動時左右腳皆有接地。
+- Chrome 以模擬麥克風測過拒絕授權、取消後才取得串流、切換音源及背景釋放。另用實際本機合成語音檔播放，405 幀取樣中五母音均有反應，停頓時閉嘴。未測實體麥克風，嘴型為聲學估算。即時分析和待機由網頁驅動，未寫入 VRM。
+- 本機 output/hayama/ 新增 comic-cast.png、comic-cast-side.png、studio-live.png、有聲 hayama-live-voice.mp4（204 幀）、無聲 hayama-idle.mp4（282 幀）與 comic-cast-run.mp4（150 幀）。三片皆為 WebGL 畫面，30 fps，已解碼檢查。未驗實體手機、外部 VRM 播放器或正式部署。
+
+### 四格角色工房 05–08
+
+- 依羽山指定名單與 docs/art/comic-cast-v1 彩稿新增魏小姐、阿寶、二世、二世之一的日常空手樣角。models/ 內對應 mswei.vrm、abao.vrm、second.vrm、second-one.vrm，可由 scripts/hayama/build.py --actor 指定重建。工房現在八位角色各自存造型，未改預設角色與一般試鏡角色池。原稿中的正偉尚未製作。
+- 新四人的骨骼、蒙皮和表情端點套用同一套分段比例。魏小姐 2.65 頭身，保留金色三角髮夾、耳圈、梅紫西裝和低跟鞋。阿寶 2.68 頭身，左肩側辮由頭與胸部共同帶動，橘色工具包跟隨右髖。兩個孩子均為羽山身高的 81%、2.45 頭身，胯高 0.30 H、膝高 0.14 H。二世穿藍綠拉鍊帽 T 和橘袋，二世之一穿黃身紫袖上衣。
+- 修正髮夾被瀏海遮住、半蹲外套下襬穿插、腰帶重複扣、紫領斷線及手掌特寫描邊穿過掌心。匯出時把零權重欄的關節編號歸零，解決魏小姐西裝衣襬和縫線的 10 項 glTF 警告。四份新模型均通過 Khronos glTF Validator，0 錯誤、0 警告。工具未檢驗 VRMC_vrm 與 VRMC_materials_mtoon。八人各重建一份與本機檔案的 SHA-256 相符，前四人原檔未改。22 項 Python 測試、14 支 Node 測試與 14 支 JS 語法檢查通過。
+- Chrome 實測新四人的正側背、斜前、轉頭、半蹲、手掌、揮手、臉部特寫、共用試音、改色儲存與重開。320 至 1280 像素檢查頁寬。以二世取代二世之一、阻斷模型請求、模擬儲存失敗與損壞音檔，確認錯誤提示及取消切換可保留畫面。一般試鏡仍可載入 Alicia。
+- 保留原步頻，依各角色的鞋底與腿長調整試鏡接地高度。新四人各取 101 點，起停貼地，跑動時左右腳均有接地。另在 1 至 3.6 秒每 0.01 秒檢查褲料和反摺褲腳，未測到低於地面的頂點。1.40 至 3.14 秒間以最低鞋底頂點離地小於 0.0005 為接地樣本，比較該頂點與前一幀的世界 X 位移絕對值。兩童接地門檻由 0.058 H 改為 0.040 H，樣本從 99 減至 45，平均位移從 0.00692 降到 0.00107。這是接地期間取樣，仍有少量滑動，未做足部 IK。
+- output/hayama/ 新增 comic-cast-eight.png、comic-cast-05-08.png 與同前綴的 -quarter、-side、-back 預覽。comic-cast-05-08-run.mp4 為四個實際 WebGL 試鏡同框，H.264、1736×718、30 fps、150 幀、5 秒、無音訊，已完整解碼。未加手持物、空手道服或新角髮束與配件碰撞，深抬腿時衣襬和腰帶仍可能局部交疊。未驗實體手機、實體麥克風、外部 VRM 播放器或部署。
+
+### 四格角色工房雙比例與立體鼻型
+
+- 魏小姐與阿寶的 Q 版收窄下頰，耳朵、耳飾與腮紅同步移位，保留嘴角和眉眼。另建八位長身版，使用 scripts/hayama/build.py --actor 角色識別碼 --style tall 輸出 models/<角色識別碼>-tall.vrm。羽山、小黑、小閔、大閔、阿寶為 7 頭身，魏小姐 6 頭身，兩個孩子 5.5 頭身。鞋底至頭皮的相對身高沿用原稿。工房與試鏡網址共用 style=tall，兩套造型分開儲存，原網址仍預設 Q 版。
+- tall.py 按部位調整網格、骨架、反向綁定矩陣和表情。加厚羽山的肩胸和上臂、小黑的腰腹、大閔的胸背與大腿。tall_props.py 保留胸袋、扳手、斜背包、工具袋與扣件的比例。長腿試跑曾因沿用 Q 版膝部配重而小腿彎曲、膝墊突出，已縮短膝墊並縮小大小腿混合蒙皮的範圍，按腿長調整步速和接地。
+- 長身版鼻樑、鼻翼、鼻尖與鼻底線使用頭骨綁定。孩子的鼻樑較短，兩副眼鏡調整間距。大笑的上唇原本會靠到鼻底，同步調整笑容與 A 母音的唇、齒、舌和口腔形變。scratch/test_comic_tall.py 量測頭身、鼻尖突出量、鼻底與各嘴型上唇間距、蒙皮與骨骼。Q 版保留漫畫鼻型。
+- 本機 23 項 Python 測試、14 支 Node 測試及 14 支 JS 語法檢查通過。兩套共 16 份 VRM 重建後 SHA-256 全部相符。Khronos glTF Validator 均為 0 錯誤、0 警告，VRM 擴充另由模型測試和 Chrome 實載檢查。長身版每人 58,874 至 107,832 個三角面，各比 Q 版多 614 個。
+- Chrome 檢視八位正側背、斜前、半蹲、揮手、臉部旋轉、大笑與張嘴，檢查比例和角色切換、試鏡連結、375 像素寬畫面與阻斷模型下載後的錯誤狀態。試鏡每人 101 個時間點，起停貼地且兩腳在跑動中各有接地，預設角色池仍可載入 Alicia。未做足部 IK 和布料碰撞，深屈膝或抬腿時衣襬、腰帶與褲料仍可能局部交疊。未驗實體手機和外部 VRM 播放器，未部署。
+- output/hayama/ 內有 wei-abao-cheeks.png、hayama-tall-portrait.png、comic-tall.png、comic-tall-noses.png、comic-tall-happy.png 等 WebGL 預覽。八人臉部繞拍 comic-tall-portrait.mp4 和跑步試鏡 comic-tall-run.mp4 均為 H.264、30 fps、150 幀、5 秒，無音訊，已完整解碼。
+
+### 長身版臉部雕形與魏小姐、阿寶特寫
+
+- 先調整魏小姐與阿寶，保留 6、7 頭身和原造型。魏小姐收窄下顎、保留眼尾弧度，採深栗虹膜與玫瑰唇。阿寶保留較柔和的臉頰、暖棕虹膜和珊瑚唇色。眼摺跟隨眨眼、笑與專注，調整兩人的笑容和 A 嘴型。兩位孩子的輪廓起伏與唇厚較小，未改 Q 版。
+- scripts/hayama/tall_face.py 為八位長身版增加眼窩、眉骨、顴骨和下巴曲面，將五官及表情端點投影回同一臉部截面。修正小閔長身版腮紅埋入皮膚，並以八圈曲面做出唇峰和較飽滿的下唇。工房實測 MToon 未呈現頂點漸層，改由 build.py 將程序產生的 PNG 內嵌於 VRM，光面與陰影共用貼圖。
+- scratch/test_comic_tall.py 增加眼窩深度、唇面厚度、唇緣接合、眼摺表情、UV 與貼圖檢查。23 項 Python 測試、14 支 Node 測試和 14 支 JS 語法檢查通過。16 份模型各自重建比對 SHA-256 相符，Khronos glTF Validator 均 0 錯誤、0 警告。另以暫存工具每人取 166,333 個眼眉、腮紅、口腔等表面樣本，含表情及母音混合，未測到穿入 Face 的樣本。未涵蓋刻意埋入皮膚的銜接面。
+- Chrome 檢視八人正面、斜前與側面，操作五母音。魏小姐與阿寶的「自動環顧」配合「共用試音」均偵測到五個母音和閉口狀態，可進入對應跑步試鏡。output/hayama/ 有 comic-tall-wei-abao-compare.png、comic-tall-wei-abao.png、comic-tall-wei-abao-smile.png、comic-tall-faces.png 等。雙人特寫 comic-tall-wei-abao.mp4 使用 WebGL 鏡位和模型表情，1376×884、30 fps、5 秒、無聲，已完整解碼。未測外部 VRM 播放器或實體麥克風，未部署。
+
+## 2026-07-11
+
+- 完成 Active Character Pool：Alicia 作為 read-only built-in record，外部角色保存在 ignored `local_assets/characters/`；preview 與「設為目前角色」分離，五個主流程頁面共用 `localStorage` active snapshot，模型失效時回退 Alicia。
+- 已依 VRoid Hub 條款匯入 `maid_tianye`、`practice_07`、`cunning_fox`。三者皆禁止商用與再散布；`cunning_fox` 可修改但須署名，目前因模型比例過小維持 `testing`。兩個標示 `download is not allowed` 的候選僅可供連動 App 使用，未繞過限制下載。
+- Nanachi ZIP 技術稽核：`.blend` 含 armature、手指、耳尾骨與 shape keys；修正貼圖路徑後已輸出 ignored `nanachi_poc.glb`（17 meshes、1 skin、6 morph target sets）並完成 Blender 回讀渲染。原包無授權檔、缺 `hair_back.png`，且骨架需 T-pose/humanoid remap；在授權確認前不匯入角色池。
+- Deferred TODO：複核 BOOTH `sayo` / `maid_melonzzam` / `green_simple` 的正常下載流程；Nanachi 待確認來源授權後，以 Blender VRM Add-on 或 Unity Humanoid + UniVRM 完成 VRM metadata、humanoid mapping、expressions 與 spring bones；Unity 配件素材池保留帽子、外套等 asset 的來源、授權與掛載點管理。
+- 完成 UniVRM 前置 rotational BVH PoC：以官方 UniVRM control 的 4007-frame T-pose BVH 為基準，使用 Blender 4.5 native importer/exporter 將 Pose Library item #191 轉出 732-frame rotational BVH。
+- 新增 `scripts/pose_json_to_rotational_bvh_blender.py` 與 `scratch/test_pose_json_to_rotational_bvh.py`，將 Blender 輸出固定為後續 UniVRM / pure-Python converter 的 golden reference。
+- Round-trip report `ok=true`；輸出含 20 組 mapped bone quaternion tracks 與 hips translation。Root 恰有 6 channels；每個 child 恰有 3 組 rotation-only channels。
+- 於 frames 1、366、732 取樣，BVH channel space 最大角度誤差為 0.0 degrees；root translation 最大誤差為 `1.6789656483866224e-09` Blender units。
+- Generated/control artifacts 仍留在 ignored `local_assets`；`scripts/gvhmr_pt_to_bvh.py` 未修改。此次僅證明 BVH channel round-trip，不宣稱 visual quality 或 VRMA quality 已經證明，兩者保留到後續驗證。
+- Deferred TODO：
+  1. 下一階段先建立 Unity 2022.3 LTS + UniVRM BVH Converter、Importer、Viewer，再於 `demo_vrma_vs_pose_json.html` 比較官方 UniVRM VRMA 與目前 `pose_json_to_vrma.py`。
+  2. 後續可撰寫 pure-Python rotational BVH writer，以本次 Blender output 為 golden reference，沿用 0.5 degree / 0.001 unit acceptance。
+  3. 建立 Unity Editor exporter，將 `manualCorrections`、`boneOffsets`、hand gestures / `handPoseOverride` bake 進 `VrmAnimationExporter` frames。
+  4. 僅在 standalone repeatability 完成後再連接 Pose Library。
+
+## 2026-06-21
+
+- 新增 M20.7 Pose Library DB 設計與實作計畫，將 YouTube / local mp4 / image / VRMA / pose JSON 素材收斂到本機 SQLite 管理層。
+- 新增 `pose_db.py`，提供 `db.sqlite` schema init、分類 CRUD、素材 CRUD、queue claim、progress log、GVHMR demo 匯入與 VRMA sample 匯入；自測可建立 temp DB、claim job 並完成匯入驗證。
+- `server.py` 新增 `/api/pose-db/*` API、GVHMR demo / VRMA 匯入端點，以及安全版背景 worker；目前 worker 僅驗證既有 `pose_json` / `vrma`，避免一啟動 server 就跑重型 GVHMR。
+- 新增 `data.html` Pose Library 管理台，可建立分類、建立素材、搜尋篩選、匯入既有 GVHMR demo 與 172 筆 VRMA samples，並從列表開啟單筆預覽。
+- 新增 `pose_demo.html?id=...` 入口，並讓 `demo.html?poseId=...` 支援 DB item 模式，隱藏原本範例下拉，沿用既有 Alicia GVHMR JSON 播放器避免雙份 3D runtime 分叉。
+
 ## 2026-06-18
+
+- 新增 M20.4 World-Grounded Orientation Adapter 設計規格：
+  - 新增 `docs/superpowers/specs/2026-06-18-m20-4-world-grounded-orientation-adapter.md`，定義 MotionBERT 保四肢、GVHMR/WHAM 補 world-grounded root/yaw/footContact 的低風險融合路線。
+  - 明確 Phase 1 只做共同 world-motion contract、fixture-first tests、`AliciaWorldMotionAdapter` / `AliciaWorldMotionFusion` 與 GVHMR/WHAM subprocess stub，不要求本機先安裝重型研究模型。
+  - 紀錄 GVHMR 靜態相機 `-s` 路徑與 WHAM contact-aware trajectory refinement 作為後續 Phase 2/3 的實驗依據。
+
+- 完成 M20.4 Phase 1 World Motion Contract：
+  - 新增 `js/AliciaWorldMotionAdapter.js`，正規化 GVHMR/WHAM/fixture world-motion 輸出，統一 `bodyYawDegrees`、`rootTranslation`、`footContact`、`confidence` 與 nearest-frame lookup。
+  - 新增 `js/AliciaWorldMotionFusion.js`，先以非侵入方式把 world yaw、root translation 與 footContact metadata 融合進 Alicia pose payload；缺少或低信心 world motion 時會保留原 MotionBERT limb pose。
+  - 新增 `scripts/gvhmr_lift.py` / `scripts/wham_lift.py` experimental stub，支援 fixture JSON 與 typed `missing_dependency` 回應，讓 Phase 1 不需要先建 GVHMR/WHAM conda env。
+  - 新增 `scratch/test_alicia_world_motion_adapter.mjs`、`scratch/test_alicia_world_motion_fusion.mjs`、`scratch/test_world_motion_cli_stubs.mjs` 鎖定共同 contract、fusion 行為與 CLI stub。
+
+- 推進 M20.4 Phase 2A GVHMR Adapter 邊界：
+  - 新增 `docs/superpowers/plans/2026-06-18-m20-4-gvhmr-adapter-phase2a.md`，把本階段限定在 GVHMR checkout / demo command / static-camera / typed failure contract，不先猜 raw output parser。
+  - `scripts/gvhmr_lift.py` 新增 `--gvhmr-root`、`--python-exe`、`--dry-run`，可組出官方 `tools/demo/demo.py --video=... -s` 命令；缺少 checkout、缺影片、dry-run、provider 失敗與 parser 尚未完成都會回非崩潰 JSON。
+  - 擴充 `scratch/test_world_motion_cli_stubs.mjs`，鎖定 fixture 模式不退化、GVHMR dry-run command 形狀與 `-s` 靜態相機旗標。
+  - 以本機 `micromamba` 建立 ignored 的 `conda_vm/gvhmr/env`，目前為 Python 3.10.20 base env；完整 GVHMR requirements / checkpoints 尚未安裝。
+
+- 推進 M20.4 Phase 2B GVHMR 本機 bootstrap：
+  - 新增 `scripts/gvhmr_env_check.py` 與 `scratch/test_gvhmr_env_check.mjs`，可檢查 `conda_vm/gvhmr/env`、GVHMR checkout、demo script、requirements、Python imports 與 checkpoint / SMPL body model 缺口。
+  - 新增 `scripts/gvhmr_requirements_audit.py` 與 `scratch/test_gvhmr_requirements_audit.mjs`，在 pip install 前先掃出 Windows / CUDA 相容性風險。
+  - 已 clone 官方 GVHMR 到 ignored `conda_vm/gvhmr/GVHMR`，目前 commit `6ec3ca3`；`gvhmr_lift.py --dry-run` 已可對官方 sample `docs/example_video/tennis.mp4` 組出絕對路徑 demo command。
+  - 暫停直接安裝官方 `requirements.txt`：其中 `pytorch3d` 指向 `linux_x86_64.whl`，Windows env 不能安裝；`torch==2.3.0+cu121` / `torchvision==0.18.0+cu121` 也不適合公司 RTX 5060 Ti / CUDA 12.8 路線。
+  - 目前 readiness：repo / demo / requirements / Python 3.10 env 已就緒；缺 `torch` / `cv2` imports、GVHMR/HMR2/ViTPose/YOLO checkpoints，以及 SMPL / SMPLX body model 權重。
+
+- 安裝 GVHMR Windows/CUDA 12.8 conda env 主體依賴：
+  - 在 ignored `conda_vm/gvhmr/env` 內安裝 `torch==2.11.0+cu128`、`torchvision==0.26.0+cu128`，CUDA smoke test 可看到 RTX 5060 Ti、CUDA 12.8、compute capability `(12, 0)`，並可完成 GPU matmul。
+  - 安裝 GVHMR 主要 requirements：`numpy==1.23.5`、`timm==0.9.12`、`lightning==2.3.0`、Hydra、OpenCV、AV、Ultralytics、SMPLX、Wis3D、PyCOLMAP、`cython_bbox`、`lapx`、Jupyter 等；`chumpy==0.70` 需用 `--no-build-isolation` 才能避開舊 setup.py 的 build env 問題。
+  - `pip check` 乾淨，核心 import smoke test 已過：`torch` / `torchvision` / `cv2` / `ultralytics` / `smplx` / `pycolmap` / `cython_bbox` / `lap` / `hmr4d`。
+  - `scripts/gvhmr_env_check.py` 追加預設檢查 `pytorch3d` / `hmr4d`，並輸出 `missingImports`；目前真正剩餘 Python blocker 是 Windows 沒有可直接安裝的 `pytorch3d`。
+  - 實跑 `gvhmr_lift.py` 官方 sample 會乾淨回 `provider_failed`，stderr 指向 `ModuleNotFoundError: No module named 'pytorch3d'`；另外仍缺 GVHMR/HMR2/ViTPose/YOLO checkpoints 與 SMPL / SMPLX body model 權重。
+
+- 整理 `conda_vm` 可重建環境腳本：
+  - `.gitignore` 改成繼續忽略 `conda_vm` 內的 env / cloned repo / binary / 權重，但允許追蹤 `*_build_conda_env.bat` 與 `*_requirements.txt`。
+  - 新增 `micromamba_build_conda_env.bat`、`motionBERT_build_conda_env.bat`、`gvhmr_build_conda_env.bat`、`server_build_conda_env.bat` 與對應 requirements，讓新機器可從 `conda_vm` 入口重建 portable micromamba、MotionBERT、GVHMR、server env。
+  - `run_server.bat` 現在優先使用 `conda_vm/server/env/python.exe` 執行 `server.py`，沒有 server env 時會提示先跑 `conda_vm/server_build_conda_env.bat` 並 fallback 系統 Python。
+  - 已建立 ignored 的 `conda_vm/server/env`，server import smoke test 可載入 Flask、yt-dlp、MediaPipe、OpenCV、NumPy 與 `server.py`；`pip check` 乾淨。
+  - 新增 `scratch/test_conda_env_build_assets.mjs`，鎖定 build assets 存在、可被 git 追蹤，且實際 env 路徑仍保持 ignored。
+
+- 改用 server conda env 管理本機 server 啟停：
+  - 新增 `scripts/stop_server.py`，以 Python 查 `netstat -ano` 找出指定 port 的 LISTENING PID，並用 `taskkill /F` 停止；支援 `--dry-run` 方便測試。
+  - `stop_server.bat` 現在與 `run_server.bat` 一樣優先使用 `conda_vm/server/env/python.exe`，缺 env 時提示先跑 `conda_vm/server_build_conda_env.bat` 並 fallback 系統 Python。
+  - 擴充 `scratch/test_conda_env_build_assets.mjs` 並新增 `scratch/test_stop_server_script.mjs`，鎖定 run/stop 都使用 server env，且 stop script 可安全 dry-run。
+
+- 完成 Windows / CUDA 12.8 / RTX 5060 Ti 的 PyTorch3D source build 實測：
+  - 先查 upstream 狀態：`facebookresearch/pytorch3d#1689` 的 Windows `long -> int64_t` 修補在目前 main 已不需要；`#1970` 仍是 CUDA 12.8 / RTX 50 系列編譯風險；`#2037` 是 modern packaging 修補但不是本次 CUDA crash 主因；第三方 MiroPsota index 有 `pt2.11.0cu128` wheel，但本次優先走本機 source build。
+  - `conda_vm/gvhmr/env` 以 `torch==2.11.0+cu128`、CUDA 12.8、RTX 5060 Ti `sm_120`，從 `facebookresearch/pytorch3d` main commit `7f8a8a1` 成功編出並安裝 `pytorch3d 0.7.9`。
+  - 踩雷紀錄：VS2026 / MSVC `14.51.36231` 會讓 `nvcc` 在 `cudafe++` 階段以 `0xC0000005 ACCESS_VIOLATION` 失敗；改用 VS2022 Community / MSVC `14.44.35207` 後可通過 67 個 extension object、link 與 install。
+  - 成功參數：`DISTUTILS_USE_SDK=1`、`CUDA_HOME=C:\cuda\12.8`、`CUDA_PATH=C:\cuda\12.8`、`FORCE_CUDA=1`、`TORCH_CUDA_ARCH_LIST=12.0`、`NVCC_FLAGS=-allow-unsupported-compiler`、`MAX_JOBS=4`。
+  - 驗證通過：`pytorch3d._C.cp310-win_amd64.pyd` 可 import，CUDA `pytorch3d.ops.knn_points()` 在 5060 Ti 上回傳 finite tensor；`scripts/gvhmr_env_check.py` 的 `torch` / `cv2` / `pytorch3d` / `hmr4d` imports 已全綠，剩 GVHMR/HMR2/ViTPose/YOLO checkpoints 與 SMPL/SMPLX body model 權重未補。
+
+- 接上 M20.4 GVHMR asset gate 與 Lab 實驗入口：
+  - 新增 `scripts/gvhmr_asset_check.py`，專門檢查 `gvhmr_siga24_release.ckpt`、HMR2、ViTPose、YOLOv8x、SMPL、SMPLX 六個必要 asset；缺任何一項都只回 `{ ok: false, missing: [...] }`，讓 UI 不會誤以為 GVHMR 可跑。
+  - `server.py` 新增 `POST /api/capture/video/world-motion`，沿用 local video URL 限制，先跑 asset gate，再呼叫 `scripts/gvhmr_lift.py`；缺權重時回 `reason: "missing_assets"` 且不啟動 GVHMR subprocess。
+  - `motion_capture_lab.html` 新增 `Run GVHMR World Motion` 實驗按鈕與 GVHMR status / yaw confidence / foot contact trace 摘要；成功取得 world motion 後，Pose Copier scrub/play sync 會透過 `AliciaWorldMotionFusion` 套用 root yaw 與 root translation。
+  - `AliciaWorldMotionFusion` 追加 hips/root yaw quaternion 差值融合，保留 MotionBERT limb pose，但讓 GVHMR world yaw 真正影響 Alicia root，不只停在 metadata。
+
+- 新增 M20.5 Orientation Alignment Layer 設計規格：
+  - 新增 `docs/superpowers/specs/2026-06-18-m20-5-orientation-alignment-layer.md`，把下一階段限定為方向層 MVP：body yaw、head gaze、chest / shoulder reference-frame correction。
+  - 明確不做 full SMPL retarget、不重寫 limb retarget、不破壞 `MotionController` / `LookAtController` 責任邊界；Orientation Layer 只能修 root / gaze / chest frame，不得直接覆蓋 Alicia 四肢骨頭 rotation。
+  - 規格定義 orientation contract，包含 `bodyYawDegrees`、`headYawDegrees`、`headPitchDegrees`、`chestYawDegrees`、`shoulderRollDegrees`、confidence 與 `source` attribution，方便後續 fixture-first TDD。
+
+- 完成 M20.5 Orientation Alignment Layer MVP 第一版：
+  - 新增 `js/AliciaOrientationAlignment.js`、`js/AliciaHeadGazeEstimator.js`、`js/AliciaUpperBodyAlignment.js`，用 fixture-first TDD 鎖定 orientation contract clamp、source attribution、head gaze fallback 與胸肩小角度修正。
+  - `AliciaMotionPreviewAdapter.previewPoseAtTimeMs()` 新增 `orientationTransform`，先生成原本 limb pose，再只修 chest / spine reference frame 與 `LookAtController.setPreviewGaze()`；測試鎖住 Orientation Layer 不直接改 Alicia 四肢骨頭 rotation。
+  - Motion Capture Lab 新增 Orientation Layer / Body Yaw / Head Gaze / Chest Align read-only diagnostics，Pose Copier scrub/play sync 會同步估測並顯示方向層狀態。
+
+- 新增 M20.6 Contact & Foot Lock Layer 設計規格：
+  - 新增 `docs/superpowers/specs/2026-06-18-m20-6-contact-foot-lock-layer.md`，把下一階段限定為 soft foot lock MVP：footContact trace、planted foot lock、root translation smoothing、stride phase diagnostics。
+  - 明確不做 full SMPL retarget、不做 full IK、不用 contact layer 直接覆蓋 Alicia 大腿 / 小腿 rotation；MVP 優先用 root / hips compensation 減少腳滑。
+  - 規格定義 contact contract，包含 `contact`、per-foot confidence、`plantedFoot`、raw/smoothed root translation、root drift、stride phase 與 source attribution，並保留 GVHMR 缺失時的 skeleton fallback。
 
 - 建立公司電腦 MotionBERT 本機環境：
   - 以 portable `micromamba` 建立 `conda_vm/motionBERT/env` prefix env，Python 3.10.20，並補上 MotionBERT sidecar 所需的 PyTorch、NumPy、PyYAML、EasyDict 等依賴。
