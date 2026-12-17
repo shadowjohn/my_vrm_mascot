@@ -25,6 +25,7 @@ CAST = {
     'abao': ('阿寶', .98, .81, .94),
     'second': ('二世', .81, .81, 1.02),
     'second-one': ('二世之一', .81, .81, 1.02),
+    'zhengwei': ('正偉', 1., .85, .95),
 }
 
 # Scalp height in heads, crotch and knee landmarks from the comic model sheets.
@@ -33,6 +34,7 @@ BOYS = ('second', 'second-one')
 PROPORTIONS = {
     'mswei': (2.65, .33, .16),
     'abao': (2.68, .33, .16),
+    'zhengwei': (2.70, .33, .16),
     **{actor: (2.45, .30, .14) for actor in BOYS},
 }
 
@@ -210,7 +212,8 @@ class Avatar:
         fine = ("Sclera", "EyeGlints", "CheekHatching", "Stubble", "LidBase", "SpikesGlints", "SpikesShadows",
                 "WorkwearPalmCrease", "WorkwearPalmPad", "WorkwearNail", "WorkwearPleatLight", "WorkwearPleatShade",
                 "BuzzGrain", "RoundFrames", "HoodStitches", "Laces", "PantsPleatShade", "PantsPleatLight",
-                "BeanieRibs", "WorkwearStrap", "WorkwearBuckle", "WorkwearSeam")
+                "BeanieRibs", "WorkwearStrap", "WorkwearBuckle", "WorkwearSeam",
+                "CapSeams", "CapStitches", "CameraStrap", "CameraPiping")
         if extent > (.065 if self.tall else .145) and np.max(rgb) > .026 and name not in fine:
             # A full-size outline folds back through the smaller palm when the wrist twists.
             width = .0017*self.body_scale[1] if self.actor in PROPORTIONS and name == 'WorkwearSkin' else .0027
@@ -246,14 +249,20 @@ class Avatar:
                         joints[i, k], weights[i, k] = self.joints[bone], value
         return self.accessor(joints, "VEC4", 5121), self.accessor(weights, "VEC4")
 
-    def add(self, name, color, vertices, faces, skin, morphs=None, tint=None, pigment=None):
+    def add(self, name, color, vertices, faces, skin, morphs=None, tint=None, pigment=None, *, rigid=None):
         if name in self.parts:
             raise ValueError(f"Duplicate part {name}")
         self.parts.add(name)
         v = np.asarray(vertices, dtype=float)
         f = np.asarray(faces, dtype=int)
         cloth = {}
-        if self.tall:
+        if rigid is not None:
+            # Fit only the anchor to the torso. The camera and its optics must
+            # retain a common uniform scale, including in the long-body rig.
+            anchor, scale = rigid
+            origin = self.tall.joint(skin, anchor) if self.tall else self.fit(anchor)
+            v = origin + (v-anchor)*scale
+        elif self.tall:
             if name in ('Nose','NoseLine'):
                 v, f = self.tall.nose(name)
                 if name == 'NoseLine':
@@ -371,7 +380,7 @@ def build_actor(actor, tall=False):
     else:
         # Avatar validates the module name against the fixed cast above.
         build = importlib.import_module(actor).build_character
-        if actor in ('mswei', 'abao'):
+        if actor in ('mswei', 'abao', 'zhengwei'):
             build(avatar.add, tall=tall)
         else:
             build(avatar.add)

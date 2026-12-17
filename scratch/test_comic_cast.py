@@ -17,6 +17,8 @@ SIGNATURES = {
     'abao': {'SilverFringe', 'SideBraid', 'GoldStuds', 'ToolPouch'},
     'second': {'BuzzCut', 'Hoodie', 'TangerinePocket', 'ZipperPull', 'TrouserCuffs'},
     'second-one': {'BuzzCut', 'RaglanShirt', 'GrapeSleeves', 'CrewNeck', 'TrouserCuffs'},
+    'zhengwei': {'CapCrown', 'CapVisor', 'CapStrap', 'WorkwearBreastPocket', 'WorkwearFlap',
+                 'CameraBody', 'CameraGrip', 'CameraLens', 'CameraStrap'},
 }
 
 
@@ -78,7 +80,7 @@ class ComicCast(unittest.TestCase):
                         node = parents.get(node)
                     np.testing.assert_allclose(p, -matrices[i,3,:3], atol=1e-6)
 
-                if actor in ('mswei', 'abao', 'second', 'second-one'):
+                if actor in ('mswei', 'abao', 'second', 'second-one', 'zhengwei'):
                     row = self.cast[actor]
                     height = float(row['relative_height'])/100
                     def bounds(name, key):

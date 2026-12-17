@@ -14,6 +14,7 @@ MEASUREMENTS = {
     'xiaohei':    (7,   .224, .492, .468, .506),
     'xiaomin':    (7,   .188, .400, .422, .432),
     'damin':      (7,   .252, .537, .533, .563),
+    'zhengwei':   (7,   .221, .474, .456, .490),
     'mswei':      (6,   .186, .399, .445, .424),
     'abao':       (7,   .184, .381, .397, .412),
     'second':     (5.5, .195, .446, .455, .468),
@@ -50,6 +51,7 @@ class TallShape:
         breadth, projection = {
             'hayama': (1.03, 1.0), 'xiaohei': (1.12, .91), 'damin': (1.04, .94),
             'xiaomin': (.85, .92), 'mswei': (.84, .84), 'abao': (.88, .87),
+            'zhengwei': (1.02, .98),
         }.get(self.actor, (.82, .65))
         profile = np.array([
             # y, half width, tip depth, wing depth

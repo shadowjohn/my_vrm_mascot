@@ -5,6 +5,8 @@ import { poseHayamaHands } from './HayamaHands.js';
 import { createStudioHair } from './HayamaHair.js';
 import { createStudioTorso } from './HayamaTorso.js';
 import { setupPortrait } from './HayamaPortrait.js';
+import { createCameraGrip, photoPose, photoDuration } from './ZhengweiCamera.js';
+import { applyHayamaFace } from './HayamaFace.js';
 import {
   loadComicModel, applyComicRecipe, setHayamaRest,
 } from './HayamaModel.js';
@@ -62,7 +64,8 @@ function prepareCast() {
   $('scripted').hidden = profile.id !== 'hayama';
   $('spikes').closest('.row').hidden = !['hayama','damin'].includes(profile.id);
   if (profile.id === 'damin') document.querySelector('label[for=spikes]').textContent = '髮頂高度';
-  if (profile.id === 'xiaohei') $('hair-label').textContent = '帽色';
+  if (profile.id === 'xiaohei' || profile.id === 'zhengwei') $('hair-label').textContent = '帽色';
+  $('camera-mode').closest('.row').hidden = !profile.defaults.camera;
   if (profile.id !== 'hayama') $('jacket-label').textContent = '上衣';
 }
 
@@ -198,6 +201,7 @@ async function run() {
   const renderer = new T.WebGLRenderer({antialias: true, alpha: true});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   const vrm = await loadComicModel(profile);
+  const holdCamera = profile.defaults.camera ? createCameraGrip(vrm, tall) : null;
   const hair = tall && ['mswei','abao'].includes(profile.id) ? createStudioHair(vrm) : null;
   const torso = hair && createStudioTorso(vrm);
   const scene = new T.Scene();
@@ -225,7 +229,7 @@ async function run() {
   orbit.minZoom = .8;
   orbit.maxZoom = 2.6;
 
-  let recipe, pose = 'rest', hand = 'auto', waveStart = 0, frame = 0;
+  let recipe, pose = 'rest', hand = 'auto', poseStart = 0, frame = 0;
   let handView = false, faceView = false;
   const portrait = setupPortrait(vrm, renderer.domElement, camera, select, requestDraw,
     tall ? profile.height*profile.headScale : 1);
@@ -234,13 +238,19 @@ async function run() {
   }
   function draw(now) {
     frame = 0;
-    const seconds = Math.max(0, now-waveStart)/1000;
-    if (pose === 'wave' && seconds >= waveDuration) {
+    const seconds = Math.max(0, now-poseStart)/1000;
+    if ((pose === 'wave' && seconds >= waveDuration) || (pose === 'photo' && seconds >= photoDuration)) {
       pose = 'rest';
       select('poses', 'pose', pose);
     }
     const reach = poseCharacter(vrm, handView ? 'hand' : pose, seconds, hand, Boolean(hair));
     const resting = portrait.draw(now, handView, pose === 'rest' && !handView);
+    if (holdCamera) {
+      const photo = pose === 'photo' ? photoPose(seconds) : null;
+      const hold = recipe.camera === 'hold' && !handView && hand === 'auto' && pose === 'rest';
+      holdCamera({hold:hold || Boolean(photo), photo});
+      if (photo) applyHayamaFace(vrm, {focused:.73*photo.lift, happy:photo.smile, blink:photo.press});
+    }
     if (hair) {
       let motion = null;
       if (!handView && !document.hidden) {
@@ -251,7 +261,7 @@ async function run() {
       if (hair(now, motion, recipe)) requestDraw();
     } else vrm.update(0);
     renderer.render(scene, camera);
-    if (pose === 'wave') requestDraw();
+    if (pose === 'wave' || pose === 'photo') requestDraw();
   }
 
   function fit() {
@@ -295,11 +305,13 @@ async function run() {
     handView = view === 'hand';
     faceView = view === 'face';
     portrait.setPortrait(faceView);
-    for (const mesh of surroundings) mesh.visible = !handView;
+    for (const mesh of surroundings) {
+      mesh.visible = !handView && !(recipe.camera === 'off' && mesh.name.startsWith('Camera'));
+    }
     // The opposite arm shares the same skin mesh.
     camera.near = handView ? 3.7 : .1;
     camera.far = handView ? 4.3 : 12;
-    if (faceView || (handView && pose === 'wave')) pose = 'rest';
+    if (faceView || (handView && (pose === 'wave' || pose === 'photo'))) pose = 'rest';
     select('poses', 'pose', handView ? null : pose);
     camera.zoom = 1;
     camera.position.set(Math.sin(yaw)*4, .43, Math.cos(yaw)*4).add(orbit.target);
@@ -322,15 +334,23 @@ async function run() {
   }
   for (const button of $('poses').querySelectorAll('button')) {
     button.onclick = () => {
-      if (handView) setView('front');
+      if (handView || (faceView && button.dataset.pose === 'photo')) setView('front');
       pose = button.dataset.pose;
-      waveStart = performance.now();
+      if (pose === 'photo') {
+        hand = 'auto';
+        select('hands','hand',hand);
+      }
+      poseStart = performance.now();
       select('poses', 'pose', pose);
       requestDraw();
     };
   }
   for (const button of $('hands').querySelectorAll('button')) {
     button.onclick = () => {
+      if (pose === 'photo') {
+        pose = 'rest';
+        select('poses','pose',pose);
+      }
       hand = button.dataset.hand;
       select('hands', 'hand', hand);
       requestDraw();
@@ -345,6 +365,15 @@ async function run() {
   function apply(raw) {
     recipe = comicRecipe(raw,profile);
     applyComicRecipe(vrm, recipe);
+    if (recipe.camera) {
+      $('camera-mode').value = recipe.camera;
+      $('photo').hidden = recipe.camera !== 'hold';
+      if ($('photo').hidden && pose === 'photo') {
+        pose = 'rest';
+        select('poses','pose',pose);
+      }
+      if (handView) for (const mesh of surroundings) mesh.visible = false;
+    }
     floor.scale.setScalar(profile.height*recipe.height/100);
     for (const [key, [min, max]] of Object.entries(BOUNDS)) {
       const input = $(key);
@@ -360,6 +389,10 @@ async function run() {
     }
     fit();
   }
+  $('camera-mode').onchange = () => {
+    apply({...recipe, camera:$('camera-mode').value});
+    status('造型尚未儲存', 'dirty');
+  };
   for (const key of [...Object.keys(BOUNDS), 'hair', 'jacket']) {
     $(key).oninput = () => {
       apply({...recipe, [key]: key in BOUNDS ? $(key).valueAsNumber : $(key).value});

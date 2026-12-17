@@ -3,7 +3,7 @@ import {sampleAudition} from '../js/AuditionTimeline.js';
 import {motionPayload, auditionActor, comicGait, closeRunCycle, softenHayamaLeg} from '../js/AuditionMotion.js';
 import {comicActor} from '../js/ComicCharacterRecipe.js';
 
-for (const id of ['hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one']) {
+for (const id of ['hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one','zhengwei']) {
   assert.equal(auditionActor('?actor='+id),id);
   const query = '?actor='+id+'&style=tall';
   assert.equal(auditionActor(query),id);

@@ -30,9 +30,9 @@ http://127.0.0.1:8765/
 
 開啟[角色工房](http://127.0.0.1:8765/comic_studio.html)，調整造型後按「儲存並試鏡」。[羽山試鏡台](http://127.0.0.1:8765/audition.html?actor=hayama) 會載入同一瀏覽器、同一網站來源最後儲存的造型，播放站立、跑步、停下。未指定角色的[一般試鏡台](http://127.0.0.1:8765/audition.html) 仍使用角色池。
 
-頁首可切換八位角色，預設仍為羽山。每位角色各自儲存造型，切換時會保留臉部特寫或回到全身。小黑可換帽色，其餘角色可調髮色。共用眼眉、五母音、待機、手型和跑步試鏡。新樣角以[原彩稿與建模包](docs/art/comic-cast-v1/README.md)為準，沿用羽山的骨骼階層和表情底模。Q 版的魏小姐與阿寶分別為 2.65、2.68 頭身。二世和二世之一等高，鞋底至頭皮均為羽山的 81%，採 2.45 頭身，胯高與膝高分別為各自身高的 30% 和 14%。阿寶的側辮由頭和胸部共同帶動。這批是日常空手造型，未加手持道具、空手道服、動態髮骨或配件碰撞。
+頁首可切換九位角色，預設仍為羽山。每位角色各自儲存造型，切換時會保留臉部特寫或回到全身。小黑和正偉可換帽色，其餘角色可調髮色。共用眼眉、五母音、待機、手型和跑步試鏡。新樣角以[原彩稿與建模包](docs/art/comic-cast-v1/README.md)為準，沿用羽山的骨骼階層和表情底模。Q 版的魏小姐與阿寶分別為 2.65、2.68 頭身。二世和二世之一等高，鞋底至頭皮均為羽山的 81%，採 2.45 頭身，胯高與膝高分別為各自身高的 30% 和 14%。阿寶的側辮由頭和胸部共同帶動。正偉的設定為 170 公分、74 公斤，採 2.70 頭身，和羽山使用相同的場景身高基準。相機可在工房切換站立手持、掛胸或卸下。選「站立手持」搭配自然手型時會握住相機。Q 版和[七頭身正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei&style=tall)都可按「試拍」預覽雙手取景與按快門，播完回到站姿。試拍動作由工房播放，未寫入 VRM。切換其他動作、手型或跑步時改由斜背帶掛在胸前。卸下狀態會隨造型儲存，兩種比例各自獨立。
 
-頁首的「Q 版」和「長身版」可切換同一角色的兩套 VRM。預設仍為 Q 版。兩版各自儲存造型，進入試鏡或返回工房都會保留所選比例。長身版的羽山、小黑、小閔、大閔、阿寶為 7 頭身，魏小姐為 6 頭身，兩個孩子為 5.5 頭身。以鞋底至頭皮為身高、下巴至頭皮為頭高，不計髮尖或帽子。兩版保留原本的相對身高差。
+頁首的「Q 版」和「長身版」可切換同一角色的兩套 VRM。預設仍為 Q 版。兩版各自儲存造型，進入試鏡或返回工房都會保留所選比例。長身版的羽山、小黑、小閔、大閔、阿寶和正偉為 7 頭身，魏小姐為 6 頭身，兩個孩子為 5.5 頭身。以鞋底至頭皮為身高、下巴至頭皮為頭高，不計髮尖或帽子。兩版保留原本的相對身高差。
 
 開啟[長身版羽山的臉部特寫](http://127.0.0.1:8765/comic_studio.html?actor=hayama&style=tall&view=face)，拖曳旋轉可看鼻樑、鼻尖及鼻翼。從左上方換角可比較小閔和大閔的眼鏡，以及孩子較短的鼻樑。[長身版跑步試鏡](http://127.0.0.1:8765/audition.html?actor=hayama&style=tall) 會依腿長調整步速、接地時機及跟拍鏡位。
 
@@ -52,6 +52,7 @@ http://127.0.0.1:8765/
 | [阿寶](http://127.0.0.1:8765/comic_studio.html?actor=abao) | 銀灰瀏海、左肩側辮、深藍工作外套與右髖橘色工具包 | [阿寶試鏡](http://127.0.0.1:8765/audition.html?actor=abao) |
 | [二世](http://127.0.0.1:8765/comic_studio.html?actor=second) | 高低眉、藍綠拉鍊帽 T、橘色口袋與卡其反摺褲 | [二世試鏡](http://127.0.0.1:8765/audition.html?actor=second) |
 | [二世之一](http://127.0.0.1:8765/comic_studio.html?actor=second-one) | 圓眼上揚眉、金黃上衣、深紫插肩袖與深灰反摺褲 | [二世之一試鏡](http://127.0.0.1:8765/audition.html?actor=second-one) |
+| [正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei) | 綠色棒球帽、磚紅雙袋襯衫、橄欖直筒褲、米白球鞋與斜背相機 | [正偉試鏡](http://127.0.0.1:8765/audition.html?actor=zhengwei) |
 
 羽山母模 1.3 新增[臉部特寫](http://127.0.0.1:8765/comic_studio.html?view=face)。移動游標或輕觸角色，瞳孔和高光會跟著移動。「自動環顧」依序看向左右上下，「看前方」固定視線。挑眉左右以羽山本人為準，眉形、表情和五個母音可分開試。按「自然」讓眉毛跟著表情和台詞變化。
 
@@ -69,7 +70,7 @@ http://127.0.0.1:8765/
 
 試鏡時羽山隨跑步漸握雙手，並限制過大的髖、膝彎曲角度。袖子、腰側與褲管的立體皺褶跟著骨架彎曲，沒有即時布料碰撞。髮尖由七組 VRM 彈性骨帶動，工房保持靜態髮型。試鏡台載入時會先按固定步長計算這段跑步的回彈，拖曳時間軸也能停格比較。起跑前會挑眉，跑動時收眉，停下會回看鏡頭並笑。舊版母模缺少視線、表情或髮束彈性骨時請先重建。
 
-模型與動作檔依專案規則留在本機。新工作目錄可從專案根目錄重建預設母模，建置指令會更新 `models/` 下對應的 VRM。如有手修版本，可用 `--output` 另指定檔名。
+四格角色的預設母模可從原始碼重建，外部動作檔另備。新工作目錄可從專案根目錄重建預設母模，建置指令會更新 `models/` 下對應的 VRM。如有手修版本，可用 `--output` 另指定檔名。
 
 ```powershell
 .\conda_vm\server\env\python.exe scripts\hayama\build.py
@@ -80,8 +81,9 @@ http://127.0.0.1:8765/
 .\conda_vm\server\env\python.exe scripts\hayama\build.py --actor abao
 .\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second
 .\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second-one
-# 另建八位長身版，輸出至 models/<角色識別碼>-tall.vrm
-foreach ($actor in @('hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one')) {
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor zhengwei
+# 另建九位長身版，輸出至 models/<角色識別碼>-tall.vrm
+foreach ($actor in @('hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one','zhengwei')) {
     .\conda_vm\server\env\python.exe scripts\hayama\build.py --style tall --actor $actor
     if ($LASTEXITCODE) { throw $actor }
 }

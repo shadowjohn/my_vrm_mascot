@@ -21,8 +21,9 @@ header { min-height: 62px; border-bottom: 1px solid var(--line); font-size: .9re
 .brand i { width: 10px; height: 10px; margin: 0 12px 12px 0; background: var(--accent); box-shadow: 12px 0 var(--ink), 0 12px var(--ink), 12px 12px var(--ink); transform: skew(-6deg) }
 header span { padding-left: 16px; border-left: 1px solid var(--line); margin-left: 4px; color: var(--muted) }
 .activity { margin-left: auto; display: flex; align-items: center; gap: 5px; color: var(--accent) }
-#cast { background: #fff5e4; border: 1px solid #d3c0a6; padding: 6px 10px; border-radius: 7px; color: var(--ink); font: inherit; font-weight: bold; cursor: pointer }
-#scripted[hidden], .row[hidden] { display: none }
+#cast, #camera-mode { background: #fff5e4; border: 1px solid #d3c0a6; padding: 6px 10px; border-radius: 7px; color: var(--ink); font: inherit; font-weight: bold; cursor: pointer }
+#scripted[hidden], .row[hidden], #photo[hidden] { display: none }
+#poses:has(#photo:not([hidden])) { grid-template-columns: repeat(6, minmax(0, 1fr)) }
 #idle { font: inherit; font-weight: bold; color: inherit; background: transparent; border: 0; padding: 6px 0; cursor: pointer }
 #idle:disabled { color: var(--muted); cursor: default }
 a:hover, #reset:hover { color: var(--accent) }

@@ -19,7 +19,7 @@ for (const [i,actor] of CAST.entries()) {
 }
 assert.equal(saved.size,CAST.length);
 assert.ok(saved.has('formi.comic-q-v1.hayama'));
-assert.deepEqual(TALL_CAST.map(actor=>actor.heads),[7,7,7,7,6,7,5.5,5.5]);
+assert.deepEqual(TALL_CAST.map(actor=>actor.heads),[7,7,7,7,6,7,5.5,5.5,7]);
 for (const [i,actor] of TALL_CAST.entries()) {
   const q=CAST[i];
   assert.equal(actor.id,q.id);
@@ -37,7 +37,16 @@ for (const [i,actor] of TALL_CAST.entries()) {
 assert.equal(saved.size,CAST.length+TALL_CAST.length);
 assert.deepEqual(CAST.slice(4).map(({id,name,height})=>[id,name,height]),[
   ['mswei','魏小姐',.99],['abao','阿寶',.98],['second','二世',.81],['second-one','二世之一',.81],
+  ['zhengwei','正偉',1],
 ]);
+const photographer = comicActor('?actor=zhengwei');
+const long = comicActor('?actor=zhengwei&style=tall');
+assert.equal(comicRecipe({camera:'off'}).camera,undefined);
+assert.equal(comicRecipe({camera:'bad'},photographer).camera,'hold');
+saveComicRecipe(photographer,{...readComicRecipe(photographer,store),camera:'off'},store);
+saveComicRecipe(long,{camera:'strap'},store);
+assert.equal(readComicRecipe(photographer,store).camera,'off');
+assert.equal(readComicRecipe(long,store).camera,'strap');
 for (const [i,actor] of CAST.entries()) {
   const recipe = readComicRecipe(actor,store);
   assert.equal(recipe.characterId,'comic-'+actor.id);

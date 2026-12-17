@@ -23,10 +23,11 @@ export async function loadComicModel(profile) {
   if (profile.id === 'hayama' && !vrm.springBoneManager?.joints.size) {
     throw new Error('羽山缺少髮束彈性骨，請重建 '+file);
   }
-  const spikes = [], dyes = [];
+  const spikes = [], dyes = [], camera = [];
   vrm.scene.traverse(mesh => {
     if (!mesh.isSkinnedMesh) return;
     mesh.frustumCulled = false;
+    if (profile.id === 'zhengwei' && mesh.name.startsWith('Camera')) camera.push(mesh);
     if (mesh.name.startsWith('Spikes')) {
       const pos = mesh.geometry.attributes.position;
       spikes.push({pos, original:pos.array.slice()});
@@ -38,7 +39,7 @@ export async function loadComicModel(profile) {
       dyes.push({mat, key, part:mesh.name, color:mat.color.clone(), shade:mat.shadeColorFactor?.clone()});
     }
   });
-  base.set(vrm, {spikes, dyes, profile});
+  base.set(vrm, {spikes, dyes, profile, camera});
   setHayamaRest(vrm);
   return vrm;
 }
@@ -57,8 +58,9 @@ export const loadHayama = () => loadComicModel(CAST[0]);
 export const applyHayamaRecipe = applyComicRecipe;
 
 export function applyComicRecipe(vrm, raw) {
-  const {spikes, dyes, profile} = base.get(vrm);
+  const {spikes, dyes, profile, camera} = base.get(vrm);
   const recipe = comicRecipe(raw,profile);
+  for (const mesh of camera) mesh.visible = recipe.camera !== 'off';
   const height = recipe.height / 100, width = recipe.build / 100;
   // Resize the skeleton and clothing together, then decouple the head width.
   vrm.scene.scale.set(width * height, height, height);

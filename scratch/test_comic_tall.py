@@ -13,7 +13,7 @@ else:
 
 
 HEADS = {'hayama': 7, 'xiaohei': 7, 'xiaomin': 7, 'damin': 7,
-         'mswei': 6, 'abao': 7, 'second': 5.5, 'second-one': 5.5}
+         'mswei': 6, 'abao': 7, 'second': 5.5, 'second-one': 5.5, 'zhengwei': 7}
 
 
 class Export:
@@ -47,6 +47,28 @@ class Export:
 
 
 class ComicTall(unittest.TestCase):
+    def test_zhengwei_camera(self):
+        for filename in ('zhengwei.vrm', 'zhengwei-tall.vrm'):
+            model = Export(ROOT/'models'/filename)
+            def points(part):
+                return model.array(model.parts[part]['POSITION'])
+            lens = points('CameraLens')
+            # In spine bind space the knees peak at .473 / .599 H during
+            # standardRun. Keep the case above them and between the Q fists.
+            case = points('CameraBody')
+            self.assertGreater(case[:,1].min(), .605 if '-tall' in filename else .478)
+            self.assertLess(np.abs(case[:,0]).max(), .106)
+            self.assertAlmostEqual(np.ptp(lens[:,0]), np.ptp(lens[:,1]), places=6)
+            self.assertGreater(lens[:,2].min(), case[:,2].max())
+            self.assertLess(points('CameraGrip')[:,0].mean(), lens[:,0].mean())
+            self.assertGreater(points('CapVisor')[:,2].max(), points('Face')[:,2].max())
+            self.assertGreater(points('CapVisor')[:,1].min(), points('Brows')[:,1].max())
+            spine = model.skin['joints'].index(model.bones['spine'])
+            for part in ('CameraBody', 'CameraGrip', 'CameraLens', 'CameraDial'):
+                attr = model.parts[part]
+                self.assertTrue((model.array(attr['JOINTS_0'])[:,0] == spine).all())
+                self.assertTrue((model.array(attr['WEIGHTS_0'])[:,0] == 1).all())
+
     def test_exports(self):
         with (ROOT/'docs/art/comic-cast-v1/proportions.csv').open(encoding='utf-8-sig') as table:
             cast = {row['id']: row for row in csv.DictReader(table)}

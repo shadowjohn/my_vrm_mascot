@@ -5,7 +5,8 @@ export const HAYAMA = Object.freeze({
 });
 // Maximum sole clearance (fraction of scalp height) treated as contact in standardRun.
 function actor(id, name, height, hair, jacket, contactHeight = .058) {
-  const defaults = Object.freeze({...HAYAMA,characterId:'comic-'+id,hair,jacket});
+  const defaults = Object.freeze({...HAYAMA,characterId:'comic-'+id,hair,jacket,
+    ...(id === 'zhengwei' ? {camera:'hold'} : {})});
   return Object.freeze({id,name,height,defaults,contactHeight,headScale:1,modelFile:id+'.vrm',metaName:'四格'+name});
 }
 export const CAST = Object.freeze([
@@ -17,6 +18,7 @@ export const CAST = Object.freeze([
   actor('abao','阿寶',.98,'#aaaab7','#273449',.045),
   actor('second','二世',.81,'#493b36','#3f7070',.040),
   actor('second-one','二世之一',.81,'#493b36','#f5be47',.040),
+  actor('zhengwei','正偉',1,'#415941','#a24935'),
 ]);
 export const TALL_CAST = Object.freeze(CAST.map(({id,name,height,defaults}) => {
   const heads = id === 'mswei' ? 6 : ['second','second-one'].includes(id) ? 5.5 : 7;
@@ -40,6 +42,7 @@ export const BOUNDS = Object.freeze({
 export function comicRecipe(raw = {}, profile = CAST[0]) {
   raw = raw ?? {};
   const out = {...profile.defaults};
+  if (out.camera && ['hold','strap','off'].includes(raw.camera)) out.camera = raw.camera;
   for (const [key, [lo, hi]] of Object.entries(BOUNDS)) {
     if (Number.isFinite(raw[key])) out[key] = Math.round(Math.max(lo, Math.min(hi, raw[key])));
   }

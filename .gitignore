@@ -30,4 +30,9 @@ conda_vm/*
 !conda_vm/*_requirements.txt
 *.vrma
 *.vrm
+# Track the two new original cast exports alongside the existing sixteen.
+!/models/
+/models/*
+!/models/zhengwei.vrm
+!/models/zhengwei-tall.vrm
 sounds/
