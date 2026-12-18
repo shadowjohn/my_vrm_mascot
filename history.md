@@ -2,6 +2,18 @@
 
 ## 2026-12-18
 
+### 菲特 FIT 白色連身服 VRM 與工房雙造型
+
+- `comic_studio.html?actor=feite&outfit=white` 載入 `models/feite-white.vrm`，同一角色的服裝按鈕切換設定稿、表情與下載。原網址 `?actor=feite` 和 `loadFeite()` 保留深藍制服，舊片不用改參數。正式白服以四視圖定頭身與手臂，另建綠眼罩、單天線、藍色 FIT 領巾與側結、素袖、雙藍腳環及單條白尖橘尾。另有左右眨眼和高光上移的開心表情。
+- `python scripts/feite/make.py --style white` 建立白服，省略參數重建深藍版。兩者重建 SHA256 與工房成品一致，已測禁止直接輸出到 models。白服 19 根人形骨、54 個網格、260,788 個三角形。兩個檔案的 glTF Validator 均為 0 錯誤、0 警告，VRM 擴充以 three-vrm 實載及 `scratch/test_feite_outfits.py` 檢查。角色相關 30 個 Python 測試、11 組 JS 測試及雙版握力路徑檢查通過。
+- 短臂沿用深藍握姿會讓直桿穿進臉頰，白版手腕向前轉 0.30 弧度修正。本機 Chrome 執行 `node output/feite-white/qa-clearance.cjs white 60 6`，揮手 361 幀、左右握柄和站立各 61 幀、T 姿勢 1 幀，受檢組合未相交。兩側握柄到臉頰最近 26.8 mm，揮手掌到臉頰最近 99.4 mm。這是指定部位與時間的蒙皮三角面抽樣，未涵蓋任意外部動作。
+- Chrome 桌面及 390px 窄螢幕驗證角色、服裝、表情、鏡位、握力、暫停和兩套下載內容。模擬白服 404 可切回深藍，無效服裝參數回到深藍。對照圖與白服四視圖分別為本機 `output/feite-white/compare.png`、`output/feite-white/four-views.png`。白衣版 VRM、正式九圖、提示詞、工房、重建程式與測試一併納入 main，兩版模型重建雜湊與工房檔案一致。
+
+### 菲特 FIT 正式設計稿與情境提示詞
+
+- 依 UI 提供的四視圖與八張情境圖更新 `docs/feite/avatar_prompt.md`，正式造型採白色連身服、素白袖口、兩道藍腳環、FIT 領巾、綠色透鏡與單天線。九張圖複製至 `docs/feite/official/` 內的英文檔名，已比對來源 SHA256。色票為四視圖取樣、尺寸為像素估讀，3D 材質屬製作建議。舊稿完整保留於 `avatar_prompt-navy.md`，現有工房 VRM 與重建腳本的造型未改。
+- 本機 `output/feite-prompts/FIT.html` 內嵌九圖，可切換八個情境、四視圖與 3D 公仔的中英文提示。該目錄下 `node pack.cjs` 從 Markdown 重包，`node check.cjs` 測試。Chrome 以本機檔開啟，20 種提示組合皆可切換，無外部請求，檢查了桌面、390px 窄螢幕、放大和負面提示切換。
+
 ### 準線吉祥物菲特加入工房
 
 - `comic_studio.html?actor=feite` 及角色選單第十位載入 `models/feite.vrm`，沿用驗收的揮手、左右握柄、握力與表情，提供特寫、暫停與模型下載。單一吉祥物比例獨立於九位人形角色的 Q／長身造型、儲存與 VRMA 試鏡。設定稿、三張原圖在 `docs/feite/`，新版重建與握柄檢查在 `scripts/feite/`，原腳本保留。

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { FEITE } from './FeiteModel.js';
+import { FEITE, outfits } from './FeiteModel.js';
 import { CAST, TALL_CAST, BOUNDS, comicActor, comicRecipe, readComicRecipe, saveComicRecipe } from './ComicCharacterRecipe.js';
 import { poseHayamaHands } from './HayamaHands.js';
 import { createStudioHair } from './HayamaHair.js';
@@ -16,8 +16,9 @@ const $ = id => document.getElementById(id);
 const angles = { front: 0, right: -Math.PI/2, threeQuarter: -Math.PI/4, back: Math.PI, face: 0, hand: .13 };
 const waveDuration = 2.2;
 const query = new URLSearchParams(location.search);
-// The mascot has one rig. Keep it out of the paired human recipes and VRMA retargeter.
+// Both FIT outfits use dedicated rigs outside the paired human recipes.
 const mascot = query.get('actor') === FEITE.id;
+const outfit = mascot && query.get('outfit') === 'white' ? 'white' : 'navy';
 const tall = !mascot && query.get('style') === 'tall';
 const profile = mascot ? FEITE : comicActor(query) ?? (tall ? TALL_CAST : CAST)[0];
 const auditionUrl = 'audition.html?actor='+profile.id+(tall ? '&style=tall' : '');
@@ -29,12 +30,14 @@ function prepareCast() {
   const index = actors.findIndex(actor => actor.id === profile.id);
   for (const {id,name} of actors) picker.add(new Option(name,id));
   picker.value = profile.id;
-  function switchTo(id, nextTall) {
-    if (id === profile.id && tall === nextTall) return;
+  function switchTo(id, nextTall, nextOutfit = 'navy') {
+    if (id === profile.id && tall === nextTall && outfit === nextOutfit) return;
     const change = tall === nextTall ? '角色' : '比例';
     if (unsaved && !confirm('目前造型尚未儲存。要放棄修改並切換'+change+'嗎？')) return;
     const url = new URL(location.href);
     url.searchParams.set('actor',id);
+    if (id === FEITE.id && nextOutfit === 'white') url.searchParams.set('outfit','white');
+    else url.searchParams.delete('outfit');
     if (nextTall && id !== FEITE.id) url.searchParams.set('style','tall');
     else url.searchParams.delete('style');
     const portrait = $('views').disabled ? query.get('view') === 'face'
@@ -49,7 +52,17 @@ function prepareCast() {
     switchTo(next,tall);
   };
   if (mascot) {
-    $('proportions').remove();
+    const group = $('proportions');
+    group.setAttribute('aria-label','菲特服裝');
+    group.replaceChildren();
+    for (const [key, variant] of Object.entries(outfits)) {
+      const button = document.createElement('button');
+      button.textContent = variant.label;
+      button.dataset.outfit = key;
+      button.onclick = () => switchTo(FEITE.id,false,key);
+      group.append(button);
+    }
+    select('proportions','outfit',outfit);
   } else {
     select('proportions','style',tall ? 'tall' : 'q');
     for (const button of $('proportions').querySelectorAll('button')) {
@@ -59,11 +72,11 @@ function prepareCast() {
     }
   }
   const name = profile.name;
-  const label = tall ? name+' '+profile.heads+' 頭身' : name;
+  const label = mascot ? name+' · '+outfits[outfit].label : tall ? name+' '+profile.heads+' 頭身' : name;
   document.title = label+' · 四格角色工房｜捏角寶';
   document.querySelector('.stage').setAttribute('aria-label',label+' 3D 預覽');
   document.querySelector('.identity h1').textContent = name;
-  document.querySelector('.identity small').textContent = profile.id.toUpperCase();
+  document.querySelector('.identity small').textContent = mascot ? 'FIT' : profile.id.toUpperCase();
   document.querySelector('.identity b').textContent = String(index+1).padStart(2,'0');
   $('loading').textContent = '正在載入'+label+'…';
   if (mascot) return;
@@ -208,7 +221,7 @@ async function run() {
   prepareCast();
   if (mascot) {
     const { runFeiteStudio } = await import('./FeiteStudio.js');
-    return runFeiteStudio({angles, select, face: query.get('view') === 'face'});
+    return runFeiteStudio({angles, select, outfit, face: query.get('view') === 'face'});
   }
   const host = $('viewport');
   const renderer = new T.WebGLRenderer({antialias: true, alpha: true});

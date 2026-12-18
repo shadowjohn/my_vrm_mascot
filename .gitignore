@@ -36,4 +36,5 @@ conda_vm/*
 !/models/zhengwei.vrm
 !/models/zhengwei-tall.vrm
 !/models/feite.vrm
+!/models/feite-white.vrm
 sounds/

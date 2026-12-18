@@ -1,199 +1,178 @@
-# 菲特（Feite）Avatar Prompt
+# 菲特 FIT｜準線吉祥物正式設定與生成提示詞
 
-菲特是土地資訊與城市主題的橘色小狐狸，標語為「串連土地資訊，拓展城市與生活」。角色英文名為 Feite，制服上的字樣固定為 **FIT**。
+以 UI 團隊提供的[四視圖](official/fit-four-views.png)固定造型，再以本頁八張情境稿指定動作、表情與道具。**預設是白色連身服、藍色 FIT 領巾與透明綠色眼罩。**「菲特」是角色名，圖上印字用 **FIT**。專案沿用 `feite` 作為檔名和角色識別碼。
 
-## 1. 角色規格
+![菲特 FIT 正式四視圖，由左至右為正面、側面、背面、正面 45 度](official/fit-four-views.png)
 
-以第 6 節的三張圖交叉比對。跳躍圖看剪影與笑容，揮手圖看臉部起伏、毛流與鏡片，撐傘圖看張眼、胸前 FIT 和袖口、褲腳。新版改穿**稍寬鬆的海軍藍西裝式制服**，保留藍色三角領片和原有識別。
+> 工房提供[正式白色連身服 VRM](../../models/feite-white.vrm) 與[原深藍制服 VRM](../../models/feite.vrm)。重現跑酷短片的造型時請用[深藍制服設定稿](avatar_prompt-navy.md)。以下正式設計不混入深藍外套或西裝翻領。
 
-| 部位 | 畫法與檢查重點 |
-|---|---|
-| 比例 | 約兩頭身。頭大、身體短，肩寬明顯窄於臉寬。前額圓，兩頰向外展，白下巴收成圓弧。 |
-| 橘毛與白臉 | 頭頂留一撮小翹毛，左右臉頰各有兩三撮向外的短毛尖。暖白色從下巴連到雙頰，在小黑鼻下方輕輕隆起，交界是一條柔和波浪線。 |
-| 耳朵 | 一對高立的三角耳，外輪廓帶弧度。耳根橘、內耳暖白，黑色沿耳尖包住兩側，與橘毛連成一體。 |
-| 護目鏡 | 青綠半透明單片曲面，從兩側包覆眼部。頂邊微弧，下緣在鼻樑上方抬起。窄亮邊和斜向反光避開瞳孔。兩端有青白耳機，正面看時畫面右側的耳機可見細天線。 |
-| 鼻口 | 小黑鼻近似倒三角，邊角圓潤，頂面留一點高光。嘴角順著臉面，保持短口鼻。 |
-| 手腳與尾巴 | 橘色厚掌，四指合併成一片，側拇指獨立。腳爪以三瓣淺弧表示腳趾。單條大蓬尾從腰後向外上彎，尾尖暖白，交界有毛束起伏。正面全身圖至少讓白尾尖露出身體輪廓。 |
+## 快速使用
 
-### 1.1 表情選擇
+1. 附上四視圖和最接近目標動作的一張情境稿。製作新動作時可用「站著微笑」定臉。
+2. 使用下方的中文或英文主提示，追加一個情境段落。主提示固定造型，情境段落決定表情、手勢、構圖及該張特有的配件。
+3. 做建模設定時，改用四視圖或 3D 段落。先檢查頭身輪廓，再放大檢查眼罩、領巾文字、袖口、腳環及尾尖。
 
-| 表情 | 眼睛與眉毛 | 嘴型 |
-|---|---|---|
-| 張眼微笑 | 深藍綠直橢圓眼。兩眼朝畫面左側的邊緣各留一個小圓缺口，眼內下半部偏右有較亮的青綠橢圓反光。短圓眉略斜，隔著鏡片仍看得見。 | 小黑鼻下方一條短 U 形微笑，兩端圓，嘴巴閉合。 |
-| 彎眼大笑 | 兩道上拱的彎月笑眼，中央略厚，兩端收細。短眉稍微抬起。 | 嘴角向上，口腔深紅，露出一小弧白色上齒和粉紅舌尖。 |
-| 眨眼 | 上下眼瞼收合成細弧，反光一起消失，再回到張眼。 | 沿用當下的嘴型。 |
+## 1. 2D 角色主提示
 
-### 1.2 手掌與手指
-
-- **四指併掌，拇指獨立。** 掌心厚實，食指至小指共用一片圓弧形輪廓，掌端圓順，正面看不到突起的指節或明顯指縫。拇指比掌端短，從掌側斜伸，虎口有空間夾住圓柄。全掌同為橘色。
-- 揮手時四指一起展平，掌心朝觀眾，拇指略張。手腕在臉頰輪廓外側擺動，從正面與斜側面都要看得出手臉間距。
-- 握物時四指整片從一側包住握柄，拇指從對面扣回。垂手時掌端微彎。避免人類細長手指、四指分叉、指甲、尖爪或粉紅肉墊。
-
-### 1.3 西裝式制服與 FIT
-
-- 海軍藍短版制服外套。肩線柔和挺立，胸腹與手臂保留布料空間，衣襬自然落在腰下，能分辨外套與長褲的分界。褲管略寬，腳踝稍收。
-- 兩片有缺口的翻領形成 V 字。領片比衣身稍亮，前襟配小銀扣，左右各一個低調斜袋。避免過長的成人西裝比例。
-- V 領中央露出亮藍色倒三角領片。白色大寫 **FIT** 略向右斜、橫排置中，三個字母等高可辨。銀灰拉鍊頭在三角尖下方，勿擋字。背面保持素面。
-- 兩邊袖口和兩邊褲腳各繞三道平行淺藍白細條，條紋之間露出深藍底色。手爪與腳爪保持橘色。
-- 收圖時放大檢查 F、I、T 的順序與方向。翻轉構圖後要校正文字，避免鏡像、漏字、改成 FEITE 或加入其他標誌。
-
-## 2. 2D Avatar Prompt
-
-### 2.1 主視覺（中文）
+### 中文
 
 ```text
-菲特，約兩頭身的橘色小狐狸吉祥物，圓額大頭、短身、兩頰幾撮外翹毛尖，
-暖白口鼻一路連到雙頰和下巴，高立三角耳、白內耳、黑耳尖，頭頂一撮小翹毛。
-戴單片半透明青綠弧形 AR 護目鏡，鼻樑上方有弧形切口，青白耳機和細天線。
-鏡片下看得見短眉和兩道上拱的彎月笑眼，小黑鼻，開口大笑，深紅口腔、白上齒、粉紅舌尖。
-穿稍寬鬆的海軍藍短版西裝式制服外套，有缺口翻領、小銀扣與斜口袋，配同色寬鬆長褲。
-V 領中間露出亮藍倒三角領片，正中白色斜體大寫 FIT，下接銀灰拉鍊頭。
-左右袖口和褲腳各三道淺藍白細條，橘色厚掌、四指合併成圓弧掌面，側拇指獨立，身後一條上揚大蓬尾、白尾尖。
-雙爪張開躍起，頭微歪，清爽向量插畫，深藍粗描邊，色塊鮮明，淺色乾淨背景，全身入鏡。
+以附上的「菲特 FIT」正式四視圖為造型基準，畫準線吉祥物菲特。單隻全身入鏡的原創 Q 版橘色小狐狸，頭大身短，耳尖到下巴約占全高六成。頭頂一撮向上翹的橘毛，兩頰各有兩三撮外張的短尖毛。高立的三角狐耳略向外張，耳尖和上段外緣厚黑，耳根留一小段橘色，內耳白，耳背橘。短口鼻，兩塊白頰在小黑橢圓鼻下連成一整片圓下巴，鼻上留一點白光。
+雙眼前覆蓋一整片無框、透明草綠色弧面眼罩，左右連到青色科技耳機。透過鏡片看得清兩道深青短圓眉和眼神，鏡片疊在白頰的區域呈淡青色。耳機外殼淺灰藍，內嵌亮青色面板，角色左側耳機伸出一根細灰天線，頂端一顆青綠圓燈。正面看天線在畫面右邊。
+純白長袖連身服，圓肚、短腿，袖口素白。手掌和腳尖是圓鈍橘色小爪，只有雙腳踝各繞兩道細藍線，線間露白。鮮藍三角領巾在角色左頸側打小結，胸前倒三角布面印白色右斜大寫 FIT，字母由左至右。領巾下方偏一側露出短藍橫條。只有一條從腰後伸出的蓬鬆橘尾，白色尾尖與橘毛以三四個圓弧毛齒交接。
+乾淨白底，輪廓黑而俐落，線端圓潤，五官線條較細。大色塊平塗，僅眼罩疊色和尾巴有少量明暗變化。完整保留耳尖、天線、腳尖和白尾尖，輪廓四周留白。
 ```
 
-### 2.2 Main visual (English)
+### English
 
 ```text
-Feite, a cheerful orange chibi fox mascot about two heads tall. Rounded forehead, small crown tuft,
-flared cheek tufts and a continuous ivory muzzle, cheeks and chin. Tall curved ears with white
-interiors and black tips. A translucent teal wraparound AR visor with a raised nose bridge,
-cyan earpieces and a slim antenna. Short brows and two happy upward arches visible through the lens.
-Small rounded black nose, open joyful smile with a dark red interior, curved upper teeth and a pink tongue.
-A short navy uniform blazer with room at the waist, notched lapels, small silver buttons, slanted pockets
-and relaxed matching trousers. A bright blue inverted triangular insert between the lapels bears
-the exact white italic capitals FIT, centered above a silver zipper pull. Three narrow pale blue
-stripes around each cuff and trouser hem. Plump orange paws with four joined fingers forming a smooth curve and a separate thumb. One large sweeping white-tipped tail.
-Playful leap with open arms and a slight head tilt, bold navy outlines, saturated flat colors,
-clean pale background, full-body vector illustration.
+Use the attached official four-view FIT sheet as the identity reference. Draw one full-body orange fox mascot, 菲特 (FIT), with a broad round head, a short pear-shaped body and tiny limbs. From ear tips to chin, the head occupies about 60% of the total height. Give the fox one small upturned tuft, a few pointed cheek tufts, upright triangular ears with thick black tips, orange bases, white inner ears and orange backs. Join the white cheek patches into a rounded white chin beneath a tiny glossy black oval nose.
+A single transparent green wraparound visor spans both eyes. Keep the short teal brows and eyes legible behind the tint. The visor turns pale aqua over the white cheek patches. Add compact cyan headset modules in pale blue-gray housings and one slim gray antenna with a bright turquoise tip on the character’s left, viewer’s right in front view.
+Dress FIT in a plain white long-sleeved one-piece suit with plain white cuffs, rounded orange mitts and orange feet. Put exactly two fine blue bands around each ankle, separated by white. Tie a bright blue triangular neckerchief at the character’s left side. Print the three white italic capitals FIT left to right on the front triangle. A small blue tab peeks out below. Show one fluffy orange tail ending in a white tip with a scalloped border.
+Crisp rounded black outlines, finer facial strokes, clean flat color, very subtle shading on the tail and visor only. Plain white background. Leave breathing room around the ears, antenna, paws and tail.
 ```
 
-### 2.3 常用變化
+## 2. 八張正式情境稿
 
-張眼版請**替換**主提示中的彎眼和開口大笑描述，避免把兩種表情同時送給模型。以下兩句適用於 2D、3D 和三視圖。
+以下的左右指觀眾看到的畫面。單張重現可沿用情境稿的構圖。製作同一段動畫或一組轉面時，天線和領巾結以四視圖為準，讓角色轉身帶動配件。切換朝向後仍須能正向讀出 FIT、GIS MAP 和 +1。
+
+### 2.1 站著微笑
+
+![菲特站著微笑](official/fit-smile.jpg)
+
+正面自然站立，雙臂向下斜伸，腳掌併近，蓬尾在畫面右下方輕輕翹起。深青直橢圓眼張開，兩眼朝畫面左的一側各留一個小圓缺口，淺青橢圓高光落在眼睛下半部。兩眉放鬆，鼻下畫一條短 U 形閉口微笑。
+
+Stand facing forward with relaxed arms angled down and feet close together. The tail sweeps out low to screen right. Open deep teal oval eyes have a small notch on each screen-left edge and a pale aqua oval highlight low inside each eye. Relaxed brows and a short U-shaped closed smile.
+
+### 2.2 瞇眼笑
+
+![菲特瞇眼笑](official/fit-laugh.jpg)
+
+身體微側，頭向一旁傾，一腳踏地、另一腳向後勾，兩臂一前一後，尾巴在畫面右側上翹。兩眼擠成相向的 > < 形，眉毛上提。嘴巴張大，紅色口腔、白色弧形上齒、珊瑚粉舌頭。
+
+Lean playfully on one foot with the other heel kicked back and the tail curling up at screen right. Squeeze both eyes into inward-pointing chevrons, > <. Open laughing mouth with a white upper tooth arc and a coral tongue.
+
+### 2.3 開心
+
+![菲特開心](official/fit-joy.jpg)
+
+正面站直，兩隻橘色小掌在下巴下方合攏，手肘向兩側彎。兩眼張大發亮，高光移到上半部，眉毛上揚，露齒張嘴大笑。尾巴向畫面右下伸展。
+
+Stand front-on with both orange mitts clasped under the chin and elbows out. Large sparkling open eyes with high highlights, raised brows, wide toothy grin and pink tongue. The tail fans out low to screen right.
+
+### 2.4 打瞌睡
+
+![菲特打瞌睡](official/fit-doze.jpg)
+
+坐在地面，兩腿向前伸，兩掌扶著一本攤開的綠色小書，尾巴在畫面右側高翹。頭微微低垂，雙眼各用兩條短橫線表達緊閉，嘴巴張成小小紅色 O 形，像正讀到一半睡著。
+
+Sit with both feet forward, holding an open little green book in two paws. Tail raised on screen right. Head nodding, eyes closed as paired short horizontal strokes, mouth a tiny red O as the fox falls asleep mid-page.
+
+### 2.5 吃飯糰
+
+![菲特吃飯糰](official/fit-onigiri.jpg)
+
+坐著向畫面左邊探頭，雙掌抱住一個幾乎和上半身一樣大的白色三角飯糰。飯糰頂部被咬掉一口，下方有深灰海苔與白色 FIT。眼睛張開望著食物，臉頰鼓鼓，嘴角捲起，留兩三顆小水滴。尾巴露在畫面右側。
+
+Seated, lean left and hug a huge white triangular rice ball with a bite missing at the top. Its dark seaweed patch bears white FIT lettering. Look at the food with wide eyes, puffed cheeks and a curled smile. A couple of tiny droplets, tail visible to screen right.
+
+### 2.6 拍照
+
+![菲特拍照](official/fit-selfie.jpg)
+
+單腳輕跳，另一腳向後彎。面向畫面右側，畫面左眼眨成折線，另一眼看著直立的黑色手機，笑著自拍。手機背面有白色小圖記與 FIT。白色連身服外加粉紅百褶短裙，白尾尖露在畫面左側。只有這張使用裙裝。
+
+Hop on one foot, the other leg bent back. Face screen right, wink the eye on screen left and smile toward a black phone held upright for a selfie. A tiny white emblem and FIT on the phone back. Add a pink pleated skirt over the white suit for this pose only. White tail tip at screen left.
+
+### 2.7 聽音樂
+
+![菲特聽音樂](official/fit-music.jpg)
+
+面向畫面右側，肩上扛一台藍色手提音響，兩顆黑色圓喇叭和藍色中心清楚可見。靠音響的橘掌扶著提把，另一掌向畫面右側比簡筆 V 手勢。單眼眨起、露齒笑，一腳抬起踏拍，尾巴從畫面左側露出。
+
+Groove toward screen right with a blue portable stereo on one shoulder. Show two black speaker cones with blue centers. One paw holds the handle and the other makes a simple two-pronged V. Wink and grin, lift one foot to the beat, tail visible on screen left.
+
+### 2.8 地圖 +1
+
+![菲特地圖 +1](official/fit-map-plus-one.jpg)
+
+面向畫面右側，單腳輕快跨步，畫面左眼眨起，張嘴笑。手臂夾著一卷斜放的米黃色地圖，紙面沿卷軸印藍色 GIS MAP。另一手在畫面右側舉起淡黃色黑框小牌，牌面只寫黑色 +1。兩個字樣各自清楚，尾巴從畫面左側露出。
+
+Step toward screen right, wink the eye on screen left and smile with an open mouth. Tuck a diagonal rolled cream map marked GIS MAP in blue under one arm. Hold up a small pale yellow sign with a black border at screen right. The sign reads +1 in black. Keep the two inscriptions distinct. Tail at screen left.
+
+## 3. 正交四視圖
+
+保留主提示中的造型、線條和配色。將單隻入鏡與構圖敘述換成以下段落。
 
 ```text
-鏡片後是微斜短眉和深藍綠直橢圓眼。兩眼左緣各有小圓缺口，右下方各有一點青綠橢圓反光。小黑鼻下是一條閉嘴的短 U 形微笑。
-```
-
-```text
-Behind the transparent visor, show short angled brows and dark teal upright oval eyes. Each eye has a tiny rounded notch on its viewer-left edge and a lighter teal oval highlight low on the right. A small black nose sits above a short, closed U-shaped smile.
-```
-
-- 大頭貼可用 `圓形構圖，正面張眼微笑，雙耳完整入鏡，保留 FIT 領片`。
-- 貼圖組可用 `同一角色六種表情，開心、驚訝、思考、加油、睡覺、比讚，白邊貼紙風格`。
-- 工作中可用 `坐在電腦前打字，護目鏡邊緣顯示地圖介面，保持雙眼可見`。
-- 地圖主題可用 `站在台灣地圖上，拿定位圖釘，背景有城市建築與等高線`。
-- 揮手可用 `身體微側，舉起一隻橘爪朝鏡頭打招呼，另一隻自然垂下，尾巴輕搖`。
-- 夜間可用 `深藍夜空，護目鏡透出青綠光，遠處有城市燈火`。
-- 雨天防災圖可用 `張眼微笑，撐深藍傘蹲在水邊，傘面白色 FIT 右側有三道訊號弧線，雨滴與水波清楚，胸前 FIT 仍可辨讀`。雨傘與訊號弧線只出現在這個情境中。
-
-### 2.4 Negative prompt（2D）
-
-```text
-寫實野生狐狸、尖長口鼻、多餘肢體、斷開的黑耳尖、不透明墨鏡、反光遮眼、
-緊身連身衣、長版成人西裝、粗色帶、尾巴消失、FIT 鏡像或拼錯、FIT 以外的文字、水印
-```
-
-## 3. 3D Avatar Prompt
-
-### 3.1 3D 渲染主視覺（中文）
-
-```text
-Q 版橘色小狐狸菲特的全身 3D 角色，約兩頭身。圓額、外展臉頰、短口鼻和圓下巴，
-橘毛與暖白雙頰自然銜接，耳根厚、白色耳內略凹，黑耳尖連續包邊。
-青綠半透明 AR 護目鏡順臉部彎曲，鼻樑上方有切口，薄亮邊、青白耳機和細天線。
-透過鏡片看得到彎月笑眼，小黑鼻帶柔光，嘴角上揚開口大笑，白上齒、暗紅內壁與粉紅舌尖。
-穿有挺度的海軍藍短制服西裝，胸腹留鬆量，缺口翻領、小銀扣、斜口袋和獨立下襬。
-亮藍倒三角領片嵌在 V 領中，白色斜體大寫 FIT 朝前可讀，下接銀灰拉鍊頭。
-寬鬆同色長褲，袖口與褲腳各三道淺藍白細條。短絨厚掌，每手四指併掌、拇指獨立，單條蓬鬆弧形橘尾帶白尖。
-微歪頭舉起一爪打招呼，柔和棚拍光，短絨毛、霧面布料與透明鏡片三種質感清楚，淺色背景。
-```
-
-### 3.2 3D render (English)
-
-```text
-Full-body 3D render of Feite, an orange fox mascot about two heads tall. Rounded forehead, flared cheeks,
-short ivory muzzle and chin, a small tuft on top. Tall ears with recessed white interiors and continuous
-black tips. A curved transparent teal AR visor with a raised bridge, thin bright rim, cyan earpieces
-and a slim antenna. Happy arched eyes visible behind the lens, small black nose and a wide open smile
-with curved white upper teeth, dark red mouth and a pink tongue. A short, comfortably fitted navy
-uniform blazer with notched lapels, small silver buttons, slanted pockets and a distinct hem.
-Center the white italic capitals FIT on a bright blue inverted triangle at the V neckline above
-a silver zipper pull. Relaxed navy trousers. Three separate thin pale stripes around each cuff and ankle.
-Each orange paw has four fingers joined in one smooth curve and a separate thumb. One full, white-tipped tail sweeps out to the side. Slight head tilt, one paw
-raised in greeting. Fine soft fur, matte fabric, subtle glass highlights, soft studio lighting on a pale backdrop.
-```
-
-### 3.3 建模用三視圖
-
-```text
-橘色小狐狸菲特的正面、側面、背面三視圖並排，等高 T 姿勢，雙腳與耳尖對齊。
-白口鼻、黑耳尖、青綠單片護目鏡、青白耳機與單側天線，張眼微笑。
-海軍藍短版制服西裝，缺口翻領，亮藍倒三角領片上有白色斜體 FIT，背面素色。
-寬鬆長褲，袖口與褲口各三道淺色細條。每手四指併掌、拇指獨立，白尖蓬尾，側面看得到尾根。
-均勻照明，純白背景，正交投影，無透視變形，三個角度的耳機和天線在同一側。
+製作一張橫式 16:9、白色或暖白底的角色建模設定稿，四隻是同一角色的四個視角。由左至右依序為正面、朝畫面左的標準側面、背面、臉朝畫面左的正面 45°。同一個水平視線高度、正交投影、同一個 T 姿勢，耳尖、肩線、腳底對齊。雙臂自然平舉，兩腳略分。側面雙臂沿視線重疊，只露出近側橘掌圓端。正面與斜前是張眼微笑，深青直橢圓眼有小圓缺口和下半部淺青高光，嘴是一道短 U 形弧線。背面只看見橘色後腦、黑邊橘耳背、耳機、藍色頸帶和小結，背部素白。天線、領巾結和尾巴保持在同一解剖側，正面在畫面右側，背面移到畫面左側。背面不印 FIT。除領巾字樣外不附排版、標題或情境道具。
 ```
 
 ```text
-Orthographic front, side and back views of Feite side by side in the same T-pose. Align feet and ear tips.
-Orange fox with an ivory muzzle, black ear tips, upright oval eyes and a small closed smile under a clear
-teal visor. Keep the antenna on the same earpiece across views. Short navy uniform blazer, notched lapels,
-white italic FIT on a blue triangular insert at the front only, plain back. Relaxed trousers, three narrow
-light stripes per cuff and ankle. Orange paws with four fingers forming a single rounded mitt and an independent thumb, white-tipped bushy tail with the base visible in profile.
-Even lighting, pure white background, no perspective distortion.
+Create a single 16:9 character turnaround on warm white. Place four equally scaled orthographic views of the same fox in one row, left to right: front, exact profile facing screen left, back, and front three-quarter facing 45 degrees toward screen left. Use the same T-pose in every view, level arms, feet apart, ears, shoulders and soles aligned. In profile, the arms overlap and the nearest paw reads as an orange circle. Use open teal oval eyes with a small notch and a pale aqua highlight low inside each eye, plus a simple curved smile. From behind, show the orange back of the head and ears, thick black ear tips, headset, blue neck band and knot, and a plain white back. Keep antenna, knot and tail on the same anatomical side, screen right in front and screen left in back. No back logo, labels, props or title graphics.
 ```
 
-### 3.4 3D 變化
+### 尺寸與方向核對
 
-- 轉台展示可用 `同一角色360度轉台展示，淺灰背景，棚拍三點打光`
-- 動作姿勢可用 `跳躍飛翔姿勢，雙爪張開，尾巴在身後飄揚，動感構圖`
-- 材質特寫可用 `毛絨玩具質感，縫線細節，護目鏡玻璃反光，微距特寫`
+下列比例按 1672 × 941 四視圖的正面輪廓估讀，供對形使用。圖中沒有實際公分尺寸。
 
-### 3.5 Negative prompt（3D）
+| 項目 | 正稿觀察 |
+| --- | --- |
+| 頭身 | 耳尖到腳底約 477 px，耳尖到下巴約 286 px。包含耳朵約占全高 60%，不含耳朵從圓額到下巴約占全高 47%。 |
+| 頭寬與臂展 | 兩頰最外毛尖相距約 320 px，略寬於平舉雙掌外緣約 310 px。肩膀和軀幹收在大頭下。 |
+| 正面 | 站姿雙臂自然垂下，設定稿雙臂平舉。天線、領巾小結及尾巴在畫面右側。 |
+| 側面 | 鼻尖朝左，口鼻只微凸，近側耳機和圓掌外端可見。頭後圓，尾巴從後腰向右伸。 |
+| 背面 | 只見橘色耳背和後腦，黑色耳尖保留。天線、小結與尾尖移到畫面左側，藍色頸帶繞到後頸，背部無字。 |
+| 正面 45° | 鼻尖朝左，遠側臉頰略窄，近側耳機和天線清楚。兩眼仍可辨認，眼罩沿頭部轉折。 |
+
+## 4. 3D 建模參考提示
+
+以下為從正式平面設計延伸的材質、攝影和分件建議。使用主提示的前三段描述造型，移除 2D 平塗要求，再追加這一段。
 
 ```text
-過長狐吻、獨立球形雙頰、浮在臉外的圓球嘴、脫離耳朵的黑耳尖、鏡片遮住眼睛、
-人類長手指、沒有獨立拇指的球形手掌、尖爪、緊貼腹部的連身衣、貼在胸口的懸浮字樣、
-FIT 拼錯、圖案鏡像、多餘文字、水印、雜亂背景
+將附圖中的菲特做成一隻可供 VRM 建模參考的 Q 版 3D 公仔。保留四視圖中的矮身比例、略凸的白口鼻、兩頰毛尖、橘色耳背與白尾尖分色。白色連身服是連續的柔和圓面，袖口乾淨，腳踝各有兩道藍環。領巾是獨立薄片，有清楚的側結和正面白色 FIT。眼罩是薄的半透明綠色曲面，和臉保留微小間隙，眼睛、眉毛與高光置於鏡片後方。小面積柔光，消光材質，平滑色階，只在耳機和鼻頭加弱高光。正面站立微笑，鏡頭與眼睛同高，柔白棚景、輕微接地影、單隻全身。
 ```
 
-### 3.6 VRM／即時 3D 製作備註
+```text
+Make a full-body stylized 3D modeling reference for a VRM of FIT. Preserve the four-view silhouette, white short muzzle, cheek tufts, orange ear backs and scalloped white tail tip. Sculpt a soft continuous white suit with plain cuffs and two blue bands around each ankle. Model the blue neckerchief separately with its side knot and readable white FIT. Float the thin transparent green visor just off the face, with the eyes, brows and their painted highlights behind it. Use matte surfaces, restrained cel shading and small glints on the nose and headset. Front-facing standing smile, eye-level camera, white studio sweep and soft contact shadow.
+```
 
-- 用正、側、背三個角度比對輪廓，特別檢查側面的鼻口厚度、耳機連接和尾根。頭、護目鏡與兩端耳機一起轉動。
-- 先驗收張眼微笑，再試眨眼與彎眼大笑。眼睛和反光放在透明鏡片下方，反光隨上下眼瞼收合。張嘴時牙齒與舌頭留在口腔範圍內。
-- 四指用一片連續網格彎曲，拇指另做反向包覆。把道具定位點放在手腕下的握柄中心。張開、半握、握緊都要檢查虎口和指尖，從側面確認手掌沒有穿過道具。
-- 翻領、領片和前襟沿胸口弧度貼合。舉手時保留手掌與臉頰間距，FIT 要可讀，兩袖條紋保持平行。屈膝時褲腳保持厚度，避免外套下襬與腿部互穿。
-- 建議用人形骨架驅動身體，增加尾巴骨節。即時版可用頂點色區分毛色，近拍時再加細短毛。
+### 後續 VRM 實作建議
 
-## 4. 色票（參考值）
+- 保留四指併掌的圓形剪影，拇指在握物時才從側面分開。V 手勢可另做表情形變或替換掌形。設定稿中的手是橘色圓端。
+- 張眼、單眼眨、雙眼擠笑、睏倦短橫線要能獨立切換。開心時高光上移，閉眼時一起隱藏。笑眼用兩個內收折角。
+- 領巾前片、側結與耳機天線各自定位。做動作時避免白字翻面，讓手持道具跟隨手腕。粉紅裙只在自拍變體載入。
+- 尾巴由根部帶動中段和白尾尖。保持白色毛齒分界，即使轉身也能分辨尾尖。白色手臂和軀幹相疊時用細輪廓或接觸陰影分出前後。
 
-| 用途 | 色碼 |
-|---|---|
-| 主毛橘 | `#F97316` |
-| 深橘陰影 | `#EA580C` |
-| 護目鏡青綠 | `#2DD4BF` |
-| 服裝海軍藍 | `#1E3A5F` |
-| 領片亮藍 | `#0069DC` |
-| FIT 字樣 | `#FFFFFF` |
-| 張眼深藍綠 | `#00474F` |
-| 眼內反光 | `#22858B` |
-| 條紋淺藍 | `#BAE6FD` |
-| 白毛 | `#FFFFFF` |
-| 耳尖黑 | `#1F2937` |
-| 口腔紅 | `#DC2626` |
+## 5. 色彩參考
 
----
+從四視圖正面取樣的近似螢幕色，供跨圖比對。UI 稿未指定品牌標準色值。眼罩覆蓋不同底色後會呈現不同色彩，應保留透色關係。
 
-## 5. 使用方式
+| 區域 | 取樣色 | 使用方式 |
+| --- | --- | --- |
+| 額頭橘毛 | `#FE8222` | 手腳與橘尾沿用相近色相 |
+| 白頰、連身服 | `#FDFDFD` | 以黑色輪廓和白底分離 |
+| 眉眼深青 | `#0A7063` | 眼罩下仍需保留對比 |
+| 眼內高光 | `#A7FAF2` | 直橢圓，大小和位置依表情 |
+| 綠罩疊在橘毛上 | `#8BAC75` | 畫面合成後的色彩 |
+| 綠罩疊在白頰上 | `#B6FDFF` | 鼻子兩側的淺青弧面 |
+| 藍領巾、腳踝線 | `#0189FF` | 領巾正面 FIT 用白字 |
+| 天線頂燈 | `#03F4E3` | 小圓燈，與耳機青色呼應 |
 
-1. 附上第 6 節最接近目標姿勢的參考圖，從第 2 或 3 節選一份主提示。
-2. 決定用張眼或彎眼，替換表情描述後再選動作。撐傘圖提供服裝及表情參考，平常可直接用張眼微笑。
-3. 檢查左右耳尖、眼睛可見度、FIT 拼字、衣服鬆量、四處三道條紋、四指併掌、側拇指與白尾尖。
-4. 建模時先定三視圖，再按第 3.6 節逐項檢查。
+## 6. 負面提示
 
-## 6. 造型參考圖
+```text
+排除多尾、耳背白心、犬科長吻、寫實長毛、人類五指、尖爪、黑墨鏡、雙框眼鏡、雙天線、遮住眼睛的高反光、海軍藍西裝、翻領、鈕扣、拉鍊、袖口條紋、三道腳環、額外文字、水印、鏡像或拼錯的 FIT。只保留本情境指定的服飾、道具和字樣。
+```
 
-| [跳躍插畫](feite-2d.png) | [揮手渲染](feite-3d.png) | [撐傘插畫](feite-rain.png) |
-|---|---|---|
-| ![跳躍時的外輪廓和彎眼笑容](feite-2d.png) | ![毛流、護目鏡與揮手角度](feite-3d.png) | ![張眼、FIT 領片與三道條紋](feite-rain.png) |
+```text
+Avoid extra tails, white inner patches on the backs of the ears, a long muzzle, realistic fur, human fingers, sharp claws, opaque sunglasses, separate lenses, twin antennas, glare across the eyes, navy jackets, lapels, buttons, zippers, striped sleeves, three ankle bands, watermarks and reversed or misspelled FIT lettering. Include only the specified props, clothing variants and text.
+```
+
+## 7. 出圖驗收
+
+- [ ] 黑耳尖、白內耳、橘耳背、額毛、白頰和單條白尖尾均與對應視角相符。
+- [ ] 一體式綠色透明眼罩後的表情清楚。只有一根天線，正面在畫面右側。
+- [ ] 白色連身服、素白袖口，左右腳踝各兩道藍環。沒有多畫手指或多長一條尾巴。
+- [ ] 領巾是有側結的藍色布巾，FIT 正向、白色、斜體。道具遮住領巾時不補印第二處胸標。
+- [ ] 情境道具和表情彼此吻合。飯糰海苔與手機上的 FIT、地圖上的 GIS MAP、黃牌上的 +1 分別核字。

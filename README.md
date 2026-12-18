@@ -28,7 +28,11 @@ http://127.0.0.1:8765/
 
 ### 四格角色工房
 
-[菲特專用工房](http://127.0.0.1:8765/comic_studio.html?actor=feite) 使用準線吉祥物的固定比例。可旋轉、切換表情、揮手或暫停動作。選左右手握柄後，切到「握柄特寫」並拖動握力。右上可下載[新版 VRM](models/feite.vrm)。[設定稿](docs/feite/avatar_prompt.md) · [重建與握柄檢查](scripts/feite/README.md)
+準線吉祥物「菲特 FIT」在同一個角色選單下有兩套獨立 VRM。點上方的「白色連身服」或「深藍制服」切換。右上「下載 VRM」會下載目前這一套。可旋轉、切換表情、揮手及暫停，選左右手握柄後可用「握柄特寫」檢查握力。
+
+- [白色連身服工房](http://127.0.0.1:8765/comic_studio.html?actor=feite&outfit=white) · [VRM](models/feite-white.vrm) · [正式四視圖與提示詞](docs/feite/avatar_prompt.md)
+- [深藍制服工房](http://127.0.0.1:8765/comic_studio.html?actor=feite) · [VRM](models/feite.vrm) · [深藍版設定](docs/feite/avatar_prompt-navy.md)
+- [兩版重建與握柄檢查](scripts/feite/README.md)
 
 開啟[角色工房](http://127.0.0.1:8765/comic_studio.html)，調整造型後按「儲存並試鏡」。[羽山試鏡台](http://127.0.0.1:8765/audition.html?actor=hayama) 會載入同一瀏覽器、同一網站來源最後儲存的造型，播放站立、跑步、停下。未指定角色的[一般試鏡台](http://127.0.0.1:8765/audition.html) 仍使用角色池。
 

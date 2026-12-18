@@ -28,7 +28,7 @@ def clearance(vertices, faces, axis):
     return min(edge_distance(a, b), edge_distance(b, c), edge_distance(a, c))
 
 
-def main():
+def check(rounded):
     results = {}
 
     def verify(name, color, points, faces, skin, *, morphs, **kwargs):
@@ -44,7 +44,7 @@ def main():
         print(name, 'min mm per transition', np.round(np.array(minima) * 1000, 3))
         results[name] = np.all(np.array(minima) >= RADIUS)
 
-    paws.build(verify)
+    paws.build(verify, rounded=rounded)
     expected = {s + part for s in ('left', 'right') for part in ('Mittens', 'Thumb')}
     if set(results) != expected or not all(results.values()):
         raise RuntimeError(
@@ -53,4 +53,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    for style in ('navy', 'white'):
+        print(style)
+        check(rounded=style == 'white')

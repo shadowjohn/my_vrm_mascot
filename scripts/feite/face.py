@@ -93,6 +93,10 @@ def shell(add):
     col = blend(warm, cream, white)
     col *= 1 - 0.174 * (smooth(0.765, 0.822, y) * smooth(1.009, 0.954, y) * smooth(0.07, 0.25, z))[:, None]
     add('Cheeks', '#ffffff', p, f, vc=col, rough=0.85)
+    tufts(add)
+
+
+def tufts(add):
     for s in [-1, 1]:
         for j in range(2):
             r = np.array(

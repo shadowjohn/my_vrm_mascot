@@ -6,21 +6,34 @@ const { PI, sin, cos } = Math;
 
 export const FEITE = Object.freeze({ id: 'feite', name: '菲特', modelFile: 'feite.vrm' });
 export const modelUrl = new URL('../models/' + FEITE.modelFile, import.meta.url);
+export const outfits = {
+  navy: { label: '深藍制服', file: FEITE.modelFile, url: modelUrl, meta: '菲特 Feite' },
+  white: {
+    label: '白色連身服',
+    file: 'feite-white.vrm',
+    url: new URL('../models/feite-white.vrm', import.meta.url),
+    meta: '菲特 FIT · 白色連身服',
+  },
+};
 
-export async function loadFeite() {
+// Existing films use loadFeite() and the original navy bind pose.
+export async function loadFeite(outfit = 'navy') {
+  if (!Object.hasOwn(outfits, outfit)) throw new Error('找不到菲特服裝');
+  const { file, url, meta } = outfits[outfit];
   const loader = new GLTFLoader().register((parser) => new VRMLoaderPlugin(parser));
-  const vrm = (await loader.loadAsync(modelUrl.href)).userData.vrm;
+  const vrm = (await loader.loadAsync(url.href)).userData.vrm;
   const expressions = ['happy', 'blink', 'aa'];
+  if (outfit === 'white') expressions.push('blinkRight', 'blinkLeft', 'relaxed');
   for (const side of ['left', 'right']) {
     for (const step of ['25', '50', '75', '']) expressions.push(side + 'Grip' + step);
-    if (!vrm?.scene.getObjectByName(side + 'GripSocket')) throw new Error('feite.vrm 缺少握柄節點');
+    if (!vrm?.scene.getObjectByName(side + 'GripSocket')) throw new Error(file + ' 缺少握柄節點');
   }
   if (
-    vrm?.meta?.name !== '菲特 Feite' ||
+    vrm?.meta?.name !== meta ||
     !vrm.humanoid ||
     !expressions.every((key) => vrm.expressionManager?.getExpression(key))
   ) {
-    throw new Error('請使用工房版 feite.vrm');
+    throw new Error('請使用工房版 ' + file);
   }
   vrm.scene.traverse((o) => {
     if (o.isSkinnedMesh) o.frustumCulled = false;
@@ -29,6 +42,7 @@ export async function loadFeite() {
 }
 
 export function createFeitePerformance(vrm) {
+  const white = vrm.meta.name === outfits.white.meta;
   const bone = (name) => vrm.humanoid.getNormalizedBoneNode(name);
   const tail = vrm.scene.getObjectByName('tail');
   const baseTail = tail?.rotation.clone();
@@ -39,12 +53,13 @@ export function createFeitePerformance(vrm) {
       low = bone('rightLowerArm'),
       hand = bone('rightHand');
     const axis = new T.Vector3(-1, 0, 0);
-    const top = new T.Quaternion().setFromUnitVectors(axis, new T.Vector3(-0.843, -0.51, 0.23).normalize());
-    const fore = new T.Quaternion().setFromUnitVectors(
-      axis,
-      new T.Vector3(-0.709 + 0.036 * beat, 0.622, 0.356).normalize()
-    );
-    const palm = new T.Quaternion().setFromEuler(new T.Euler(-1.5, -0.23, -1.14 + 0.218 * beat, 'ZYX'));
+    // The official shorter arms must reach out past the cheek before turning up.
+    const upper = white ? [-0.98, -0.26, 0.17] : [-0.843, -0.51, 0.23];
+    const lower = white ? [-0.92, 0.15, 0.36] : [-0.709 + 0.036 * beat, 0.622, 0.356];
+    const top = new T.Quaternion().setFromUnitVectors(axis, new T.Vector3(...upper).normalize());
+    const fore = new T.Quaternion().setFromUnitVectors(axis, new T.Vector3(...lower).normalize());
+    const angle = white ? -0.78 + 0.19 * beat : -1.14 + 0.218 * beat;
+    const palm = new T.Quaternion().setFromEuler(new T.Euler(-1.5, -0.23, angle, 'ZYX'));
     top.multiply(new T.Quaternion().setFromAxisAngle(axis, 0.32));
     fore.multiply(new T.Quaternion().setFromAxisAngle(axis, 0.9));
     arm.quaternion.slerp(top, amount);
@@ -102,9 +117,10 @@ export function createFeitePerformance(vrm) {
         ['left', 1],
         ['right', -1],
       ]) {
-        bone(side + 'UpperArm').rotation.set(0, -s * 0.138, -s * (0.997 + 0.018 * breath), 'ZYX');
+        const relaxed = white ? 0.727 : 0.997;
+        bone(side + 'UpperArm').rotation.set(0, -s * 0.138, -s * (relaxed + 0.018 * breath), 'ZYX');
         bone(side + 'LowerArm').rotation.set(0, -s * 0.27, 0, 'ZYX');
-        bone(side + 'Hand').rotation.set(0.84, -s * 0.04, -s * 0.25, 'ZYX');
+        bone(side + 'Hand').rotation.set(white ? 0.32 : 0.84, -s * 0.04, -s * (white ? 0.11 : 0.25), 'ZYX');
       }
       if (wave) salute(1, sin(6.74 * t));
     }
@@ -114,7 +130,7 @@ export function createFeitePerformance(vrm) {
     ]) {
       const hold = pose === side + 'Grip';
       grips[side].visible = hold;
-      const strength = hold ? grip : pose === 'rest' ? 0.18 : 0;
+      const strength = hold ? grip : !white && pose === 'rest' ? 0.18 : 0;
       for (const d of [25, 50, 75, 100]) {
         const key = side + 'Grip' + (d === 100 ? '' : d);
         vrm.expressionManager.setValue(key, Math.max(0, 1 - Math.abs(strength * 100 - d) / 25));
@@ -130,6 +146,8 @@ export function createFeitePerformance(vrm) {
           new T.Vector3(0.149 * s, 0.453, 0.925).normalize()
         );
         const palm = new T.Quaternion().setFromEuler(new T.Euler(-PI / 2, -s * 0.63, 0, 'YXZ'));
+        // Tilt the handle away from the chin on the shorter rig.
+        if (white) palm.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), 0.30));
         bone(side + 'UpperArm').quaternion.copy(top);
         bone(side + 'LowerArm').quaternion.copy(top.clone().invert().multiply(fore));
         bone(side + 'Hand').quaternion.copy(fore.clone().invert().multiply(palm));
@@ -142,10 +160,15 @@ export function createFeitePerformance(vrm) {
     const blink = Math.max(0, 1 - Math.abs(((t + 1.4) % 3.55) - 2.67) / 0.11);
 
     vrm.expressionManager.setValue('happy', mood === 'happy' ? 1 : 0);
-    vrm.expressionManager.setValue('aa', mood === 'aa' ? 1 : 0);
+    const wink = white && (mood === 'blinkLeft' || mood === 'blinkRight');
+    if (white) {
+      for (const key of ['blinkLeft', 'blinkRight', 'relaxed'])
+        vrm.expressionManager.setValue(key, mood === key ? 1 : 0);
+    }
+    vrm.expressionManager.setValue('aa', mood === 'aa' || wink || mood === 'relaxed' ? 1 : 0);
     vrm.expressionManager.setValue(
       'blink',
-      mood === 'blink' ? 1 : autoBlink ? blink * blink * (3 - 2 * blink) : 0
+      mood === 'blink' ? 1 : autoBlink && !wink ? blink * blink * (3 - 2 * blink) : 0
     );
     vrm.update(0);
   };

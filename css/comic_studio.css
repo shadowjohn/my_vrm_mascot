@@ -48,6 +48,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 31vw, 4
   overflow: hidden;
   min-height: 495px;
 }
+.stage.white-suit {
+  background: radial-gradient(ellipse at 52% 38%, #f2fbff, #dfeef7 65%, #bdd6e9);
+}
 .stage::before {
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(#97643136 1px, transparent 1.2px) 0 0 / 6px 6px;
@@ -134,7 +137,9 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 6px }
 .feite-art a { flex: 1; min-width: 0 }
 .feite-art img { width: 100%; height: clamp(76px, 15vh, 170px); object-fit: contain; background: white; border: 1px solid var(--line); border-radius: 8px }
 .feite-art a:hover img { border-color: var(--accent) }
-.feite-art a:last-child img { object-fit: cover }
+.feite-art:not(.official) a:last-child img { object-fit: cover }
+.feite-art.official a:first-child { flex: 1.7 }
+.feite-art.official img { height: clamp(65px, 11vh, 115px) }
 .feite-editor #expressions { grid-template-columns: repeat(4, 1fr) }
 .feite-editor .heading a { font-size: .85rem; color: var(--accent) }
 .feite-editor .row { margin-top: 16px }

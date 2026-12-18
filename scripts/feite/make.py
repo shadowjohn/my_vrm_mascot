@@ -43,7 +43,12 @@ def skeleton():
 class Feite:
     accessor = Avatar.accessor
 
-    def __init__(self):
+    def __init__(self, style='navy'):
+        self.white = style == 'white'
+        if self.white:
+            from white import skeleton as rig
+        else:
+            rig = skeleton
         self.doc = {
             'asset': {'version': '2.0', 'generator': '3WA Feite Studio'},
             'nodes': [],
@@ -61,7 +66,7 @@ class Feite:
         self.mats = {}
         self.tris = 0
         self.binds = {}
-        for i, (name, parent, p) in enumerate(skeleton()):
+        for i, (name, parent, p) in enumerate(rig()):
             self.joints[name] = i
             pos[name] = np.array(p)
             self.doc['nodes'].append(
@@ -101,12 +106,12 @@ class Feite:
     ):
         p = np.array(points, float, copy=True)
         f = np.asarray(faces, int)
-        if isinstance(skin, str) and skin == 'head':
+        if not self.white and isinstance(skin, str) and skin == 'head':
             scale, shift = np.array([1.013, 1.021, 1.01]), np.array([0, -0.044, 0])
             p = p * scale + shift
             if morphs:
                 morphs = {k: v * scale + shift for k, v in morphs.items()}
-        if name.startswith(('Flightleft', 'Flightright')) and any(
+        if not self.white and name.startswith(('Flightleft', 'Flightright')) and any(
             k in name for k in ['Sleeve', 'Cuff', 'Paw']
         ):
             ax = abs(p[:, 0])
@@ -178,8 +183,8 @@ class Feite:
 
     def export(self, output: Path):
         meta = {
-            'name': '菲特 Feite',
-            'version': '0.2-studio',
+            'name': '菲特 FIT · 白色連身服' if self.white else '菲特 Feite',
+            'version': '1.0-white' if self.white else '0.2-studio',
             'authors': ['羽山', 'Muse (小咪)'],
             'licenseUrl': 'https://vrm.dev/licenses/1.0/',
             'avatarPermission': 'onlyAuthor',
@@ -215,22 +220,29 @@ class Feite:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--style', choices=['navy', 'white'], default='navy')
     parser.add_argument(
         '--output',
         type=Path,
-        default=DEFAULT_OUTPUT,
-        help='VRM destination (default: output/feite-build/feite.vrm)',
+        help='VRM destination (default: output/feite-build/feite[-white].vrm)',
     )
-    output = parser.parse_args().output.resolve()
+    args = parser.parse_args()
+    default = DEFAULT_OUTPUT.with_name('feite-white.vrm') if args.style == 'white' else DEFAULT_OUTPUT
+    output = (args.output or default).resolve()
     if output.suffix.lower() != '.vrm' or output.is_dir():
         parser.error('--output must be a .vrm file')
     if (ROOT / 'models').resolve() in output.parents:
         parser.error('Build outside models/ to protect the workshop avatars.')
-    model = Feite()
-    suit.build(model.add)
-    paws.build(model.add)
-    tail.build(model.add)
-    face(model.add)
+    model = Feite(args.style)
+    if model.white:
+        import white
+
+        white.build(model.add)
+    else:
+        suit.build(model.add)
+        paws.build(model.add)
+        tail.build(model.add)
+        face(model.add)
     model.export(output)
 
 

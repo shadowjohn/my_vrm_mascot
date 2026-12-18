@@ -1,21 +1,53 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createFeitePerformance, loadFeite, modelUrl } from './FeiteModel.js';
+import { createFeitePerformance, loadFeite, outfits } from './FeiteModel.js';
 
 const $ = (id) => document.getElementById(id);
 const { PI, cos, sin } = Math;
 
-export async function runFeiteStudio({ angles, select, face }) {
+export async function runFeiteStudio({ angles, select, outfit, face }) {
+  const white = outfit === 'white';
+  const variant = outfits[outfit];
   const panel = document.querySelector('.editor');
   panel.classList.add('feite-editor');
   panel.replaceChildren($('feite-tools').content.cloneNode(true));
+  if (white) {
+    document.querySelector('.stage').classList.add('white-suit');
+    // Show the side with the antenna, like the official turnaround.
+    angles = { ...angles, right: PI / 2, threeQuarter: PI / 4 };
+    $('views').querySelector('[data-view=right]').textContent = '左側';
+    for (const [key, text] of [['blinkRight', '眨右眼'], ['blinkLeft', '眨左眼'], ['relaxed', '開心']]) {
+      const button = document.createElement('button');
+      button.dataset.expression = key;
+      button.textContent = text;
+      $('expressions').append(button);
+    }
+  } else {
+    $('feite-prompt').href = 'docs/feite/avatar_prompt-navy.md';
+  }
+  const art = panel.querySelector('.feite-art');
+  const refs = white
+    ? [['official/fit-four-views.png', '正式四視圖'], ['official/fit-smile.jpg', '站著微笑'], ['official/fit-laugh.jpg', '瞇眼笑']]
+    : [['feite-2d.png', '跳躍設定稿'], ['feite-3d.png', '揮手設定稿'], ['feite-rain.png', '撐傘設定稿']];
+  art.classList.toggle('official', white);
+  for (const [file, label] of refs) {
+    const ref = document.createElement('a');
+    ref.href = 'docs/feite/' + file;
+    ref.target = '_blank';
+    ref.rel = 'noopener';
+    const image = new Image();
+    image.alt = '菲特' + label;
+    image.src = ref.href;
+    ref.append(image);
+    art.append(ref);
+  }
   document.querySelector('.activity').remove();
   const link = document.querySelector('header .link');
-  link.href = modelUrl.href;
-  link.download = 'feite.vrm';
+  link.href = variant.url.href;
+  link.download = variant.file;
   link.textContent = '下載 VRM ↓';
-  link.title = '下載菲特原始模型';
+  link.title = '下載菲特 · ' + variant.label;
   link.style.marginLeft = 'auto';
   $('save').remove();
   const pause = $('audition');
@@ -35,12 +67,12 @@ export async function runFeiteStudio({ angles, select, face }) {
   const environment = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(environment, 0.064).texture;
-  scene.environmentIntensity = 0.38;
+  scene.environmentIntensity = white ? 0.24 : 0.38;
   pmrem.dispose();
   environment.dispose();
-  scene.add(new T.HemisphereLight(0xfff6ec, 0xffe5d7, 1.08));
+  scene.add(new T.HemisphereLight(0xfff6ec, white ? 0xe1ecff : 0xffe5d7, white ? 1.32 : 1.08));
   function softbox(color, intensity, x, y, z) {
-    const lamp = new T.DirectionalLight(color, intensity);
+    const lamp = new T.DirectionalLight(color, white ? 0.72 * intensity : intensity);
     lamp.position.set(x, y, z);
     scene.add(lamp);
   }
@@ -78,16 +110,17 @@ export async function runFeiteStudio({ angles, select, face }) {
     scene.add(mesh);
   }
   shadow(0, -0.03, 1.19, 0.96, 0.19);
-  shadow(-0.31, -0.22, 0.64, 0.42, 0.12);
+  if (white) shadow(0.34, -0.38, 0.64, 0.39, 0.14);
+  else shadow(-0.31, -0.22, 0.64, 0.42, 0.12);
   for (const s of [-1, 1]) {
     shadow(0.143 * s, 0.019, 0.365, 0.46, 0.26);
     shadow(0.143 * s, 0.019, 0.229, 0.302, 0.46);
   }
 
-  const vrm = await loadFeite();
+  const vrm = await loadFeite(outfit);
   scene.add(vrm.scene);
   const poseAt = createFeitePerformance(vrm);
-  let pose = 'wave',
+  let pose = white ? 'rest' : 'wave',
     mood = 'open',
     view = face ? 'face' : 'front',
     seconds = 0,
@@ -125,7 +158,7 @@ export async function runFeiteStudio({ angles, select, face }) {
     const distance = Math.max(height, width / camera.aspect) / 2 / Math.tan((camera.fov * PI) / 360);
     orbit.minDistance = close ? 0.58 : 1.56;
     orbit.maxDistance = distance * 1.5;
-    orbit.target.set(0, portrait ? 0.943 : 0.775, 0);
+    orbit.target.set(0, portrait ? (white ? 1.057 : 0.943) : 0.775, 0);
     if (close) {
       poseAt(seconds, pose, mood, pressure.valueAsNumber / 100);
       vrm.scene
@@ -181,7 +214,7 @@ export async function runFeiteStudio({ angles, select, face }) {
   setView(view);
   select('expressions', 'expression', mood);
   for (const id of ['views', 'poses', 'expressions', 'audition']) $(id).disabled = false;
-  $('status').textContent = '菲特專用比例 · 選擇左右手握柄可調整握力';
+  $('status').textContent = variant.label + ' · 選擇左右手握柄可調整握力';
   $('loading').hidden = true;
   renderer.setAnimationLoop(animate);
 }

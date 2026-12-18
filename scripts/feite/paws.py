@@ -85,12 +85,24 @@ def thumb(s, hold):
     return clearance((p, f if s > 0 else f[:, ::-1]), s)
 
 
-def build(add):
+def build(add, *, rounded=False):
     for side, s in [('left', 1), ('right', -1)]:
         for name, fn in [('Mittens', joined), ('Thumb', thumb)]:
             p, f = fn(s, False)
             g, f2 = fn(s, True)
             assert np.array_equal(f, f2)
+            if rounded:
+                # Tuck the opposable thumb into a short, plump mitten at rest.
+                # Shape the open endpoint before interpolating around the handle.
+                x, y, z = p.T
+                x[:] = 0.464 * s + (x - 0.464 * s) * 0.92
+                if name == 'Thumb':
+                    z *= 0.52
+                    y[:] = 0.431 + (y - 0.431) * 0.78
+                else:
+                    y[:] = 0.44 + (y - 0.431) * 1.39
+                    z *= 0.94
+                p, f = clearance((p, f), s)
             bends = {side + 'Grip': g}
             # Move the thumb pad around the handle, following the shortest arc in wrist space.
             axis = np.array([0.515 * s, 0.372])
