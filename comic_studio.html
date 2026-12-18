@@ -167,6 +167,39 @@
   <button id="save" disabled>儲存本機造型</button>
   <button id="audition" disabled>儲存並試鏡<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </footer>
+<template id="feite-tools">
+  <section>
+    <div class="heading"><h2>準線吉祥物</h2><a href="docs/feite/avatar_prompt.md">角色設定 ↗</a></div>
+    <div class="feite-art">
+      <a href="docs/feite/feite-2d.png" target="_blank" rel="noopener"><img src="docs/feite/feite-2d.png" alt="菲特跳躍設定稿"></a>
+      <a href="docs/feite/feite-3d.png" target="_blank" rel="noopener"><img src="docs/feite/feite-3d.png" alt="菲特揮手設定稿"></a>
+      <a href="docs/feite/feite-rain.png" target="_blank" rel="noopener"><img src="docs/feite/feite-rain.png" alt="菲特撐傘設定稿"></a>
+    </div>
+  </section>
+  <section>
+    <h2>表情</h2>
+    <fieldset class="choices" id="expressions" aria-label="表情" disabled>
+      <button data-expression="open">微笑</button>
+      <button data-expression="happy">大笑</button>
+      <button data-expression="blink">閉眼</button>
+      <button data-expression="aa">張嘴</button>
+    </fieldset>
+  </section>
+  <section>
+    <h2>動作</h2>
+    <fieldset class="choices" id="poses" aria-label="動作" disabled>
+      <button data-pose="rest">站立</button>
+      <button data-pose="wave">揮手</button>
+      <button data-pose="rightGrip">右手握柄</button>
+      <button data-pose="leftGrip">左手握柄</button>
+      <button data-pose="tpose">T 姿勢</button>
+    </fieldset>
+    <div class="row" hidden>
+      <label for="pressure">握力</label><output for="pressure" id="pressure-value">100%</output>
+      <input type="range" id="pressure" min="0" max="100" value="100">
+    </div>
+  </section>
+</template>
 <script>
 window.addEventListener('error', e => {
   if (e.target?.id === 'scene-script') {

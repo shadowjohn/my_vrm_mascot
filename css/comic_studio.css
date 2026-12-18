@@ -130,6 +130,14 @@ input[type=color]::-webkit-color-swatch-wrapper { padding: 0 }
 input[type=color]::-webkit-color-swatch { border: 0; border-radius: 6px }
 .choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px }
 #hands { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.feite-art, .feite-art a { display: flex; gap: 6px }
+.feite-art a { flex: 1; min-width: 0 }
+.feite-art img { width: 100%; height: clamp(76px, 15vh, 170px); object-fit: contain; background: white; border: 1px solid var(--line); border-radius: 8px }
+.feite-art a:hover img { border-color: var(--accent) }
+.feite-art a:last-child img { object-fit: cover }
+.feite-editor #expressions { grid-template-columns: repeat(4, 1fr) }
+.feite-editor .heading a { font-size: .85rem; color: var(--accent) }
+.feite-editor .row { margin-top: 16px }
 .choices button { flex-direction: column; font-size: clamp(12px, 1vw, 14px); padding: 8px 0; gap: 4px; white-space: nowrap }
 .choices svg { width: 25px; height: 25px; stroke-width: 1.7 }
 footer { padding-block: 13px; border-top: 1px solid var(--line) }

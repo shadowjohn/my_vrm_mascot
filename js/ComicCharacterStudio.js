@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FEITE } from './FeiteModel.js';
 import { CAST, TALL_CAST, BOUNDS, comicActor, comicRecipe, readComicRecipe, saveComicRecipe } from './ComicCharacterRecipe.js';
 import { poseHayamaHands } from './HayamaHands.js';
 import { createStudioHair } from './HayamaHair.js';
@@ -15,15 +16,18 @@ const $ = id => document.getElementById(id);
 const angles = { front: 0, right: -Math.PI/2, threeQuarter: -Math.PI/4, back: Math.PI, face: 0, hand: .13 };
 const waveDuration = 2.2;
 const query = new URLSearchParams(location.search);
-const tall = query.get('style') === 'tall';
-const profile = comicActor(query) ?? (tall ? TALL_CAST : CAST)[0];
+// The mascot has one rig. Keep it out of the paired human recipes and VRMA retargeter.
+const mascot = query.get('actor') === FEITE.id;
+const tall = !mascot && query.get('style') === 'tall';
+const profile = mascot ? FEITE : comicActor(query) ?? (tall ? TALL_CAST : CAST)[0];
 const auditionUrl = 'audition.html?actor='+profile.id+(tall ? '&style=tall' : '');
 let unsaved = false;
 
 function prepareCast() {
   const picker = $('cast');
-  const index = CAST.findIndex(actor => actor.id === profile.id);
-  for (const {id,name} of CAST) picker.add(new Option(name,id));
+  const actors = [...CAST, FEITE];
+  const index = actors.findIndex(actor => actor.id === profile.id);
+  for (const {id,name} of actors) picker.add(new Option(name,id));
   picker.value = profile.id;
   function switchTo(id, nextTall) {
     if (id === profile.id && tall === nextTall) return;
@@ -31,10 +35,10 @@ function prepareCast() {
     if (unsaved && !confirm('目前造型尚未儲存。要放棄修改並切換'+change+'嗎？')) return;
     const url = new URL(location.href);
     url.searchParams.set('actor',id);
-    if (nextTall) url.searchParams.set('style','tall');
+    if (nextTall && id !== FEITE.id) url.searchParams.set('style','tall');
     else url.searchParams.delete('style');
-    const portrait = $('save').disabled ? query.get('view') === 'face'
-      : document.querySelector('main').classList.contains('portrait');
+    const portrait = $('views').disabled ? query.get('view') === 'face'
+      : $('views').querySelector('[data-view=face]').getAttribute('aria-pressed') === 'true';
     if (portrait) url.searchParams.set('view','face');
     else url.searchParams.delete('view');
     location.assign(url);
@@ -44,11 +48,15 @@ function prepareCast() {
     picker.value = profile.id;
     switchTo(next,tall);
   };
-  select('proportions','style',tall ? 'tall' : 'q');
-  for (const button of $('proportions').querySelectorAll('button')) {
-    const nextTall = button.dataset.style === 'tall';
-    if (nextTall) button.textContent = '長身版 · '+TALL_CAST[index].heads+' 頭身';
-    button.onclick = () => switchTo(profile.id,nextTall);
+  if (mascot) {
+    $('proportions').remove();
+  } else {
+    select('proportions','style',tall ? 'tall' : 'q');
+    for (const button of $('proportions').querySelectorAll('button')) {
+      const nextTall = button.dataset.style === 'tall';
+      if (nextTall) button.textContent = '長身版 · '+TALL_CAST[index].heads+' 頭身';
+      button.onclick = () => switchTo(profile.id,nextTall);
+    }
   }
   const name = profile.name;
   const label = tall ? name+' '+profile.heads+' 頭身' : name;
@@ -57,10 +65,11 @@ function prepareCast() {
   document.querySelector('.identity h1').textContent = name;
   document.querySelector('.identity small').textContent = profile.id.toUpperCase();
   document.querySelector('.identity b').textContent = String(index+1).padStart(2,'0');
+  $('loading').textContent = '正在載入'+label+'…';
+  if (mascot) return;
   const link = document.querySelector('header .link');
   link.href = auditionUrl;
   link.title = '試鏡上次儲存的'+label+'造型';
-  $('loading').textContent = '正在載入'+label+'…';
   $('scripted').hidden = profile.id !== 'hayama';
   $('spikes').closest('.row').hidden = !['hayama','damin'].includes(profile.id);
   if (profile.id === 'damin') document.querySelector('label[for=spikes]').textContent = '髮頂高度';
@@ -197,6 +206,10 @@ function studioFloor() {
 
 async function run() {
   prepareCast();
+  if (mascot) {
+    const { runFeiteStudio } = await import('./FeiteStudio.js');
+    return runFeiteStudio({angles, select, face: query.get('view') === 'face'});
+  }
   const host = $('viewport');
   const renderer = new T.WebGLRenderer({antialias: true, alpha: true});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
