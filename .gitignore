@@ -30,4 +30,11 @@ conda_vm/*
 !conda_vm/*_requirements.txt
 *.vrma
 *.vrm
+# Allow only approved additional character exports alongside the existing cast.
+!/models/
+/models/*
+!/models/zhengwei.vrm
+!/models/zhengwei-tall.vrm
+!/models/feite.vrm
+!/models/feite-white.vrm
 sounds/

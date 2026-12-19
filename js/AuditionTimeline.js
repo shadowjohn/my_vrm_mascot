@@ -1,4 +1,5 @@
 export const AUDITION_SECONDS = 5;
+export const SECONDARY_HZ = 60;
 export const RUN_FROM = 1;
 export const RUN_UNTIL = 3.6;
 const smooth = n => { const x = Math.max(0, Math.min(1, n)); return x*x*(3-2*x); };

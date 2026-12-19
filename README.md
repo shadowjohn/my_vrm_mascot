@@ -30,6 +30,94 @@ python -m pip install -r requirements.txt
 http://127.0.0.1:8765/
 ```
 
+### 四格角色工房
+
+準線吉祥物「菲特 FIT」在同一個角色選單下有兩套獨立 VRM。點上方的「白色連身服」或「深藍制服」切換。右上「下載 VRM」會下載目前這一套。可旋轉、切換表情、揮手及暫停，選左右手握柄後可用「握柄特寫」檢查握力。
+
+- [白色連身服工房](http://127.0.0.1:8765/comic_studio.html?actor=feite&outfit=white) · [VRM](models/feite-white.vrm) · [正式四視圖與提示詞](docs/feite/avatar_prompt.md)
+- [深藍制服工房](http://127.0.0.1:8765/comic_studio.html?actor=feite) · [VRM](models/feite.vrm) · [深藍版設定](docs/feite/avatar_prompt-navy.md)
+- [兩版重建與握柄檢查](scripts/feite/README.md)
+
+開啟[角色工房](http://127.0.0.1:8765/comic_studio.html)，調整造型後按「儲存並試鏡」。[羽山試鏡台](http://127.0.0.1:8765/audition.html?actor=hayama) 會載入同一瀏覽器、同一網站來源最後儲存的造型，播放站立、跑步、停下。未指定角色的[一般試鏡台](http://127.0.0.1:8765/audition.html) 仍使用角色池。
+
+頁首可切換九位角色，預設仍為羽山。每位角色各自儲存造型，切換時會保留臉部特寫或回到全身。小黑和正偉可換帽色，其餘角色可調髮色。共用眼眉、五母音、待機、手型和跑步試鏡。新樣角以[原彩稿與建模包](docs/art/comic-cast-v1/README.md)為準，沿用羽山的骨骼階層和表情底模。Q 版的魏小姐與阿寶分別為 2.65、2.68 頭身。二世和二世之一等高，鞋底至頭皮均為羽山的 81%，採 2.45 頭身，胯高與膝高分別為各自身高的 30% 和 14%。阿寶的側辮由頭和胸部共同帶動。正偉的設定為 170 公分、74 公斤，採 2.70 頭身，和羽山使用相同的場景身高基準。相機可在工房切換站立手持、掛胸或卸下。選「站立手持」搭配自然手型時會握住相機。Q 版和[七頭身正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei&style=tall)都可按「試拍」預覽雙手取景與按快門，播完回到站姿。試拍動作由工房播放，未寫入 VRM。切換其他動作、手型或跑步時改由斜背帶掛在胸前。卸下狀態會隨造型儲存，兩種比例各自獨立。
+
+頁首的「Q 版」和「長身版」可切換同一角色的兩套 VRM。預設仍為 Q 版。兩版各自儲存造型，進入試鏡或返回工房都會保留所選比例。長身版的羽山、小黑、小閔、大閔、阿寶和正偉為 7 頭身，魏小姐為 6 頭身，兩個孩子為 5.5 頭身。以鞋底至頭皮為身高、下巴至頭皮為頭高，不計髮尖或帽子。兩版保留原本的相對身高差。
+
+開啟[長身版羽山的臉部特寫](http://127.0.0.1:8765/comic_studio.html?actor=hayama&style=tall&view=face)，拖曳旋轉可看鼻樑、鼻尖及鼻翼。從左上方換角可比較小閔和大閔的眼鏡，以及孩子較短的鼻樑。[長身版跑步試鏡](http://127.0.0.1:8765/audition.html?actor=hayama&style=tall) 會依腿長調整步速、接地時機及跟拍鏡位。
+
+[魏小姐](http://127.0.0.1:8765/comic_studio.html?actor=mswei&style=tall&view=face)與[阿寶](http://127.0.0.1:8765/comic_studio.html?actor=abao&style=tall&view=face)的長身版採用 C 版圓下巴和淡唇微笑。魏小姐的酒紅短髮內層包臉，外層髮尾往外翹。阿寶的銀灰瀏海長短不對稱，左肩三股辮由頭骨和胸骨共同帶動。切換「眨眼」、「大笑」或「共用試音」時，眼摺與唇緣會跟著表情改變。兩人的臉部和髮束貼圖已內嵌在 VRM，可直接在工房調整髮色。更新舊模型可用下方的長身版建置迴圈，不影響 Q 版。
+
+在兩人的長身版工房選「自然待機」，等約兩秒看側望，再按「轉頭」、「站立」和「揮手」。瀏海、髮尾和辮子會先跟著頭肩移動，停下後各自回穩。選「靜止」可檢查站姿。切到「只看呼吸」後拖成斜側面，可看到吸氣時胸廓微微向外展開。按「揮手」時右側衣襟隨手臂斜向上提，放下時回穩。翻領、襯衫、釦子、口袋和縫線一起變形。
+
+兩份長身版 VRM 內含 `torsoBreath`、`torsoReach`、`torsoRise` 和 `torsoFall` 四個自訂變形。跑步試鏡依接地後的胸骨高度變化計算回彈，暫停和倒拖可比較同一幀。舊模型仍可顯示原有動作，重建兩份長身模型後才有衣料變形。外部播放器需自行驅動這四個權重。
+
+| 角色工房 | 識別造型 | 跑步試鏡 |
+|---|---|---|
+| [羽山](http://127.0.0.1:8765/comic_studio.html?actor=hayama) | 高刺頭、藍工作服與扳手 | [羽山試鏡](http://127.0.0.1:8765/audition.html?actor=hayama) |
+| [小黑](http://127.0.0.1:8765/comic_studio.html?actor=xiaohei) | 半瞇眼、短鬍、深灰針織帽和橘色斜背包 | [小黑試鏡](http://127.0.0.1:8765/audition.html?actor=xiaohei) |
+| [小閔](http://127.0.0.1:8765/comic_studio.html?actor=xiaomin) | 短寸、圓框眼鏡、薄荷綠帽 T 和白鞋 | [小閔試鏡](http://127.0.0.1:8765/audition.html?actor=xiaomin) |
+| [大閔](http://127.0.0.1:8765/comic_studio.html?actor=damin) | 外掃短髮、紅棕方框眼鏡、芥黃外衫和腕錶 | [大閔試鏡](http://127.0.0.1:8765/audition.html?actor=damin) |
+| [魏小姐](http://127.0.0.1:8765/comic_studio.html?actor=mswei) | 酒紅偏分鮑伯、金三角髮夾、梅紫西裝和低跟鞋 | [魏小姐試鏡](http://127.0.0.1:8765/audition.html?actor=mswei) |
+| [阿寶](http://127.0.0.1:8765/comic_studio.html?actor=abao) | 銀灰瀏海、左肩側辮、深藍工作外套與右髖橘色工具包 | [阿寶試鏡](http://127.0.0.1:8765/audition.html?actor=abao) |
+| [二世](http://127.0.0.1:8765/comic_studio.html?actor=second) | 高低眉、藍綠拉鍊帽 T、橘色口袋與卡其反摺褲 | [二世試鏡](http://127.0.0.1:8765/audition.html?actor=second) |
+| [二世之一](http://127.0.0.1:8765/comic_studio.html?actor=second-one) | 圓眼上揚眉、金黃上衣、深紫插肩袖與深灰反摺褲 | [二世之一試鏡](http://127.0.0.1:8765/audition.html?actor=second-one) |
+| [正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei) | 綠色棒球帽、磚紅雙袋襯衫、橄欖直筒褲、米白球鞋與斜背相機 | [正偉試鏡](http://127.0.0.1:8765/audition.html?actor=zhengwei) |
+
+羽山母模 1.3 新增[臉部特寫](http://127.0.0.1:8765/comic_studio.html?view=face)。移動游標或輕觸角色，瞳孔和高光會跟著移動。「自動環顧」依序看向左右上下，「看前方」固定視線。挑眉左右以羽山本人為準，眉形、表情和五個母音可分開試。按「自然」讓眉毛跟著表情和台詞變化。
+
+選羽山時可按「播放台詞」試聽「嗨，我是羽山。準備好了嗎？一起跑步吧！」，可暫停或直接拖曳時間軸。離開臉部特寫即停止。試音檔 `data/hayama/greeting.wav` 以 Windows 本機 Microsoft Zhiwei 台灣華語男聲合成。`js/HayamaSpeech.js` 的字音、眨眼與點頭時間只對應這段試音。VRM 內含視線、眉形和嘴型，台詞與互動由網頁驅動。
+
+**即時對嘴** 在臉部特寫內按「共用試音」，所有角色都能用同一段台灣華語合成音檔 `data/comic/cast-test.wav` 試演，不需要麥克風。也可按「開啟麥克風」，允許本機收音，或按「選擇音檔」試播瀏覽器能解碼的本機語音。下方音量條和五個母音按鈕會同步顯示分析結果。麥克風只在本機分析，不回放、不錄製、不上傳。使用本機 127.0.0.1、localhost 或 HTTPS。按停止、改選手動嘴型、播放或拖曳台詞、離開臉部特寫或切到背景，都會停止即時音源並釋放收音。拒絕授權後仍可選音檔。
+
+即時模式從音量與頻譜估算五個嘴型的混合權重，沒有辨識文字。清晰的單人語音效果較好，音樂、環境聲與不同音色都可能影響判斷。想比較同一句話，可用「選擇音檔」開啟 `data/hayama/greeting.wav`，再按「播放台詞」看人工編排的版本。
+
+**待機動作** 可從頁首切換「自然待機」、「只看呼吸」或「靜止」。自然待機會眨眼、偏頭、抬腕和點頭，呼吸帶動胸口與肩膀。瀏覽器偏好減少動態效果時，初始為靜止。即時對嘴可疊加待機動作，手部特寫、測試姿勢與固定台詞試演會暫停待機，方便停格。這些預覽選項不會改寫造型或 VRM。
+
+雙手保有 30 根指骨。按「右手特寫」後可拖曳旋轉，從掌紋轉到手背看指甲，並切換自然、張掌、握拳、指向。按其他鏡位或動作回到全身。「自然」會在揮手時張開右手。表情、手型及測試姿勢只供預覽。
+
+[魏小姐長身版試鏡](http://127.0.0.1:8765/audition.html?actor=mswei&style=tall)和[阿寶長身版試鏡](http://127.0.0.1:8765/audition.html?actor=abao&style=tall)使用 VRM 彈性骨。魏小姐髮夾附近的髮束固定，瀏海、短髮外層和後頸分開回彈。阿寶的辮身帶動髮圈，髮圈下方的短尾再跟著擺動，肩前和左衣襟有兩段膠囊碰撞體，可減少辮尾穿入工裝口袋。試鏡台每秒取樣 60 次，暫停或倒拖可重看同一幀。若僅換了程式，請用下方指令重建 `mswei` 和 `abao` 的長身版 VRM。
+
+試鏡時羽山隨跑步漸握雙手，並限制過大的髖、膝彎曲角度。袖子、腰側與褲管的立體皺褶跟著骨架彎曲，沒有即時布料碰撞。髮尖由七組 VRM 彈性骨帶動，工房保持靜態髮型。試鏡台載入時會先按固定步長計算這段跑步的回彈，拖曳時間軸也能停格比較。起跑前會挑眉，跑動時收眉，停下會回看鏡頭並笑。舊版母模缺少視線、表情或髮束彈性骨時請先重建。
+
+四格角色的預設母模可從原始碼重建，外部動作檔另備。新工作目錄可從專案根目錄重建預設母模，建置指令會更新 `models/` 下對應的 VRM。如有手修版本，可用 `--output` 另指定檔名。
+
+```powershell
+.\conda_vm\server\env\python.exe scripts\hayama\build.py
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor xiaohei
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor xiaomin
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor damin
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor mswei
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor abao
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second-one
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor zhengwei
+# 另建九位長身版，輸出至 models/<角色識別碼>-tall.vrm
+foreach ($actor in @('hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one','zhengwei')) {
+    .\conda_vm\server\env\python.exe scripts\hayama\build.py --style tall --actor $actor
+    if ($LASTEXITCODE) { throw $actor }
+}
+.\conda_vm\server\env\python.exe scratch\test_comic_tall.py
+.\conda_vm\server\env\python.exe scratch\test_comic_cast.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_vrm.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_clothing.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_palms.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_eyes.py
+.\conda_vm\server\env\python.exe scratch\test_hayama_mouth.py
+node scratch/test_hayama_face.mjs
+node scratch/test_hayama_lip_sync.mjs
+node scratch/test_hayama_voice.mjs
+node scratch/test_hayama_idle.mjs
+node scratch/test_hayama_hands.mjs
+node scratch/test_hayama_hair.mjs
+node scratch/test_hayama_torso.mjs
+node scratch/test_hayama_recipe.mjs
+node scratch/test_comic_character_recipe.mjs
+node scratch/test_audition_motion.mjs
+```
+
+產製使用 Python 3.10 和 NumPy。兩頁沿用 jsDelivr 的 Three.js 與 three-vrm。試鏡另需本機 `davinci3_standardRun.vrma`，現有來源在 `local_assets/vrma/external/davinci_3dchat_batch3/`。工房造型記在 `formi.comic-q-v1.<角色 id>`，保留原有羽山的 `formi.comic-q-v1.hayama`，不會寫回母模、SQLite 或角色池。
+
 原本 Agent Runtime 主展示：
 
 ```text

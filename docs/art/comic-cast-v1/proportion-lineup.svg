@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="610" viewBox="0 0 1380 610" role="img" aria-label="九位角色的同尺度比例尺">
+<style>text{font-family:'Microsoft JhengHei',sans-serif;fill:#202b31}.head{font-size:25px;font-weight:700}.small{font-size:14px}.name{font-size:19px;font-weight:700}.grounded{fill:#fffcf5;stroke:#273846;stroke-width:2}.limb{fill:none;stroke:#273846;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.hair{fill:none;stroke:#bd692b;stroke-width:2;stroke-dasharray:4 3}.guide{fill:none;stroke:#68a9ac;stroke-width:1;stroke-dasharray:4 5}.measure{fill:none;stroke:#68808d;stroke-width:1}.floor{stroke:#273846;stroke-width:2}</style><rect width="1380" height="610" fill="#f7f2e9"/><text x="38" y="42" class="head">原味四格｜九人同尺度比例尺</text><text x="38" y="68" class="small">建模起點，不是真實身高。藍虛線：眼／胯／膝；橘虛線：髮帽額外高度。</text><path d="M32 500H1345" class="floor"/><g>
+<path class="grounded" d="M41.5 169.0 C41.5 84.3,190.5 84.3,190.5 169.0 C190.5 280.4,41.5 280.4,41.5 169.0Z"/>
+<path class="hair" d="M41.5 108.0Q116 20.0 190.5 108.0"/>
+<path class="grounded" d="M4.0 276.9 Q116 254.9 228.0 276.9 L208.0 368.0 H24.0Z"/>
+<path class="limb" d="M8.0 279.9 L-5.0 329.9 L-8.0 383.0 M64.5 368.0 L70.9 436.0 V476.0"/><path class="limb" d="M59.9 497 H81.9"/><path class="limb" d="M224.0 279.9 L237.0 329.9 L240.0 383.0 M167.5 368.0 L161.1 436.0 V476.0"/><path class="limb" d="M150.1 497 H172.1"/>
+<path class="guide" d="M49 184.0H183 M49 368.0H183 M49 436.0H183"/>
+<path class="measure" d="M46 100.0V500 M40 100.0H52 M40 500H52"/>
+<text x="116" y="537" class="name" text-anchor="middle">羽山</text><text x="116" y="560" class="small" text-anchor="middle">100 H · 2.55 頭身</text>
+</g><g>
+<path class="grounded" d="M194.8 178.9 C194.8 96.8,327.2 96.8,327.2 178.9 C327.2 287.0,194.8 287.0,194.8 178.9Z"/>
+<path class="hair" d="M194.8 120.0Q261 81.0 327.2 120.0"/>
+<path class="grounded" d="M162.1 283.6 Q261 261.6 359.9 283.6 L346.4 372.0 H175.6Z"/>
+<path class="limb" d="M166.1 286.6 L153.1 335.3 L150.1 387.0 M213.2 372.0 L219.2 437.9 V476.7"/><path class="limb" d="M208.2 497 H230.2"/><path class="limb" d="M355.9 286.6 L368.9 335.3 L371.9 387.0 M308.8 372.0 L302.8 437.9 V476.7"/><path class="limb" d="M291.8 497 H313.8"/>
+<path class="guide" d="M194 193.5H328 M194 372.0H328 M194 437.9H328"/>
+<path class="measure" d="M191 112.0V500 M185 112.0H197 M185 500H197"/>
+<text x="261" y="537" class="name" text-anchor="middle">小黑</text><text x="261" y="560" class="small" text-anchor="middle">97 H · 2.55 頭身</text>
+</g><g>
+<path class="grounded" d="M344.0 170.7 C344.0 93.7,468.0 93.7,468.0 170.7 C468.0 271.9,344.0 271.9,344.0 170.7Z"/>
+<path class="hair" d="M344.0 116.0Q406 84.5 468.0 116.0"/>
+<path class="grounded" d="M321.7 270.1 Q406 248.1 490.3 270.1 L484.4 370.6 H327.6Z"/>
+<path class="limb" d="M325.7 273.1 L312.7 323.1 L309.7 376.0 M362.1 370.6 L367.6 437.3 V476.5"/><path class="limb" d="M356.6 497 H378.6"/><path class="limb" d="M486.3 273.1 L499.3 323.1 L502.3 376.0 M449.9 370.6 L444.4 437.3 V476.5"/><path class="limb" d="M433.4 497 H455.4"/>
+<path class="guide" d="M339 186.4H473 M339 370.6H473 M339 437.3H473"/>
+<path class="measure" d="M336 108.0V500 M330 108.0H342 M330 500H342"/>
+<text x="406" y="537" class="name" text-anchor="middle">小閔</text><text x="406" y="560" class="small" text-anchor="middle">98 H · 2.75 頭身</text>
+</g><g>
+<path class="grounded" d="M475.7 165.7 C475.7 80.2,626.3 80.2,626.3 165.7 C626.3 278.2,475.7 278.2,475.7 165.7Z"/>
+<path class="hair" d="M475.7 104.0Q551 47.5 626.3 104.0"/>
+<path class="grounded" d="M431.8 274.6 Q551 252.6 670.2 274.6 L650.0 366.7 H452.0Z"/>
+<path class="limb" d="M435.8 277.6 L422.8 328.2 L419.8 381.7 M495.6 366.7 L502.5 435.4 V475.8"/><path class="limb" d="M491.5 497 H513.5"/><path class="limb" d="M666.2 277.6 L679.2 328.2 L682.2 381.7 M606.4 366.7 L599.5 435.4 V475.8"/><path class="limb" d="M588.5 497 H610.5"/>
+<path class="guide" d="M484 180.8H618 M484 366.7H618 M484 435.4H618"/>
+<path class="measure" d="M481 96.0V500 M475 96.0H487 M475 500H487"/>
+<text x="551" y="537" class="name" text-anchor="middle">大閔</text><text x="551" y="560" class="small" text-anchor="middle">101 H · 2.55 頭身</text>
+</g><g>
+<path class="grounded" d="M631.0 169.8 C631.0 89.1,761.0 89.1,761.0 169.8 C761.0 275.8,631.0 275.8,631.0 169.8Z"/>
+<path class="hair" d="M631.0 112.0Q696 72.3 761.0 112.0"/>
+<path class="grounded" d="M606.9 273.2 Q696 251.2 785.1 273.2 L781.1 369.3 H610.9Z"/>
+<path class="limb" d="M610.9 276.2 L597.9 326.7 L594.9 380.2 M648.3 369.3 L654.3 436.6 V476.2"/><path class="limb" d="M643.3 497 H665.3"/><path class="limb" d="M781.1 276.2 L794.1 326.7 L797.1 380.2 M743.7 369.3 L737.7 436.6 V476.2"/><path class="limb" d="M726.7 497 H748.7"/>
+<path class="guide" d="M629 187.2H763 M629 369.3H763 M629 436.6H763"/>
+<path class="measure" d="M626 104.0V500 M620 104.0H632 M620 500H632"/>
+<text x="696" y="537" class="name" text-anchor="middle">魏小姐</text><text x="696" y="560" class="small" text-anchor="middle">99 H · 2.65 頭身</text>
+</g><g>
+<path class="grounded" d="M776.6 165.2 C776.6 85.2,905.4 85.2,905.4 165.2 C905.4 270.4,776.6 270.4,776.6 165.2Z"/>
+<path class="hair" d="M776.6 108.0Q841 68.0 905.4 108.0"/>
+<path class="grounded" d="M751.0 268.1 Q841 246.1 931.0 268.1 L923.0 368.0 H759.0Z"/>
+<path class="limb" d="M755.0 271.1 L742.0 322.1 L739.0 376.1 M795.1 368.0 L800.8 436.0 V476.0"/><path class="limb" d="M789.8 497 H811.8"/><path class="limb" d="M927.0 271.1 L940.0 322.1 L943.0 376.1 M886.9 368.0 L881.2 436.0 V476.0"/><path class="limb" d="M870.2 497 H892.2"/>
+<path class="guide" d="M774 180.0H908 M774 368.0H908 M774 436.0H908"/>
+<path class="measure" d="M771 100.0V500 M765 100.0H777 M765 500H777"/>
+<text x="841" y="537" class="name" text-anchor="middle">正偉</text><text x="841" y="560" class="small" text-anchor="middle">100 H · 2.70 頭身</text>
+</g><g>
+<path class="grounded" d="M928.5 234.2 C928.5 162.8,1043.5 162.8,1043.5 234.2 C1043.5 328.1,928.5 328.1,928.5 234.2Z"/>
+<path class="hair" d="M928.5 184.0Q986 156.6 1043.5 184.0"/>
+<path class="grounded" d="M913.1 324.4 Q986 302.4 1058.9 324.4 L1052.4 402.8 H919.6Z"/>
+<path class="limb" d="M917.1 327.4 L904.1 368.2 L901.1 411.9 M948.8 402.8 L953.5 454.6 V480.6"/><path class="limb" d="M942.5 497 H964.5"/><path class="limb" d="M1054.9 327.4 L1067.9 368.2 L1070.9 411.9 M1023.2 402.8 L1018.5 454.6 V480.6"/><path class="limb" d="M1007.5 497 H1029.5"/>
+<path class="guide" d="M919 244.0H1053 M919 402.8H1053 M919 454.6H1053"/>
+<path class="measure" d="M916 176.0V500 M910 176.0H922 M910 500H922"/>
+<text x="986" y="537" class="name" text-anchor="middle">二世</text><text x="986" y="560" class="small" text-anchor="middle">81 H · 2.45 頭身</text>
+</g><g>
+<path class="grounded" d="M1073.5 234.2 C1073.5 162.8,1188.5 162.8,1188.5 234.2 C1188.5 328.1,1073.5 328.1,1073.5 234.2Z"/>
+<path class="hair" d="M1073.5 184.0Q1131 156.6 1188.5 184.0"/>
+<path class="grounded" d="M1058.1 324.4 Q1131 302.4 1203.9 324.4 L1197.4 402.8 H1064.6Z"/>
+<path class="limb" d="M1062.1 327.4 L1049.1 368.2 L1046.1 411.9 M1093.8 402.8 L1098.5 454.6 V480.6"/><path class="limb" d="M1087.5 497 H1109.5"/><path class="limb" d="M1199.9 327.4 L1212.9 368.2 L1215.9 411.9 M1168.2 402.8 L1163.5 454.6 V480.6"/><path class="limb" d="M1152.5 497 H1174.5"/>
+<path class="guide" d="M1064 244.0H1198 M1064 402.8H1198 M1064 454.6H1198"/>
+<path class="measure" d="M1061 176.0V500 M1055 176.0H1067 M1055 500H1067"/>
+<text x="1131" y="537" class="name" text-anchor="middle">二世之一</text><text x="1131" y="560" class="small" text-anchor="middle">81 H · 2.45 頭身</text>
+</g><g>
+<path class="grounded" d="M1212.4 172.4 C1212.4 93.4,1339.6 93.4,1339.6 172.4 C1339.6 276.2,1212.4 276.2,1212.4 172.4Z"/>
+<path class="hair" d="M1212.4 116.0Q1276 76.6 1339.6 116.0"/>
+<path class="grounded" d="M1189.8 273.9 Q1276 251.9 1362.2 273.9 L1356.4 370.6 H1195.6Z"/>
+<path class="limb" d="M1193.8 276.9 L1180.8 326.8 L1177.8 379.7 M1231.0 370.6 L1236.6 437.3 V476.5"/><path class="limb" d="M1225.6 497 H1247.6"/><path class="limb" d="M1358.2 276.9 L1371.2 326.8 L1374.2 379.7 M1321.0 370.6 L1315.4 437.3 V476.5"/><path class="limb" d="M1304.4 497 H1326.4"/>
+<path class="guide" d="M1209 190.3H1343 M1209 370.6H1343 M1209 437.3H1343"/>
+<path class="measure" d="M1206 108.0V500 M1200 108.0H1212 M1200 500H1212"/>
+<text x="1276" y="537" class="name" text-anchor="middle">阿寶</text><text x="1276" y="560" class="small" text-anchor="middle">98 H · 2.68 頭身</text>
+</g><text x="38" y="594" class="small">H 由鞋底量到頭皮頂，不含髮帽；角色服飾與辨識輪廓請另看三視線稿與原彩稿。</text></svg>
