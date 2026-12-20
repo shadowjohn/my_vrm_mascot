@@ -114,7 +114,10 @@ class Avatar:
         self.head_scale = np.array([face, 1., 1.])*height
         springs = SPRINGS.get(actor, ()) if tall else ()
         if actor == 'hayama':
-            springs = [('head', [(name, pivot, stiffness, drag)], tip)
+            from q_face import spring_scale
+            def shift(pt):
+                return spring_scale(actor, pt) if not tall else pt
+            springs = [('head', [(name, shift(pivot), stiffness, drag)], shift(tip))
                        for name, (pivot, tip, stiffness, drag) in HAIR_SPRINGS.items()]
         if actor == 'xiaomi':
             from xiaomi import springs as xiaomi_springs
@@ -245,8 +248,14 @@ class Avatar:
         }
         if name in ('ClearRim', 'Lenses'):
             material['alphaMode'] = 'BLEND'
-            material['pbrMetallicRoughness']['baseColorFactor'][3] = .56 if name == 'ClearRim' else .085
+            if self.actor == 'xiaomi' and not self.tall:
+                material['pbrMetallicRoughness']['baseColorFactor'][3] = .30 if name == 'ClearRim' else .055
+            else:
+                material['pbrMetallicRoughness']['baseColorFactor'][3] = .56 if name == 'ClearRim' else .085
             toon['transparentWithZWrite'] = False
+        if self.actor == 'xiaomi' and not self.tall:
+            from xiaomi import q_material
+            q_material(name, rgb, toon)
         if tint:
             material["extras"] = {"hayamaTint": tint}
         self.doc["materials"].append(material)
@@ -299,17 +308,23 @@ class Avatar:
             v = self.tall.mesh(name, v, skin, f)
             v, f, skin, cloth = self.tall.bodice(name, v, f, skin)
             skin = self.tall.skin(skin, v)
-        elif self.actor != 'hayama':
+        elif not self.tall:
             head_only = skin == 'head' if isinstance(skin, str) else all(row.get('head') == 1 for row in skin)
             head_only = head_only or name == 'Ponytail'
-            rest = self.fit(v, head_only, name)
-            if morphs:
-                if self.actor in PROPORTIONS:
+            if self.actor == 'xiaomi':
+                rest = self.fit(v, head_only, name)
+                if morphs:
                     morphs = {key: self.fit(v+delta, head_only, name)-rest for key, delta in morphs.items()}
-                else:
-                    scale = self.head_scale if head_only else self.body_scale
-                    morphs = {key: delta*scale for key, delta in morphs.items()}
-            v = rest
+                v = rest
+            else:
+                from q_face import apply as apply_q_face
+                def shape(pts):
+                    out = apply_q_face(self.actor, name, pts, head_only, skin)
+                    return out if self.actor == 'hayama' else self.fit(out, head_only, name)
+                rest = shape(v)
+                if morphs:
+                    morphs = {key: shape(v+delta)-rest for key, delta in morphs.items()}
+                v = rest
         if v.shape[1:] != (3,) or f.shape[1:] != (3,) or f.min() < 0 or f.max() >= len(v) or len(v) > 65535:
             raise ValueError(f"Invalid mesh {name}")
         j, w = self.weights(skin, len(v))
