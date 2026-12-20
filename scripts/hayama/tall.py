@@ -16,6 +16,7 @@ MEASUREMENTS = {
     'damin':      (7,   .252, .537, .533, .563),
     'zhengwei':   (7,   .221, .474, .456, .490),
     'mswei':      (6,   .186, .399, .445, .424),
+    'xiaomi':     (6,   .186, .399, .445, .424),
     'abao':       (7,   .184, .381, .397, .412),
     'second':     (5.5, .195, .446, .455, .468),
     'second-one': (5.5, .195, .446, .455, .468),
@@ -29,7 +30,7 @@ class TallShape:
         self.portrait = Portrait(actor)
         self.height = height
         self.child = self.heads == 5.5
-        self.fitted = actor in ('mswei', 'abao')
+        self.fitted = actor in ('mswei', 'abao', 'xiaomi')
         # Xiaomin's sculpt lifts the chin by .009 before fitting the head.
         span = .383 if actor == 'xiaomin' else .392
         self.head_scale = np.array([.94*face, 1., .96])/(span*self.heads)
@@ -51,7 +52,7 @@ class TallShape:
         breadth, projection = {
             'hayama': (1.03, 1.0), 'xiaohei': (1.12, .91), 'damin': (1.04, .94),
             'xiaomin': (.85, .92), 'mswei': (.84, .84), 'abao': (.88, .87),
-            'zhengwei': (1.02, .98),
+            'zhengwei': (1.02, .98), 'xiaomi': (.82, .84),
         }.get(self.actor, (.82, .65))
         profile = np.array([
             # y, half width, tip depth, wing depth
@@ -111,6 +112,9 @@ class TallShape:
         if not self.fitted or isinstance(skin, str):
             return points, faces, skin, {}
         jacket = ('Blazer','Lapels','Blouse','Placket','WorkwearSeam','Collar','CollarLine')
+        if self.actor == 'xiaomi':
+            jacket = ('Hoodie','Hood','HoodRib','Drawstrings','Eyelets','Aglets',
+                      'ZipTape','ZipTeeth','HoodStitches','BlackTop','Pockets')
         workwear = ('WorkwearCanvas','WorkwearPleatShade','WorkwearPleatLight','WorkwearCotton',
                     'WorkwearRib','WorkwearStitch','WorkwearFold','WorkwearInk','WorkwearSnap')
         if name not in (workwear if self.actor == 'abao' else jacket):
@@ -163,6 +167,9 @@ class TallShape:
         front = ease((z-.004)/.036)*ease((.095-abs(x))/.042)
         drape = 1-.22*np.exp(-(x/.022)**2)
         depth = .042 if self.actor == 'abao' else .033
+        if self.actor == 'xiaomi' and name != 'BlackTop':
+            # Let the roomy fleece fall past the chest instead of tracing it.
+            depth = .017
         z += depth*profile*front*drape*trunk
         if name == 'Placket':
             # Keep the fine button rims proud of the shirt and tuck the base into the belt.
@@ -256,7 +263,7 @@ class TallShape:
             spread = np.interp(abs(x), [0,.016,.058,.14], [0,.011,.003,0])
             points = np.stack((x+np.sign(x)*spread*rim, y+lift, z+.009*rim), axis=-1)
         if head_only or name.startswith('Spikes') or name in (
-                'SideBraid', 'BobLocks', 'BobEnds', 'SilverFringe', 'SilverWaves'):
+                'SideBraid', 'BobLocks', 'BobEnds', 'SilverFringe', 'SilverWaves', 'Ponytail'):
             return self.head(points)
         x,y,z = points.T
         p = self._torso(x,y,z)

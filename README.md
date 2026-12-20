@@ -32,6 +32,10 @@ http://127.0.0.1:8765/
 
 ### 四格角色工房
 
+小咪的[Q 版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi)和[六頭身版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi&style=tall)都戴著順著頭型的貓耳髮箍，搭配寬鬆落肩外套。高馬尾和腰間小熊會隨動作搖擺。兩版都以正偉的 170 公分為基準，場景身高為 159/170。工房選「動作」→「拿平板」可預覽左手持平板，切回「站立」即卸下。平板只在工房顯示，下載的 VRM 和試鏡都保留空手。
+
+[實際模型對照圖](docs/xiaomi/vrm-preview.png) · [角色設定](docs/xiaomi/avatar_prompt.md) · [Q 版 VRM](models/xiaomi.vrm) · [六頭身 VRM](models/xiaomi-tall.vrm)
+
 準線吉祥物「菲特 FIT」在同一個角色選單下有兩套獨立 VRM。點上方的「白色連身服」或「深藍制服」切換。右上「下載 VRM」會下載目前這一套。可旋轉、切換表情、揮手及暫停，選左右手握柄後可用「握柄特寫」檢查握力。
 
 - [白色連身服工房](http://127.0.0.1:8765/comic_studio.html?actor=feite&outfit=white) · [VRM](models/feite-white.vrm) · [正式四視圖與提示詞](docs/feite/avatar_prompt.md)
@@ -40,9 +44,9 @@ http://127.0.0.1:8765/
 
 開啟[角色工房](http://127.0.0.1:8765/comic_studio.html)，調整造型後按「儲存並試鏡」。[羽山試鏡台](http://127.0.0.1:8765/audition.html?actor=hayama) 會載入同一瀏覽器、同一網站來源最後儲存的造型，播放站立、跑步、停下。未指定角色的[一般試鏡台](http://127.0.0.1:8765/audition.html) 仍使用角色池。
 
-頁首可切換九位角色，預設仍為羽山。每位角色各自儲存造型，切換時會保留臉部特寫或回到全身。小黑和正偉可換帽色，其餘角色可調髮色。共用眼眉、五母音、待機、手型和跑步試鏡。新樣角以[原彩稿與建模包](docs/art/comic-cast-v1/README.md)為準，沿用羽山的骨骼階層和表情底模。Q 版的魏小姐與阿寶分別為 2.65、2.68 頭身。二世和二世之一等高，鞋底至頭皮均為羽山的 81%，採 2.45 頭身，胯高與膝高分別為各自身高的 30% 和 14%。阿寶的側辮由頭和胸部共同帶動。正偉的設定為 170 公分、74 公斤，採 2.70 頭身，和羽山使用相同的場景身高基準。相機可在工房切換站立手持、掛胸或卸下。選「站立手持」搭配自然手型時會握住相機。Q 版和[七頭身正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei&style=tall)都可按「試拍」預覽雙手取景與按快門，播完回到站姿。試拍動作由工房播放，未寫入 VRM。切換其他動作、手型或跑步時改由斜背帶掛在胸前。卸下狀態會隨造型儲存，兩種比例各自獨立。
+頁首可切換十位人類角色和菲特 FIT，預設仍為羽山。每位角色各自儲存造型，切換時會保留臉部特寫或回到全身。小黑和正偉可換帽色，其餘角色可調髮色。共用眼眉、五母音、待機、手型和跑步試鏡。新樣角以[原彩稿與建模包](docs/art/comic-cast-v1/README.md)為準，沿用羽山的骨骼階層和表情底模。Q 版的魏小姐與阿寶分別為 2.65、2.68 頭身。二世和二世之一等高，鞋底至頭皮均為羽山的 81%，採 2.45 頭身，胯高與膝高分別為各自身高的 30% 和 14%。阿寶的側辮由頭和胸部共同帶動。正偉的設定為 170 公分、74 公斤，採 2.70 頭身，和羽山使用相同的場景身高基準。相機可在工房切換站立手持、掛胸或卸下。選「站立手持」搭配自然手型時會握住相機。Q 版和[七頭身正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei&style=tall)都可按「試拍」預覽雙手取景與按快門，播完回到站姿。試拍動作由工房播放，未寫入 VRM。切換其他動作、手型或跑步時改由斜背帶掛在胸前。卸下狀態會隨造型儲存，兩種比例各自獨立。
 
-頁首的「Q 版」和「長身版」可切換同一角色的兩套 VRM。預設仍為 Q 版。兩版各自儲存造型，進入試鏡或返回工房都會保留所選比例。長身版的羽山、小黑、小閔、大閔、阿寶和正偉為 7 頭身，魏小姐為 6 頭身，兩個孩子為 5.5 頭身。以鞋底至頭皮為身高、下巴至頭皮為頭高，不計髮尖或帽子。兩版保留原本的相對身高差。
+頁首的「Q 版」和「長身版」可切換同一角色的兩套 VRM。預設仍為 Q 版。兩版各自儲存造型，進入試鏡或返回工房都會保留所選比例。長身版的羽山、小黑、小閔、大閔、阿寶和正偉為 7 頭身，魏小姐和小咪為 6 頭身，兩個孩子為 5.5 頭身。以鞋底至頭皮為身高、下巴至頭皮為頭高，不計髮尖或帽子。兩版保留原本的相對身高差。
 
 開啟[長身版羽山的臉部特寫](http://127.0.0.1:8765/comic_studio.html?actor=hayama&style=tall&view=face)，拖曳旋轉可看鼻樑、鼻尖及鼻翼。從左上方換角可比較小閔和大閔的眼鏡，以及孩子較短的鼻樑。[長身版跑步試鏡](http://127.0.0.1:8765/audition.html?actor=hayama&style=tall) 會依腿長調整步速、接地時機及跟拍鏡位。
 
@@ -63,6 +67,7 @@ http://127.0.0.1:8765/
 | [二世](http://127.0.0.1:8765/comic_studio.html?actor=second) | 高低眉、藍綠拉鍊帽 T、橘色口袋與卡其反摺褲 | [二世試鏡](http://127.0.0.1:8765/audition.html?actor=second) |
 | [二世之一](http://127.0.0.1:8765/comic_studio.html?actor=second-one) | 圓眼上揚眉、金黃上衣、深紫插肩袖與深灰反摺褲 | [二世之一試鏡](http://127.0.0.1:8765/audition.html?actor=second-one) |
 | [正偉](http://127.0.0.1:8765/comic_studio.html?actor=zhengwei) | 綠色棒球帽、磚紅雙袋襯衫、橄欖直筒褲、米白球鞋與斜背相機 | [正偉試鏡](http://127.0.0.1:8765/audition.html?actor=zhengwei) |
+| [小咪](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi) | 棕色高馬尾、貓耳髮箍、眉框眼鏡、白色 3wa 外套和奶油色小熊 | [小咪試鏡](http://127.0.0.1:8765/audition.html?actor=xiaomi) |
 
 羽山母模 1.3 新增[臉部特寫](http://127.0.0.1:8765/comic_studio.html?view=face)。移動游標或輕觸角色，瞳孔和高光會跟著移動。「自動環顧」依序看向左右上下，「看前方」固定視線。挑眉左右以羽山本人為準，眉形、表情和五個母音可分開試。按「自然」讓眉毛跟著表情和台詞變化。
 
@@ -92,8 +97,9 @@ http://127.0.0.1:8765/
 .\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second
 .\conda_vm\server\env\python.exe scripts\hayama\build.py --actor second-one
 .\conda_vm\server\env\python.exe scripts\hayama\build.py --actor zhengwei
-# 另建九位長身版，輸出至 models/<角色識別碼>-tall.vrm
-foreach ($actor in @('hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one','zhengwei')) {
+.\conda_vm\server\env\python.exe scripts\hayama\build.py --actor xiaomi
+# 另建十位長身版，輸出至 models/<角色識別碼>-tall.vrm
+foreach ($actor in @('hayama','xiaohei','xiaomin','damin','mswei','abao','second','second-one','zhengwei','xiaomi')) {
     .\conda_vm\server\env\python.exe scripts\hayama\build.py --style tall --actor $actor
     if ($LASTEXITCODE) { throw $actor }
 }

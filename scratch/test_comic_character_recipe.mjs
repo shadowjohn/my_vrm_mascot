@@ -19,7 +19,7 @@ for (const [i,actor] of CAST.entries()) {
 }
 assert.equal(saved.size,CAST.length);
 assert.ok(saved.has('formi.comic-q-v1.hayama'));
-assert.deepEqual(TALL_CAST.map(actor=>actor.heads),[7,7,7,7,6,7,5.5,5.5,7]);
+assert.deepEqual(TALL_CAST.map(actor=>actor.heads),[7,7,7,7,6,7,5.5,5.5,7,6]);
 for (const [i,actor] of TALL_CAST.entries()) {
   const q=CAST[i];
   assert.equal(actor.id,q.id);
@@ -37,8 +37,17 @@ for (const [i,actor] of TALL_CAST.entries()) {
 assert.equal(saved.size,CAST.length+TALL_CAST.length);
 assert.deepEqual(CAST.slice(4).map(({id,name,height})=>[id,name,height]),[
   ['mswei','魏小姐',.99],['abao','阿寶',.98],['second','二世',.81],['second-one','二世之一',.81],
-  ['zhengwei','正偉',1],
+  ['zhengwei','正偉',1],['xiaomi','小咪',159/170],
 ]);
+const xiaomi = comicActor('?actor=xiaomi');
+assert.equal(xiaomi.modelFile,'xiaomi.vrm');
+assert.equal(xiaomi.defaults.hair,'#a9713f');
+assert.equal(xiaomi.defaults.jacket,'#f5f2ec');
+assert.equal(xiaomi.contactHeight,.05);
+assert.equal(readComicRecipe(xiaomi,store).height,110);
+assert.equal(readComicRecipe(comicActor('?actor=xiaomi&style=tall'),store).height,99);
+assert.equal(comicRecipe({tablet:true,camera:'hold'},xiaomi).tablet,undefined);
+assert.equal(comicRecipe({tablet:true,camera:'hold'},xiaomi).camera,undefined);
 const photographer = comicActor('?actor=zhengwei');
 const long = comicActor('?actor=zhengwei&style=tall');
 assert.equal(comicRecipe({camera:'off'}).camera,undefined);

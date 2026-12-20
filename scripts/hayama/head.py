@@ -227,7 +227,7 @@ def _eyes(add):
         _part(add, kind, color, base, targets=targets)
 
 
-def _mouth(add):
+def _mouth(add, neutral=None, *, samples=49):
     # 半寬、中心高、嘴角上揚、上下開度、弧度指數、露齒與舌頭比例、噘唇量。
     # 表情和母音分開，說話時眼眉可以保留原本的情緒。
     poses = {
@@ -240,10 +240,13 @@ def _mouth(add):
         'ee':           (58,696,  5,11,25,.66,.32, .32,  0),
         'oh':           (30,685,  0,27,32,.49,.055,.20,1.5),
     }
+    if neutral:
+        poses['mouthClosed'] = poses[None]
+        poses[None] = neutral
     colors = [('LowerLip', INK), ('Tongue', '#f69b83'), ('TongueShade', '#e67f69'),
               ('Mouth', '#562522'), ('TeethLine', INK), ('Teeth', '#fffaf3'),
               ('UpperLip', INK), ('LipBase', SKIN)]
-    t = np.sin(np.linspace(-1.54, 1.54, 49))[None,:]
+    t = np.sin(np.linspace(-1.54, 1.54, samples))[None,:]
 
     def make(state):
         width, center, lift, up, down, power, white, pink, pout = poses[state]

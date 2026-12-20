@@ -16,9 +16,9 @@ class Portrait:
     def __init__(self, actor):
         self.actor = actor
         self.wei = actor == 'mswei'
-        self.women = actor in ('mswei', 'abao')
+        self.women = actor in ('mswei', 'abao', 'xiaomi')
         self.child = actor in ('second', 'second-one')
-        self.eye = 77 if self.wei else 71 if actor == 'abao' else 72 if self.child else 67
+        self.eye = 77 if self.wei else 71 if actor in ('abao', 'xiaomi') else 72 if self.child else 67
 
     def face(self, points):
         # Retain each character's own contours at the hairline and around the
@@ -171,7 +171,7 @@ class Portrait:
 
     def color(self, name, initial):
         if name == 'Pupils':
-            return {'mswei':'#5e3634','abao':'#664435'}.get(self.actor, '#5b3931')
+            return {'mswei':'#5e3634','abao':'#664435','xiaomi':'#7c4a21'}.get(self.actor, '#5b3931')
         if self.women and name == 'CheekHatching':
             return '#ee876c'
         if name == 'LipBase':

@@ -88,15 +88,15 @@ def _progress(path):
     return length/length[-1]
 
 
-def _locks(add, name, color, guides, bindings, silver=False):
+def _locks(add, name, color, guides, bindings, silver=False, *, sides=24, steps=5):
     # Each guide selects an outward vector and a signed highlight position.
     # Measure along the curve so highlights keep their width through a bend.
     painted = any(flash for _,flash,_ in guides)
     charts = 3 if painted else 1
     pieces, uv, weights = [], [], []
-    angle = _angle(24)
+    angle = _angle(sides)
     for (outward,flash,rows), binding in zip(guides,bindings,strict=True):
-        curve = _curve(rows, steps=5)
+        curve = _curve(rows, steps=steps)
         path = curve[:,:3]
         side, normal = _frame(path,outward)
         width = side*curve[:,3,None]

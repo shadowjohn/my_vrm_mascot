@@ -1,5 +1,14 @@
 # My VRM Mascot — 開發歷程
 
+## 2026-12-20
+
+### 四格角色工房第十位「小咪」
+
+- 合併 `xiaomi-avatar` 的角色設定 `fdf68e6`。分支未附設定圖，依文字與色票新建 [Q 版與六頭身版](docs/xiaomi/vrm-preview.png)。兩版採 159/170 場景身高，`python scripts/hayama/build.py --actor xiaomi` 重建 Q 版，加 `--style tall` 重建長身版。
+- 黑髮箍貼著頭部弧線，兩端有固定扣、白內耳和銀色貓掌鏈。白外套加寬肩袖與下襬，袖口收褶，左臂繡有 3wa 字樣。馬尾、小熊分別由彈性骨帶動，左腿加碰撞體。長身版保留呼吸與抬臂衣料變形。
+- `comic_studio.html?actor=xiaomi` 可切換兩版，預設開口笑，支援笑眼、驚訝、眨眼與五母音。「拿平板」只在工房掛上道具，未寫入 VRM 或存檔。`audition.html?actor=xiaomi&style=tall` 可直接試跑長身版。
+- 31 個 Python 測試、11 組 JS 測試通過，十位角色共 20 個模型重建後逐位元組一致。兩版 glTF Validator 均為 0 錯誤、0 警告，VRM 擴充另以 three-vrm 實載。Chrome 兩版均跑完 5 秒、3 公尺的試鏡，各取 301 幀檢查腿部和短褲頂點，未穿入小熊近似碰撞面。另測平板握姿、分版儲存及長身版 404 後切回 Q 版。這些檢查只涵蓋指定動作和取樣範圍。
+
 ## 2026-12-18
 
 ### 菲特 FIT 白色連身服 VRM 與工房雙造型

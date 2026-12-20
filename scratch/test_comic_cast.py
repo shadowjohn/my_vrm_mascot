@@ -19,6 +19,9 @@ SIGNATURES = {
     'second-one': {'BuzzCut', 'RaglanShirt', 'GrapeSleeves', 'CrewNeck', 'TrouserCuffs'},
     'zhengwei': {'CapCrown', 'CapVisor', 'CapStrap', 'WorkwearBreastPocket', 'WorkwearFlap',
                  'CameraBody', 'CameraGrip', 'CameraLens', 'CameraStrap'},
+    'xiaomi': {'Ponytail', 'Headband', 'CatClips', 'InnerEars', 'ClipStuds', 'PawChain',
+               'Browline', 'ClearRim', 'Lenses', 'BearPlush', 'BearClasp', 'Hoodie',
+               'HoodRib', 'SleeveCrease', 'Sleeve3wa', 'Shorts', 'ToeCaps'},
 }
 
 
@@ -39,7 +42,7 @@ class ComicCast(unittest.TestCase):
                 meshes = {m['name']:m for m in doc['meshes']}
                 self.assertFalse(parts.difference(meshes))
                 self.assertEqual('WrenchSteel' in meshes, actor == 'hayama')
-                self.assertEqual('VRMC_springBone' in doc['extensions'], actor == 'hayama')
+                self.assertEqual('VRMC_springBone' in doc['extensions'], actor in ('hayama','xiaomi'))
                 self.assertEqual(len(vrm['humanoid']['humanBones']), 51)
                 self.assertEqual(vrm['lookAt']['type'], 'expression')
                 faces = vrm['expressions']
@@ -80,7 +83,7 @@ class ComicCast(unittest.TestCase):
                         node = parents.get(node)
                     np.testing.assert_allclose(p, -matrices[i,3,:3], atol=1e-6)
 
-                if actor in ('mswei', 'abao', 'second', 'second-one', 'zhengwei'):
+                if actor in ('mswei', 'abao', 'second', 'second-one', 'zhengwei', 'xiaomi'):
                     row = self.cast[actor]
                     height = float(row['relative_height'])/100
                     def bounds(name, key):
@@ -100,6 +103,10 @@ class ComicCast(unittest.TestCase):
                         self.assertLess(bounds('ToolPouch','max')[0],0)
                     if actor == 'mswei':
                         self.assertGreater(bounds('TriangleClip','min')[0],0)
+                    if actor == 'xiaomi':
+                        self.assertAlmostEqual(height,159/170)
+                        self.assertGreater(bounds('Sleeve3wa','min')[0],0)
+                        self.assertGreater(bounds('CatClips','max')[1],1)
                     if actor == 'second-one':
                         self.assertNotIn('Hoodie', meshes)
 

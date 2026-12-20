@@ -13,7 +13,7 @@ else:
 
 
 HEADS = {'hayama': 7, 'xiaohei': 7, 'xiaomin': 7, 'damin': 7,
-         'mswei': 6, 'abao': 7, 'second': 5.5, 'second-one': 5.5, 'zhengwei': 7}
+         'mswei': 6, 'abao': 7, 'second': 5.5, 'second-one': 5.5, 'zhengwei': 7, 'xiaomi': 6}
 
 
 class Export:
@@ -69,6 +69,47 @@ class ComicTall(unittest.TestCase):
                 self.assertTrue((model.array(attr['JOINTS_0'])[:,0] == spine).all())
                 self.assertTrue((model.array(attr['WEIGHTS_0'])[:,0] == 1).all())
 
+    def test_xiaomi(self):
+        for filename in ('xiaomi.vrm', 'xiaomi-tall.vrm'):
+            with self.subTest(filename=filename):
+                model = Export(ROOT/'models'/filename)
+                meshes = {m['name']:m for m in model.doc['meshes']}
+                nodes = model.doc['nodes']
+                self.assertIn('VRMC_springBone',model.doc['extensionsUsed'])
+                springs = model.doc['extensions']['VRMC_springBone']['springs']
+                chains = {s['name']:[j['node'] for j in s['joints']] for s in springs}
+                self.assertEqual(set(chains),{'HairPony','BearSwing'})
+                # A disconnected spring can exist without moving any vertices.
+                for part, parent, pivots in [('Ponytail','head',['HairPony','HairTip']),
+                                             ('BearPlush','hips',['BearSwing'])]:
+                    chain = chains[pivots[0]]
+                    self.assertEqual([nodes[n]['name'] for n in chain[:-1]],pivots)
+                    attrs = model.parts[part]
+                    idx, weights = (model.array(attrs[k]) for k in ('JOINTS_0','WEIGHTS_0'))
+                    active = {model.skin['joints'][i] for i in np.unique(idx[weights>0])}
+                    self.assertTrue(set(chain[:-1]).issubset(active),part)
+                    self.assertEqual([model.parents[n] for n in chain],[model.bones[parent],*chain[:-1]])
+                    self.assertGreater(np.linalg.norm(nodes[chain[-1]]['translation']),0)
+
+                self.assertGreater(model.array(model.parts['Sleeve3wa']['POSITION'])[:,0].min(),0)
+                self.check_texture(model,meshes['Sleeve3wa'],wide=True)
+                for part in ('Lenses','ClearRim'):
+                    mat = model.doc['materials'][meshes[part]['primitives'][0]['material']]
+                    self.assertEqual(mat['alphaMode'],'BLEND')
+                    self.assertTrue(0 < mat['pbrMetallicRoughness']['baseColorFactor'][3] < 1)
+                # The swinging clasp must clear the shorts during a high knee lift.
+                ext = model.doc['extensions']['VRMC_springBone']
+                bear = next(s for s in springs if s['name']=='BearSwing')
+                group = ext['colliderGroups'][bear['colliderGroups'][0]]
+                collider = ext['colliders'][group['colliders'][0]]
+                self.assertEqual(collider['node'],model.bones['leftUpperLeg'])
+                self.assertGreater(collider['shape']['capsule']['radius'],0)
+                self.assertGreater(bear['joints'][0]['hitRadius'],0)
+                self.assertEqual(model.vrm['expressions']['custom']['happyEyes']['overrideLookAt'],'blend')
+                self.check_expression(model,'preset','surprised')
+                for key in ('surprisedEyes','surprisedBrow','mouthSurprised','mouthClosed'):
+                    self.check_expression(model,'custom',key)
+
     def test_exports(self):
         with (ROOT/'docs/art/comic-cast-v1/proportions.csv').open(encoding='utf-8-sig') as table:
             cast = {row['id']: row for row in csv.DictReader(table)}
@@ -108,12 +149,17 @@ class ComicTall(unittest.TestCase):
         for actor in HEADS:
             model = Export(ROOT/'models'/(actor+'-tall.vrm'))
             custom = model.vrm['expressions']['custom']
-            if actor not in ('mswei','abao'):
+            if actor not in ('mswei','abao','xiaomi'):
                 self.assertFalse(keys.intersection(custom))
                 continue
-            expected = ({'Blazer','Blouse','Placket','Lapels','Collar','CollarLine','WorkwearSeam'}
-                        if actor=='mswei' else {'Workwear'+name for name in
-                        'Canvas PleatShade PleatLight Cotton Rib Stitch Fold Ink Snap'.split()})
+            if actor == 'xiaomi':
+                expected = {'Hoodie','Hood','HoodRib','Drawstrings','Eyelets','Aglets',
+                            'ZipTape','ZipTeeth','HoodStitches','BlackTop','Pockets'}
+            elif actor == 'mswei':
+                expected = {'Blazer','Blouse','Placket','Lapels','Collar','CollarLine','WorkwearSeam'}
+            else:
+                expected = {'Workwear'+name for name in
+                            'Canvas PleatShade PleatLight Cotton Rib Stitch Fold Ink Snap'.split()}
             trunk = [model.skin['joints'].index(model.bones[b]) for b in ('hips','spine','chest')]
             for key in keys:
                 parts = set()
@@ -134,7 +180,9 @@ class ComicTall(unittest.TestCase):
                     # The sleeves share materials with the torso, but are pinned.
                     joints = model.array(attrs['JOINTS_0'])
                     arm = (~np.isin(joints,trunk) & (model.array(attrs['WEIGHTS_0'])>0)).any(axis=1)
-                    self.assertFalse(delta[arm | (pos[:,2]<0) | (pos[:,1]<.55)].any())
+                    # Test the hem in the actor's bind space, including Xiaomi's shorter rig.
+                    hem = .55 * (159/170 if actor == 'xiaomi' else 1.)
+                    self.assertFalse(delta[arm | (pos[:,2]<0) | (pos[:,1]<hem)].any())
                     if key=='torsoReach':
                         self.assertFalse(delta[pos[:,0]>.023].any())
                     elif key=='torsoBreath':
@@ -143,7 +191,10 @@ class ComicTall(unittest.TestCase):
                         self.assertTrue((delta[:,1]>=0).all())
                     else:
                         self.assertTrue((delta[:,1]<=0).all())
-                self.assertEqual(parts,expected)
+                if actor == 'xiaomi':
+                    self.assertTrue({'Hoodie','BlackTop'} <= parts <= expected, (key,parts))
+                else:
+                    self.assertEqual(parts,expected)
 
     def test_jacket_details_follow_fitted_height(self):
         for actor, detail, joint in [('mswei','Waistband','spine'), ('mswei','Buckle','spine'),
@@ -162,6 +213,21 @@ class ComicTall(unittest.TestCase):
                 self.assertGreater(w.min(),.09)
                 self.assertGreater(np.ptp(w),.1)
 
+    def check_texture(self, model, mesh, wide=False):
+        prim = mesh['primitives'][0]
+        uv = model.array(prim['attributes']['TEXCOORD_0'])
+        self.assertEqual(len(uv),len(model.array(prim['attributes']['POSITION'])))
+        self.assertTrue(((uv>=0)&(uv<=1)).all(),mesh['name'])
+        if wide:
+            self.assertTrue((np.ptp(uv,axis=0) > .5).all(),mesh['name'])
+        mat = model.doc['materials'][prim['material']]
+        tex = mat['pbrMetallicRoughness']['baseColorTexture']
+        self.assertEqual(tex,mat['extensions']['VRMC_materials_mtoon']['shadeMultiplyTexture'])
+        image = model.doc['images'][model.doc['textures'][tex['index']]['source']]
+        start = model.start+model.doc['bufferViews'][image['bufferView']]['byteOffset']
+        self.assertEqual(model.raw[start:start+8],b'\x89PNG\r\n\x1a\n')
+        return mat
+
     def check_portrait(self, model, actor):
         # Compare the orbital wall to the brow and cheek on the actual face.
         # Exclude the detached eye meshes, nose and fringe from the measurement.
@@ -178,25 +244,15 @@ class ComicTall(unittest.TestCase):
 
         meshes = {m['name']:m for m in model.doc['meshes']}
         painted = ['Face','Pupils']
-        hair = {'mswei': ['BobLocks','BobEnds'],
+        hair = {'mswei': ['BobLocks','BobEnds'], 'xiaomi': ['Fringe','Ponytail'],
                 'abao': ['SilverFringe','SilverWaves','SideBraid']}.get(actor, [])
-        if actor in ('mswei','abao'):
+        if actor in ('mswei','abao','xiaomi'):
             painted.extend(['Sclera','LipBase'])
             self.assertIn('blink', meshes['LidCrease']['extras']['targetNames'])
         for name in painted+hair:
-            prim = meshes[name]['primitives'][0]
-            uv = model.array(prim['attributes']['TEXCOORD_0'])
-            self.assertEqual(len(uv),len(model.array(prim['attributes']['POSITION'])))
-            self.assertTrue(((uv>=0)&(uv<=1)).all(),name)
-            mat = model.doc['materials'][prim['material']]
+            mat = self.check_texture(model,meshes[name],wide=name in hair)
             if name in hair:
                 self.assertEqual(mat['extras']['hayamaTint'],'hair')
-                self.assertTrue((np.ptp(uv,axis=0) > .5).all(),name)
-            tex = mat['pbrMetallicRoughness']['baseColorTexture']
-            self.assertEqual(tex,mat['extensions']['VRMC_materials_mtoon']['shadeMultiplyTexture'])
-            image = model.doc['images'][model.doc['textures'][tex['index']]['source']]
-            start = model.start+model.doc['bufferViews'][image['bufferView']]['byteOffset']
-            self.assertEqual(model.raw[start:start+8],b'\x89PNG\r\n\x1a\n')
 
         # The inner edge of the lip roll should stay welded to the ink even
         # when the mouth is wide open or pursed.
@@ -208,16 +264,20 @@ class ComicTall(unittest.TestCase):
                 slot = mesh['extras']['targetNames'].index(key)
                 points = points+model.array(prim['targets'][slot]['POSITION'])
             return points
-        for key in [None,'mouthHappy','mouthFocused','aa','ih','ou','ee','oh']:
+        keys = [None,'mouthHappy','mouthFocused','aa','ih','ou','ee','oh']
+        if actor == 'xiaomi':
+            keys += ['mouthClosed','mouthSurprised']
+        for key in keys:
             lower = pose('LowerLip',key).reshape(5,-1,3)[0]
             upper = pose('UpperLip',key).reshape(5,-1,3)[-1]
             lip = pose('LipBase',key).reshape(8,-1,3)
             n = len(lower)
             self.assertTrue(np.array_equal(lip[0,:n],lower),key)
             self.assertTrue(np.array_equal(lip[0,lip.shape[1]//2:][:n],upper[::-1]),key)
-            if key is None:
+            # Xiaomi's rest mouth is an open smile. Compare her closed-lip pose here.
+            if key == ('mouthClosed' if actor == 'xiaomi' else None):
                 mid = lip[:,n//2,2]
-                if actor in ('mswei','abao'):
+                if actor in ('mswei','abao','xiaomi'):
                     # The comic smile has a shallow, narrow lip roll and a
                     # round jaw. Measure both in units of this actor's head.
                     self.assertTrue(.00025 < (mid.max()-mid[0])/height < .0005)
@@ -340,6 +400,8 @@ class ComicTall(unittest.TestCase):
                 self.assertEqual(model.parents[node], model.bones['head'])
         elif actor in ('mswei','abao'):
             self.check_hair(model,actor,active)
+        elif actor == 'xiaomi':
+            self.assertIn('VRMC_springBone',model.doc['extensions'])
         else:
             self.assertNotIn('VRMC_springBone',model.doc['extensions'])
 
@@ -412,13 +474,16 @@ class ComicTall(unittest.TestCase):
                        'mouthFocused browLeft browRight browFurrow browSurprise'),
         ):
             for key in keys.split():
-                binds = model.vrm['expressions'][group][key]['morphTargetBinds']
-                self.assertTrue(binds, key)
-                for bind in binds:
-                    mesh = model.doc['meshes'][model.doc['nodes'][bind['node']]['mesh']]
-                    target = mesh['primitives'][0]['targets'][bind['index']]
-                    delta = model.array(target['POSITION'])
-                    self.assertTrue(np.isfinite(delta).all() and delta.any(), key)
+                self.check_expression(model,group,key)
+
+    def check_expression(self, model, group, key):
+        binds = model.vrm['expressions'][group][key]['morphTargetBinds']
+        self.assertTrue(binds, key)
+        for bind in binds:
+            mesh = model.doc['meshes'][model.doc['nodes'][bind['node']]['mesh']]
+            target = mesh['primitives'][0]['targets'][bind['index']]
+            delta = model.array(target['POSITION'])
+            self.assertTrue(np.isfinite(delta).all() and delta.any(), key)
 
 
 if __name__ == '__main__':

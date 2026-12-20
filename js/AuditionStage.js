@@ -225,7 +225,7 @@ async function load() {
     vrm.update(delta);
     if (ground) ground(f.weight);
   }
-  const torso = tall && vrm.springBoneManager?.joints.size && ['mswei','abao'].includes(comic.id)
+  const torso = tall && vrm.springBoneManager?.joints.size && ['mswei','abao','xiaomi'].includes(comic.id)
     ? createRunTorso(vrm,height) : null;
   const hair = comic && vrm.springBoneManager?.joints.size ? bakeHayamaHair(vrm.springBoneManager, time => {
     poseAt(sampleAudition(time,DISTANCE), 0);

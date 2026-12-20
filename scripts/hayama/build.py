@@ -26,6 +26,7 @@ CAST = {
     'second': ('二世', .81, .81, 1.02),
     'second-one': ('二世之一', .81, .81, 1.02),
     'zhengwei': ('正偉', 1., .85, .95),
+    'xiaomi': ('小咪', 159/170, .79, .93),
 }
 
 # Scalp height in heads, crotch and knee landmarks from the comic model sheets.
@@ -35,6 +36,7 @@ PROPORTIONS = {
     'mswei': (2.65, .33, .16),
     'abao': (2.68, .33, .16),
     'zhengwei': (2.70, .33, .16),
+    'xiaomi': (2.62, .33, .16),
     **{actor: (2.45, .30, .14) for actor in BOYS},
 }
 
@@ -111,6 +113,9 @@ class Avatar:
         if actor == 'hayama':
             springs = [('head', [(name, pivot, stiffness, drag)], tip)
                        for name, (pivot, tip, stiffness, drag) in HAIR_SPRINGS.items()]
+        if actor == 'xiaomi':
+            from xiaomi import springs as xiaomi_springs
+            springs = xiaomi_springs(tall)
         self.data = bytearray()
         self.binds = {}
         self.joints = {}
@@ -128,15 +133,19 @@ class Avatar:
         positions = {}
         humanoid = [(name, parent, self.tall.joint(name,pos) if tall else self.fit(pos))
                     for name, parent, pos in skeleton()]
-        def hair_point(point):
+        def spring_point(point, root):
             xyz = np.asarray(point)/1000
-            return self.tall.head(xyz) if tall else xyz
-        hair = []
-        for parent, chain, _ in springs:
+            if root == 'hips':
+                # Keep the charm pivot on the hip seam when the torso is lengthened.
+                return self.tall.joint(root, xyz) if tall else self.fit(xyz)
+            return self.tall.head(xyz) if tall else self.fit(xyz, head_only=True)
+        secondary = []
+        for root, chain, _ in springs:
+            parent = root
             for name, pivot, _, _ in chain:
-                hair.append((name, parent, hair_point(pivot)))
+                secondary.append((name, parent, spring_point(pivot, root)))
                 parent = name
-        for name, parent, xyz in humanoid + hair:
+        for name, parent, xyz in humanoid + secondary:
             number = len(self.joints)
             self.joints[name] = number
             positions[name] = np.array(xyz)
@@ -147,14 +156,18 @@ class Avatar:
         self.human_bones = {name: {"node": self.joints[name]} for name, _, _ in humanoid}
         # Tail nodes define rest lengths. Only the parent pivots deform vertices.
         self.springs = []
-        for _, chain, tip in springs:
+        for root, chain, tip in springs:
             nodes = [{"node": self.joints[name], "stiffness": stiffness,
                       "dragForce": drag, "gravityPower": 0.}
                      for name, _, stiffness, drag in chain]
             name, pivot, _, _ = chain[-1]
             tail = len(self.doc["nodes"])
             self.doc["nodes"][self.joints[name]]["children"] = [tail]
-            delta = hair_point(tip)-hair_point(pivot) if tall else np.subtract(tip, pivot)/1000
+            # Rigid accessories already specify their local length at final scale.
+            if root == 'hips' or (not tall and actor == 'hayama'):
+                delta = np.subtract(tip, pivot)/1000
+            else:
+                delta = spring_point(tip, root)-spring_point(pivot, root)
             self.doc["nodes"].append({"name": name+"Tip", "translation": delta.tolist()})
             self.springs.append({"name": chain[0][0], "joints": [*nodes, {"node": tail}]})
         # glTF stores matrices column-major. Only translation differs in this bind pose.
@@ -213,7 +226,8 @@ class Avatar:
                 "WorkwearPalmCrease", "WorkwearPalmPad", "WorkwearNail", "WorkwearPleatLight", "WorkwearPleatShade",
                 "BuzzGrain", "RoundFrames", "HoodStitches", "Laces", "PantsPleatShade", "PantsPleatLight",
                 "BeanieRibs", "WorkwearStrap", "WorkwearBuckle", "WorkwearSeam",
-                "CapSeams", "CapStitches", "CameraStrap", "CameraPiping")
+                "CapSeams", "CapStitches", "CameraStrap", "CameraPiping", "ClearRim", "Lenses", "Browline",
+                "FrameGleam", "PawChain", "SleeveCrease", "Gather", "HeadbandEdge")
         if extent > (.065 if self.tall else .145) and np.max(rgb) > .026 and name not in fine:
             # A full-size outline folds back through the smaller palm when the wrist twists.
             width = .0017*self.body_scale[1] if self.actor in PROPORTIONS and name == 'WorkwearSkin' else .0027
@@ -226,6 +240,10 @@ class Avatar:
             "pbrMetallicRoughness": {"baseColorFactor": [*rgb.tolist(), 1],
                                      "metallicFactor": 0, "roughnessFactor": .9},
         }
+        if name in ('ClearRim', 'Lenses'):
+            material['alphaMode'] = 'BLEND'
+            material['pbrMetallicRoughness']['baseColorFactor'][3] = .56 if name == 'ClearRim' else .085
+            toon['transparentWithZWrite'] = False
         if tint:
             material["extras"] = {"hayamaTint": tint}
         self.doc["materials"].append(material)
@@ -280,6 +298,7 @@ class Avatar:
             skin = self.tall.skin(skin, v)
         elif self.actor != 'hayama':
             head_only = skin == 'head' if isinstance(skin, str) else all(row.get('head') == 1 for row in skin)
+            head_only = head_only or name == 'Ponytail'
             rest = self.fit(v, head_only)
             if morphs:
                 if self.actor in PROPORTIONS:
@@ -319,12 +338,12 @@ class Avatar:
 
     def serialize(self):
         expressions = {"preset": {}, "custom": {}}
-        presets = {"happy", "blink", "aa", "ih", "ou", "ee", "oh",
+        presets = {"happy", "surprised", "blink", "aa", "ih", "ou", "ee", "oh",
                    "lookLeft", "lookRight", "lookUp", "lookDown"}
         for name, binds in self.binds.items():
             group = "preset" if name in presets else "custom"
             exp = {"morphTargetBinds": binds}
-            if name in ("happy", "focused"):
+            if name in ("happy", "focused", "surprised"):
                 # Keep the original full expression available to other viewers.
                 # The studio can animate a vowel while retaining the eyes and brow.
                 for part, brow in (("Eyes", False), ("Brow", True)):
@@ -332,6 +351,10 @@ class Avatar:
                     expressions["custom"][name+part] = {"morphTargetBinds": subset}
                 exp["morphTargetBinds"] = binds + self.binds["mouth"+name.capitalize()]
                 exp["overrideMouth"] = "blend"
+            if name == "happy" and self.actor == "xiaomi":
+                expressions["custom"]["happyEyes"]["overrideLookAt"] = "blend"
+                exp["overrideLookAt"] = "blend"
+                exp["overrideBlink"] = "blend"
             if name == "focused":
                 exp["overrideBlink"] = "blend"
             if name == "blink":
@@ -361,6 +384,9 @@ class Avatar:
             self.doc["extensions"]["VRMC_springBone"] = {"specVersion": "1.0", "springs": self.springs}
             if self.actor == 'abao':
                 protect_braid(self.doc["extensions"]["VRMC_springBone"], self.joints['chest'])
+            if self.actor == 'xiaomi':
+                from xiaomi import protect_bear
+                protect_bear(self.doc["extensions"]["VRMC_springBone"], self.joints, self.tall)
         self.doc["buffers"] = [{"byteLength": len(self.data)}]
         header = json.dumps(self.doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
         header += b" " * (-len(header) % 4)
@@ -380,7 +406,7 @@ def build_actor(actor, tall=False):
     else:
         # Avatar validates the module name against the fixed cast above.
         build = importlib.import_module(actor).build_character
-        if actor in ('mswei', 'abao', 'zhengwei'):
+        if actor in ('mswei', 'abao', 'zhengwei', 'xiaomi'):
             build(avatar.add, tall=tall)
         else:
             build(avatar.add)

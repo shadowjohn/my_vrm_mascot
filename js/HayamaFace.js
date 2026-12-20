@@ -3,13 +3,14 @@ export const VOWELS = ['aa', 'ih', 'ou', 'ee', 'oh'];
 const brows = ['browLeft', 'browRight', 'browFurrow', 'browSurprise'];
 export const FACE_KEYS = ['happy', 'focused', 'blink', 'lookLeft', 'lookRight', 'lookUp', 'lookDown',
   'happyEyes', 'focusedEyes', 'happyBrow', 'focusedBrow', 'mouthHappy', 'mouthFocused', ...brows, ...VOWELS];
+export const XIAOMI_FACE_KEYS = [...FACE_KEYS,'surprised','surprisedEyes','surprisedBrow','mouthSurprised','mouthClosed'];
 
 const clamp = n => Number.isFinite(n) ? Math.max(0, Math.min(1,n)) : 0;
 const smooth = n => { const t=clamp(n); return t*t*(3-2*t); };
 const pulse = (t, center, width) => smooth(1-Math.abs(t-center)/width);
 
 export function applyHayamaFace(vrm, {
-  happy=0, focused=0, blink=0, brow='auto', browWeight=1, x=0, y=0, mouth=null,
+  happy=0, focused=0, surprised=0, blink=0, brow='auto', browWeight=1, x=0, y=0, mouth=null,
 } = {}) {
   const set = (name, value) => vrm.expressionManager.setValue(name, value);
   blink = clamp(blink);
@@ -27,8 +28,19 @@ export function applyHayamaFace(vrm, {
 
   set('mouthHappy', mouth ? 0 : happy);
   set('mouthFocused', mouth ? 0 : focused);
+  if (vrm.expressionManager.getExpression?.('surprisedEyes')) {
+    const weight = Math.min(1-focused-happy, clamp(surprised));
+    set('surprisedEyes', weight*(1-blink));
+    set('surprisedBrow', weight*(1-lift));
+    set('mouthSurprised', mouth ? 0 : weight);
+  }
   const total = VOWELS.reduce((sum,key) => sum+clamp(mouth?.[key]), 0);
   for (const name of VOWELS) set(name, clamp(mouth?.[name])/Math.max(1,total));
+  // An open smile is the neutral pose on Xiaomi. During speech, the
+  // unvoiced part of a syllable should instead return the lips to rest.
+  if (vrm.expressionManager.getExpression?.('mouthClosed')) {
+    set('mouthClosed', mouth ? Math.max(0,1-total) : 0);
+  }
 
   // +X is the actor's left. The VRM blink already attenuates LookAt.
   if (!Number.isFinite(x) || !Number.isFinite(y)) x = y = 0;

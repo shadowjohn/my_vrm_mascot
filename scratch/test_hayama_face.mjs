@@ -52,6 +52,34 @@ for (const brow of brows) {
   assert.equal(shut.mouthHappy+shut.mouthFocused,0);
 }
 assert.deepEqual(face({}),neutral);
+// Only rigs with the extra eye, brow and mouth layers support surprise.
+assert.deepEqual(face({surprised:1}),neutral);
+const extra = ['surprisedEyes','surprisedBrow','mouthSurprised'];
+const mix = {};
+const xiaomi = {lookAt:{}, expressionManager:{
+  getExpression:name => extra.includes(name) || name === 'mouthClosed',
+  setValue:(name,value) => {mix[name] = value;},
+}};
+applyHayamaFace(xiaomi,{surprised:1});
+assert.deepEqual(extra.map(key=>mix[key]),[1,1,1]);
+applyHayamaFace(xiaomi,{surprised:1, blink:.8, brow:'browLeft', browWeight:.6, mouth:{ih:1}});
+near(mix.surprisedEyes,.2);
+near(mix.surprisedBrow,.4);
+near(mix.browLeft,.6);
+near(mix.mouthSurprised,0);
+near(mix.ih,1);
+near(mix.mouthClosed,0);
+applyHayamaFace(xiaomi,{surprised:1,mouth:{}});
+near(mix.mouthClosed,1);
+near(mix.mouthSurprised,0);
+applyHayamaFace(xiaomi,{mouth:{aa:.2,ih:.3}});
+near(mix.mouthClosed,.5);
+applyHayamaFace(xiaomi,{mouth:{aa:.9,ih:.7}});
+near(mix.mouthClosed,0);
+applyHayamaFace(xiaomi,{happy:1});
+near(mix.mouthClosed,0);
+assert.deepEqual(extra.map(key=>mix[key]),[0,0,0]);
+near(mix.happyEyes,1);
 for (const [x,y,yaw,pitch] of [[3,0,30,0],[-2,0,-30,0],[0,5,0,-20],[0,-3,0,20],[3,4,18,-16]]) {
   const full = face({x,y}), focused = face({x,y,focused:1});
   near(full.yaw,yaw);

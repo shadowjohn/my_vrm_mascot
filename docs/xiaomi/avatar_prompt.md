@@ -1,7 +1,10 @@
 # 小咪（Xiaomi）Avatar Prompt
 
 九人眾「最佳第十人」小咪：可愛妹子，159 cm，全團最嬌小的成人。
-定位：出點子的人、3wa 夥伴、智力+1。設計圖見同目錄 `xiaomi-design-sheet.webp`（長身版＋Q 版設定圖）。
+定位：出點子的人、3wa 夥伴、智力+1。原設定圖 `xiaomi-design-sheet.webp` 未隨角色分支入庫。現有模型依下列文字與色票製作，另加寬外套，貓耳以順頭型的弧形髮箍固定。
+
+[實際模型對照圖](vrm-preview.png) · [Q 版 VRM](../../models/xiaomi.vrm) · [六頭身 VRM](../../models/xiaomi-tall.vrm)
+
 本檔提供 2D 與 3D 兩套可直接複製使用的產圖 prompt，中英各一份，以及 VRM 製作備註，給專業建模者接手正式版使用。
 
 > 註：小咪自製的試作 VRM（Blender 幾何拼裝）品質未達正式版標準，**不入庫**，僅作比例與錨點參考。正式版請依本檔規格重新建模。

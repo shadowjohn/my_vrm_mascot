@@ -37,4 +37,6 @@ conda_vm/*
 !/models/zhengwei-tall.vrm
 !/models/feite.vrm
 !/models/feite-white.vrm
+!/models/xiaomi.vrm
+!/models/xiaomi-tall.vrm
 sounds/

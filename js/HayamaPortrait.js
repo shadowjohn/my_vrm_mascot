@@ -263,6 +263,7 @@ export function setupPortrait(vrm, canvas, camera, select, redraw, headScale=1) 
       y:handView ? 0 : eyes.y + (automatic?.y ?? 0)*glance,
       mouth,
       happy:Number(expression === 'happy'), focused:Number(expression === 'focused'),
+      surprised:Number(expression === 'surprised'),
       blink:Math.max(Number(expression === 'blink'), line?.blink ?? 0, scan?.blink ?? movement?.blink ?? 0),
       brow:autoBrow ? automatic.brow : brow,
       browWeight:autoBrow ? automatic.browWeight : 1,

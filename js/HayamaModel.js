@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin } from '@pixiv/three-vrm';
 import { CAST, TALL_CAST, comicRecipe } from './ComicCharacterRecipe.js';
 import { hasHayamaFingers } from './HayamaHands.js';
-import { FACE_KEYS } from './HayamaFace.js';
+import { FACE_KEYS, XIAOMI_FACE_KEYS } from './HayamaFace.js';
 export { readHayamaRecipe, saveHayamaRecipe } from './ComicCharacterRecipe.js';
 
 const base = new WeakMap();
@@ -16,12 +16,13 @@ export async function loadComicModel(profile) {
   const { userData: { vrm } } = await loader.loadAsync(MODEL.href).catch(cause => {
     throw new Error('無法載入 models/'+file+'，請確認模型已建置', {cause});
   });
+  const expressions = profile.id === 'xiaomi' ? XIAOMI_FACE_KEYS : FACE_KEYS;
   if (!vrm?.humanoid || vrm.meta?.name !== profile.metaName || !hasHayamaFingers(vrm) || !vrm.lookAt ||
-      !FACE_KEYS.every(name => vrm.expressionManager?.getExpression(name))) {
+      !expressions.every(name => vrm.expressionManager?.getExpression(name))) {
     throw new Error(profile.name+'模型的骨架或表情不符，請重建 '+file);
   }
-  if (profile.id === 'hayama' && !vrm.springBoneManager?.joints.size) {
-    throw new Error('羽山缺少髮束彈性骨，請重建 '+file);
+  if (['hayama','xiaomi'].includes(profile.id) && !vrm.springBoneManager?.joints.size) {
+    throw new Error(profile.name+'缺少髮束彈性骨，請重建 '+file);
   }
   const spikes = [], dyes = [], camera = [];
   vrm.scene.traverse(mesh => {

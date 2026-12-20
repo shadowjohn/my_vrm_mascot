@@ -7,6 +7,7 @@ import { createStudioHair } from './HayamaHair.js';
 import { createStudioTorso } from './HayamaTorso.js';
 import { setupPortrait } from './HayamaPortrait.js';
 import { createCameraGrip, photoPose, photoDuration } from './ZhengweiCamera.js';
+import { createTabletGrip } from './XiaomiTablet.js';
 import { applyHayamaFace } from './HayamaFace.js';
 import {
   loadComicModel, applyComicRecipe, setHayamaRest,
@@ -15,6 +16,7 @@ import {
 const $ = id => document.getElementById(id);
 const angles = { front: 0, right: -Math.PI/2, threeQuarter: -Math.PI/4, back: Math.PI, face: 0, hand: .13 };
 const waveDuration = 2.2;
+const usesProp = pose => pose === 'photo' || pose === 'tablet';
 const query = new URLSearchParams(location.search);
 // Both FIT outfits use dedicated rigs outside the paired human recipes.
 const mascot = query.get('actor') === FEITE.id;
@@ -88,6 +90,7 @@ function prepareCast() {
   if (profile.id === 'damin') document.querySelector('label[for=spikes]').textContent = '髮頂高度';
   if (profile.id === 'xiaohei' || profile.id === 'zhengwei') $('hair-label').textContent = '帽色';
   $('camera-mode').closest('.row').hidden = !profile.defaults.camera;
+  $('tablet').hidden = $('surprised').hidden = profile.id !== 'xiaomi';
   if (profile.id !== 'hayama') $('jacket-label').textContent = '上衣';
 }
 
@@ -228,8 +231,10 @@ async function run() {
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   const vrm = await loadComicModel(profile);
   const holdCamera = profile.defaults.camera ? createCameraGrip(vrm, tall) : null;
-  const hair = tall && ['mswei','abao'].includes(profile.id) ? createStudioHair(vrm) : null;
-  const torso = hair && createStudioTorso(vrm);
+  const holdTablet = profile.id === 'xiaomi' ? createTabletGrip(vrm, tall, profile.height) : null;
+  const hair = profile.id === 'xiaomi' || (tall && ['mswei','abao'].includes(profile.id))
+    ? createStudioHair(vrm) : null;
+  const torso = tall && hair ? createStudioTorso(vrm) : null;
   const scene = new T.Scene();
   const floor = studioFloor();
   const key = new T.DirectionalLight(0xfff2e9, 1.65);
@@ -270,7 +275,9 @@ async function run() {
       select('poses', 'pose', pose);
     }
     const reach = poseCharacter(vrm, handView ? 'hand' : pose, seconds, hand, Boolean(hair));
-    const resting = portrait.draw(now, handView, pose === 'rest' && !handView);
+    const idle = (pose === 'rest' || pose === 'tablet') && !handView;
+    const resting = portrait.draw(now, handView, idle);
+    holdTablet?.(pose === 'tablet' && !handView && hand === 'auto');
     if (holdCamera) {
       const photo = pose === 'photo' ? photoPose(seconds) : null;
       const hold = recipe.camera === 'hold' && !handView && hand === 'auto' && pose === 'rest';
@@ -280,7 +287,7 @@ async function run() {
     if (hair) {
       let motion = null;
       if (!handView && !document.hidden) {
-        if (pose === 'rest') motion = resting.motion;
+        if (idle) motion = resting.motion;
         else if (pose === 'turn' || pose === 'wave') motion = pose;
       }
       torso?.(now, motion, resting.breath, reach);
@@ -337,7 +344,7 @@ async function run() {
     // The opposite arm shares the same skin mesh.
     camera.near = handView ? 3.7 : .1;
     camera.far = handView ? 4.3 : 12;
-    if (faceView || (handView && (pose === 'wave' || pose === 'photo'))) pose = 'rest';
+    if (faceView || (handView && (pose === 'wave' || usesProp(pose)))) pose = 'rest';
     select('poses', 'pose', handView ? null : pose);
     camera.zoom = 1;
     camera.position.set(Math.sin(yaw)*4, .43, Math.cos(yaw)*4).add(orbit.target);
@@ -360,9 +367,9 @@ async function run() {
   }
   for (const button of $('poses').querySelectorAll('button')) {
     button.onclick = () => {
-      if (handView || (faceView && button.dataset.pose === 'photo')) setView('front');
+      if (handView || (faceView && usesProp(button.dataset.pose))) setView('front');
       pose = button.dataset.pose;
-      if (pose === 'photo') {
+      if (usesProp(pose)) {
         hand = 'auto';
         select('hands','hand',hand);
       }
@@ -373,7 +380,7 @@ async function run() {
   }
   for (const button of $('hands').querySelectorAll('button')) {
     button.onclick = () => {
-      if (pose === 'photo') {
+      if (usesProp(pose)) {
         pose = 'rest';
         select('poses','pose',pose);
       }
