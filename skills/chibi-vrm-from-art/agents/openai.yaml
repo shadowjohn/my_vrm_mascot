@@ -1,0 +1,4 @@
+interface:
+  display_name: "Q 版角色製作 · 原畫到 VRM"
+  short_description: "從原畫、灰階展臂稿到可動 VRM，還原表情、手持道具與專屬站姿"
+  default_prompt: "請用 $chibi-vrm-from-art 依原設計圖製作 Q 版 VRM，從現有素材接續，還原角色招牌站姿並驗證互動預覽。"

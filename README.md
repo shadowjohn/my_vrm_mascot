@@ -30,6 +30,12 @@ python -m pip install -r requirements.txt
 http://127.0.0.1:8765/
 ```
 
+### 阿寶持圖版
+
+[阿寶與地圖 v8](docs/abao/README.md) 由灰階展臂稿製作，側辮、頭髮和外套有彈簧骨，雙手分別握著地圖和鉛筆。下載 [單檔預覽](docs/abao/Abao-Map-v8.html) 後直接開啟，可離線轉動、比對原稿並近看手勢和腰包。此演出版本與工房的空手角色分開保存。
+
+[製作技能](skills/chibi-vrm-from-art/SKILL.md) 收錄從設計圖到 VRM 與 VRMA 的做法。將 `skills/chibi-vrm-from-art` 整個資料夾放入 Codex 使用者的 `skills` 目錄，即可用 `$chibi-vrm-from-art` 指定這套流程。
+
 ### 四格角色工房
 
 小咪的[3.1 頭身 Q 版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi)和[六頭身版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi&style=tall)都戴著順著頭型的貓耳髮箍，搭配寬鬆落肩外套。高馬尾和腰間小熊會隨動作搖擺。兩版都以正偉的 170 公分為基準，場景身高為 159/170。工房選「動作」→「拿平板」可預覽左手持平板，切回「站立」即卸下。平板只在工房顯示，下載的 VRM 和試鏡都保留空手。
