@@ -32,7 +32,7 @@ http://127.0.0.1:8765/
 
 ### 四格角色工房
 
-小咪的[Q 版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi)和[六頭身版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi&style=tall)都戴著順著頭型的貓耳髮箍，搭配寬鬆落肩外套。高馬尾和腰間小熊會隨動作搖擺。兩版都以正偉的 170 公分為基準，場景身高為 159/170。工房選「動作」→「拿平板」可預覽左手持平板，切回「站立」即卸下。平板只在工房顯示，下載的 VRM 和試鏡都保留空手。
+小咪的[3.1 頭身 Q 版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi)和[六頭身版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi&style=tall)都戴著順著頭型的貓耳髮箍，搭配寬鬆落肩外套。高馬尾和腰間小熊會隨動作搖擺。兩版都以正偉的 170 公分為基準，場景身高為 159/170。工房選「動作」→「拿平板」可預覽左手持平板，切回「站立」即卸下。平板只在工房顯示，下載的 VRM 和試鏡都保留空手。
 
 [實際模型對照圖](docs/xiaomi/vrm-preview.png) · [角色設定](docs/xiaomi/avatar_prompt.md) · [Q 版 VRM](models/xiaomi.vrm) · [六頭身 VRM](models/xiaomi-tall.vrm)
 

@@ -14,7 +14,7 @@ for (const id of ['hayama','xiaohei','xiaomin','damin','mswei','abao','second','
   const {height} = tall;
   const leg = (tall.heads===5.5 ? .456 : .492)*height;
   const q = comicGait(original,height);
-  assert.equal(q.speed,1.87*height);
+  assert.equal(q.speed,(id==='xiaomi' ? 2.03 : 1.87)*height);
   assert.equal(q.contact,original.contactHeight*height);
   const gait = comicGait(tall,height,leg);
   assert.ok(gait.speed>q.speed);

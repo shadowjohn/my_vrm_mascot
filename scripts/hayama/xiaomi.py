@@ -11,6 +11,38 @@ PONY = (0, 977, -158)
 BEAR_CENTER = np.array([39,-65,41])
 
 
+def fit_q(points, scale, proportions, head_only, part):
+    # Keep the scalp and soles at the cast height. Fit the entire head (clips,
+    # glasses and ponytail included) about the scalp so its profile stays round.
+    heads, crotch, knee = proportions
+    height = scale[1]
+    if head_only:
+        # The original chin is at .608 of the scalp height.
+        return (points-[0,1,0])*scale/(.392*heads) + [0,height,0]
+
+    x,y,z = np.moveaxis(points,-1,0)
+    chin = 1-1/heads
+    ax = abs(x)
+    # Preserve the trainer and ankle heights. The extra leg length belongs
+    # above the sock, with the same landmarks for the bones and garment seams.
+    levels = [0,.10,.16,.33,.608,1]
+    targets = [0,.10,knee,crotch,chin,1]
+    fitted = points*scale
+    fitted[...,1] = height*np.interp(y,levels,targets)
+    fitted[...,2] *= .80
+    # Armholes overlap the coat in bind space. Only the sleeves and hands
+    # follow the outstretched arm. Keep cloth folds around the new elbow axis.
+    sleeve = part in ('Sleeves','SleeveCrease','Sleeve3wa','Cuffs')
+    arm = sleeve | (ax > .29)
+    reach = np.interp(ax,[0,.212,.502,.616],[0,0,.27,.37])
+    shoulder = np.interp(.555,levels,targets)
+    girth = np.interp(ax,[.41,.51],[.79,.93])
+    fitted[...,0] = np.where(arm,np.sign(x)*(np.minimum(ax,.212)*scale[0]+height*reach),fitted[...,0])
+    fitted[...,1] = np.where(arm,height*(shoulder+(y-.555)*girth),fitted[...,1])
+    fitted[...,2] = np.where(arm,height*z*girth,fitted[...,2])
+    return fitted
+
+
 def bear_scale(tall):
     return .54 if tall else .91
 

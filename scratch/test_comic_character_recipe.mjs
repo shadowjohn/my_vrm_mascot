@@ -43,7 +43,7 @@ const xiaomi = comicActor('?actor=xiaomi');
 assert.equal(xiaomi.modelFile,'xiaomi.vrm');
 assert.equal(xiaomi.defaults.hair,'#a9713f');
 assert.equal(xiaomi.defaults.jacket,'#f5f2ec');
-assert.equal(xiaomi.contactHeight,.05);
+assert.equal(xiaomi.contactHeight,.07);
 assert.equal(readComicRecipe(xiaomi,store).height,110);
 assert.equal(readComicRecipe(comicActor('?actor=xiaomi&style=tall'),store).height,99);
 assert.equal(comicRecipe({tablet:true,camera:'hold'},xiaomi).tablet,undefined);

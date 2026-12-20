@@ -26,7 +26,7 @@ CAST = {
     'second': ('二世', .81, .81, 1.02),
     'second-one': ('二世之一', .81, .81, 1.02),
     'zhengwei': ('正偉', 1., .85, .95),
-    'xiaomi': ('小咪', 159/170, .79, .93),
+    'xiaomi': ('小咪', 159/170, .65, .93),
 }
 
 # Scalp height in heads, crotch and knee landmarks from the comic model sheets.
@@ -36,7 +36,7 @@ PROPORTIONS = {
     'mswei': (2.65, .33, .16),
     'abao': (2.68, .33, .16),
     'zhengwei': (2.70, .33, .16),
-    'xiaomi': (2.62, .33, .16),
+    'xiaomi': (3.10, .39, .20),
     **{actor: (2.45, .30, .14) for actor in BOYS},
 }
 
@@ -78,10 +78,13 @@ def linear(hex_color):
 
 
 class Avatar:
-    def fit(self, points, head_only=False):
+    def fit(self, points, head_only=False, part=None):
         """Use the same rest-space landmarks for joints, skin and expression targets."""
         scale = self.head_scale if head_only else self.body_scale
         points = np.asarray(points, dtype=float)
+        if self.actor == 'xiaomi':
+            from xiaomi import fit_q
+            return fit_q(points, scale, PROPORTIONS[self.actor], head_only, part)
         fitted = points*scale
         if self.actor not in PROPORTIONS:
             return fitted
@@ -299,10 +302,10 @@ class Avatar:
         elif self.actor != 'hayama':
             head_only = skin == 'head' if isinstance(skin, str) else all(row.get('head') == 1 for row in skin)
             head_only = head_only or name == 'Ponytail'
-            rest = self.fit(v, head_only)
+            rest = self.fit(v, head_only, name)
             if morphs:
                 if self.actor in PROPORTIONS:
-                    morphs = {key: self.fit(v+delta, head_only)-rest for key, delta in morphs.items()}
+                    morphs = {key: self.fit(v+delta, head_only, name)-rest for key, delta in morphs.items()}
                 else:
                     scale = self.head_scale if head_only else self.body_scale
                     morphs = {key: delta*scale for key, delta in morphs.items()}

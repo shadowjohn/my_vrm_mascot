@@ -19,7 +19,7 @@ export const CAST = Object.freeze([
   actor('second','二世',.81,'#493b36','#3f7070',.040),
   actor('second-one','二世之一',.81,'#493b36','#f5be47',.040),
   actor('zhengwei','正偉',1,'#415941','#a24935'),
-  actor('xiaomi','小咪',159/170,'#a9713f','#f5f2ec',.050),
+  actor('xiaomi','小咪',159/170,'#a9713f','#f5f2ec',.070),
 ]);
 export const TALL_CAST = Object.freeze(CAST.map(({id,name,height,defaults}) => {
   const heads = ['mswei','xiaomi'].includes(id) ? 6 : ['second','second-one'].includes(id) ? 5.5 : 7;

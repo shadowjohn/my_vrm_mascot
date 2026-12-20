@@ -105,6 +105,14 @@ class ComicCast(unittest.TestCase):
                         self.assertGreater(bounds('TriangleClip','min')[0],0)
                     if actor == 'xiaomi':
                         self.assertAlmostEqual(height,159/170)
+                        # Preserve a long visible leg below the shorts and keep
+                        # the dropped hoodie loose without widening the torso.
+                        leg = bounds('Turnups','min')[1]-bounds('Socks','max')[1]
+                        self.assertGreater(leg,.17)
+                        self.assertAlmostEqual(joint('leftFoot')[1],.055,places=5)
+                        self.assertAlmostEqual(bounds('WorkwearSole','min')[1],0,places=5)
+                        coat = bounds('Hoodie','max')[0]-bounds('Hoodie','min')[0]
+                        self.assertTrue(.33 < coat < .38)
                         self.assertGreater(bounds('Sleeve3wa','min')[0],0)
                         self.assertGreater(bounds('CatClips','max')[1],1)
                     if actor == 'second-one':

@@ -47,7 +47,8 @@ export async function loadComicModel(profile) {
 
 export function setHayamaRest(vrm) {
   vrm.humanoid.resetNormalizedPose();
-  const drop = base.get(vrm)?.profile.style === 'tall' ? 1.32 : 1.07;
+  const profile = base.get(vrm)?.profile;
+  const drop = profile?.style === 'tall' ? 1.32 : profile?.id === 'xiaomi' ? 1.18 : 1.07;
   for (const [side, sign] of [['left', 1], ['right', -1]]) {
     vrm.humanoid.getNormalizedBoneNode(side+'UpperArm').rotation.set(-.08, 0, -sign*drop);
     vrm.humanoid.getNormalizedBoneNode(side+'LowerArm').rotation.set(0, -sign*.1, 0, 'XYZ');

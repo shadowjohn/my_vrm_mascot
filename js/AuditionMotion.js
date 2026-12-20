@@ -7,7 +7,12 @@ export function auditionActor(query) {
 // A taller rig sweeps the foot farther in each frame of standardRun.
 // Use standing leg length in world units, including any saved height change.
 export function comicGait(profile, height, legHeight) {
-  if (profile.style !== 'tall') return {speed:1.87*height, contact:profile.contactHeight*height};
+  if (profile.style !== 'tall') {
+    // The longer-legged Xiaomi Q rig sweeps 2.03 scalp heights per second
+    // during sole contact in standardRun. Keep the other Q timings intact.
+    const speed = profile.id === 'xiaomi' ? 2.03 : 1.87;
+    return {speed:speed*height, contact:profile.contactHeight*height};
+  }
   // Across the eight tall rigs the planted sole sweeps back about 5.06 leg
   // lengths per clip second. End contact before the forward swing begins.
   return {speed:5.06*legHeight, contact:.166*legHeight};
