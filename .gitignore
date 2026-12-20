@@ -39,6 +39,12 @@ conda_vm/*
 !/models/feite-white.vrm
 !/models/xiaomi.vrm
 !/models/xiaomi-tall.vrm
+!/models/xiaomi-base.vrm
+!/models/xiaomi-idea.vrm
+!/models/xiaomi-dance.vrm
 !/models/abao-map-v8.vrm
+!/motions/poses/standing/xiaomi-idea.vrma
+!/motions/gestures/xiaomi-hello.vrma
+!/motions/dances/xiaomi-dance.vrma
 !/motions/poses/standing/abao-map-v8.vrma
 sounds/
