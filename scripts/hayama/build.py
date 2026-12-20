@@ -248,14 +248,19 @@ class Avatar:
         }
         if name in ('ClearRim', 'Lenses'):
             material['alphaMode'] = 'BLEND'
-            if self.actor == 'xiaomi' and not self.tall:
+            if self.actor == 'xiaomi':
                 material['pbrMetallicRoughness']['baseColorFactor'][3] = .30 if name == 'ClearRim' else .055
             else:
                 material['pbrMetallicRoughness']['baseColorFactor'][3] = .56 if name == 'ClearRim' else .085
             toon['transparentWithZWrite'] = False
-        if self.actor == 'xiaomi' and not self.tall:
-            from xiaomi import q_material
-            q_material(name, rgb, toon)
+        if self.actor == 'xiaomi':
+            from xiaomi import q_material, tall_material
+            if self.tall:
+                tall_material(name, rgb, toon, self.tall.height)
+            else:
+                q_material(name, rgb, toon)
+        elif self.tall and self.actor in ('mswei', 'abao'):
+            _women_material(self.actor, name, rgb, toon, self.tall.height)
         if tint:
             material["extras"] = {"hayamaTint": tint}
         self.doc["materials"].append(material)
@@ -295,13 +300,29 @@ class Avatar:
         elif self.tall:
             if name in ('Nose','NoseLine'):
                 v, f = self.tall.nose(name)
-                if name == 'NoseLine':
+                if name == 'NoseLine' and self.actor != 'xiaomi':
                     color = '#804431'
             v, f, morphs = self.tall.portrait.fit(name, v, f, morphs)
             if name == 'UpperLids' and self.tall.portrait.women:
                 self.add(*self.tall.portrait.crease(v,morphs))
-            color = self.tall.portrait.color(name, color)
-            if pigment is None:
+            if not (self.actor == 'xiaomi' and name in (
+                    'Pupils', 'NoseLine', 'CheekHatching', 'UpperLip', 'LowerLip',
+                    'Face', 'Auricles', 'Nose')) and not (
+                    self.tall and self.actor in ('mswei', 'abao') and name in (
+                    'Pupils', 'NoseLine', 'CheekHatching', 'UpperLip', 'LowerLip',
+                    'Face', 'Auricles', 'Nose', 'Brows', 'UpperLids', 'LipBase')):
+                color = self.tall.portrait.color(name, color)
+            if self.actor == 'xiaomi' and name == 'Face':
+                from xiaomi import _paint_q_face
+                pigment = _paint_q_face(v, tall=True)
+            elif self.actor in ('mswei', 'abao') and name == 'Face':
+                pigment = _paint_woman_face(v, self.actor)
+            elif self.actor in ('mswei', 'abao') and name == 'Pupils':
+                pigment = _paint_woman_iris(self.actor)
+            elif self.actor in ('mswei', 'abao') and name == 'Sclera':
+                from xiaomi import _paint_q_sclera
+                pigment = _paint_q_sclera()
+            elif pigment is None:
                 pigment = self.tall.portrait.paint(name, v)
             if morphs:
                 morphs = {key: delta*self.tall.head_scale*self.tall.height for key, delta in morphs.items()}
@@ -411,6 +432,130 @@ class Avatar:
         self.data.extend(b"\0" * (-len(self.data) % 4))
         return (struct.pack("<4sIII4s", b"glTF", 2, 28+len(header)+len(self.data), len(header), b"JSON")
                 + header + struct.pack("<I4s", len(self.data), b"BIN\0") + self.data)
+
+
+def _women_material(actor, name, rgb, toon, height):
+    """Warm figure-like MToon shading and finer scaled outlines for tall Ms. Wei and Abao."""
+    def lin(h):
+        srgb = np.array(list(bytes.fromhex(h.lstrip('#'))))/255
+        return np.where(srgb <= .04045, srgb/12.92, ((srgb+.055)/1.055)**2.4)
+    skip = {
+        'Nose', 'NoseLine', 'Sclera', 'Pupils', 'EyeGlints', 'UpperLids',
+        'LidCrease', 'LidBase', 'Brows', 'CheekHatching', 'Mouth', 'Teeth',
+        'TeethLine', 'Tongue', 'TongueShade', 'UpperLip', 'LowerLip', 'LipBase',
+        'WorkwearPalmCrease', 'WorkwearPalmPad', 'WorkwearNail',
+        'WorkwearStitch', 'WorkwearCrease', 'CollarLine', 'Placket',
+        'StudGleam', 'PouchRivet', 'FlapPiping',
+    }
+    skin = {'Face', 'Auricles', 'Concha', 'EarFolds', 'WorkwearSkin'}
+    hair = {'BobCut', 'BobLocks', 'BobEnds', 'SilverCrown', 'SilverFringe',
+            'SilverWaves', 'GatheredHair', 'SideBraid', 'BraidTail'}
+    light_cloth = {'Blouse', 'Collar', 'WorkwearCotton'}
+    if name in skin:
+        toon.update(shadeColorFactor=(rgb*[.90, .69, .64]).tolist(),
+                    shadingShiftFactor=-.26, shadingToonyFactor=.52)
+    elif name in hair:
+        mul = [.80, .77, .82] if actor == 'abao' else [.76, .55, .60]
+        toon.update(shadeColorFactor=(rgb*mul).tolist(),
+                    shadingShiftFactor=-.20, shadingToonyFactor=.58)
+    elif name in light_cloth:
+        toon.update(shadeColorFactor=(rgb*[.85, .83, .87]).tolist(),
+                    shadingShiftFactor=-.22, shadingToonyFactor=.56)
+    elif name in ('Pupils', 'Sclera', 'EyeGlints'):
+        toon.update(shadeColorFactor=rgb.tolist(),
+                    shadingShiftFactor=-.45, shadingToonyFactor=.40, giEqualizationFactor=.85)
+    if name in skip:
+        for k in ('outlineWidthMode', 'outlineWidthFactor', 'outlineColorFactor', 'outlineLightingMixFactor'):
+            toon.pop(k, None)
+        return
+    if name == 'WorkwearSkin':
+        w, c = .00070, '#78453b'
+    elif name == 'Face':
+        w, c = .00090, '#864e41'
+    elif name == 'Auricles':
+        w, c = .00100, '#6e3d33'
+    elif name in hair:
+        w, c = (.00086, '#46414d') if actor == 'abao' else (.00092, '#401b2a')
+    elif name in ('Hoops', 'GoldStuds', 'TriangleClip', 'Buckle', 'BeltBuckle'):
+        w, c = .00068, '#6e4c23'
+    elif name in light_cloth:
+        w, c = .00110, '#5a5056'
+    else:
+        w, c = .00108, '#231c28'
+    toon.update(outlineWidthMode='worldCoordinates',
+                outlineWidthFactor=round(w*.58*height, 6),
+                outlineColorFactor=lin(c).tolist(), outlineLightingMixFactor=0)
+
+
+def _paint_woman_face(points, actor):
+    from tall_face import _png
+    x, y, z = (points*1000).T
+    u = np.where(z > 0, .5 + x/400, .5 + np.sign(x)*.495)
+    uv = np.column_stack((u, (1004-y)/400))
+    vg, ug = np.mgrid[0:256, 0:256] + .5
+    px = np.abs(400*ug/256 - 200)
+    py = 1004 - 400*vg/256
+    bx = 100 if actor == 'mswei' else 99
+    blush = np.exp(-((px-bx)/42)**2 - ((py-734)/23)**2)
+    core = np.exp(-((px-(bx-2))/22)**2 - ((py-733)/12)**2)
+    under_eye = np.exp(-((px-74)/44)**2 - ((py-758)/10)**2)
+    orbit = np.exp(-((px-74)/49)**2 - ((py-814)/20)**2)
+    nose = np.exp(-(px/14)**2 - ((py-744)/9)**2)
+    hairline = np.clip((py-892)/86, 0, 1)**1.35
+    chin = np.exp(-(px/34)**2 - ((py-640)/18)**2)
+    strength = .82 if actor == 'mswei' else .76
+    shade = np.ones((256, 256, 3))
+    shade -= strength*(blush[..., None]*[.01, .26, .21] + core[..., None]*[.0, .11, .09])
+    shade -= under_eye[..., None]*[.01, .06, .05]
+    shade -= orbit[..., None]*[.04, .10, .09]
+    shade -= nose[..., None]*[.02, .12, .11]
+    shade -= hairline[..., None]*[.06, .12, .13]
+    shade -= chin[..., None]*[.01, .06, .05]
+    return uv, _png(shade)
+
+
+def _paint_woman_iris(actor):
+    from tall_face import _png
+    t = np.linspace(0, 1, 9)[:, None]
+    gx = np.sin(np.linspace(-1.56, 1.56, 29))
+    gy = (1-2*t)*np.sqrt(1-gx*gx)
+    uv = np.vstack((
+        np.column_stack((np.tile(gx, len(t)), gy.ravel()))*.475+.5,
+        np.column_stack((np.tile(-gx, len(t)), gy.ravel()))*.475+.5,
+    ))
+    iy, ix = (np.mgrid[0:256, 0:256]+.5-128)/(256*.475)
+    r = np.sqrt(ix*ix + iy*iy)
+    theta = np.arctan2(iy, ix)
+    if actor == 'mswei':
+        outer, upper, mid, rim, glow = (
+            np.array([.026,.010,.016]), np.array([.042,.015,.024]),
+            np.array([.220,.068,.098]), np.array([.720,.260,.310]),
+            np.array([.980,.580,.540]))
+    else:
+        outer, upper, mid, rim, glow = (
+            np.array([.022,.018,.024]), np.array([.036,.028,.036]),
+            np.array([.170,.128,.138]), np.array([.580,.430,.300]),
+            np.array([.940,.810,.610]))
+    fibers = .5 + .5*np.sin(theta*26 + .6*np.sin(theta*5))
+    body = mid*(1-.24*fibers[..., None])
+    vert = np.clip((iy+.05)/.90, 0, 1)
+    body = upper*(1-vert[..., None]) + body*vert[..., None]
+    crescent = np.clip((iy-.14)/.60, 0, 1)**1.55 * np.clip((.90-r)*7, 0, 1)
+    inner_glow = np.exp(-((ix)/.50)**2 - ((iy-.56)/.23)**2)
+    iris = body*(1-crescent[..., None]) + rim*crescent[..., None]
+    iris = iris*(1-.58*inner_glow[..., None]) + glow*(.58*inner_glow[..., None])
+    ring = np.clip((r-.77)/.18, 0, 1)**1.3
+    col = iris*(1-ring[..., None]) + outer*ring[..., None]
+    pr = np.sqrt((ix/.39)**2 + ((iy+.03)/.47)**2)
+    pupil = np.clip((1.0-pr)*7, 0, 1)
+    col = col*(1-pupil[..., None]) + np.array([.014,.008,.012])*pupil[..., None]
+    lid = np.clip((-iy-.05)/.42, 0, 1)**1.25
+    col *= (1 - .52*lid[..., None])
+    c1 = np.clip((1 - np.sqrt(((ix+.31)/.22)**2 + ((iy+.33)/.20)**2))*8, 0, 1)
+    c2 = np.clip((1 - np.sqrt(((ix-.29)/.10)**2 + ((iy-.27)/.10)**2))*8, 0, 1)
+    c3 = np.clip((1 - np.sqrt(((ix-.15)/.15)**2 + ((iy-.55)/.05)**2))*6, 0, 1)*.50
+    col = col + (1-col)*np.clip(c1 + .90*c2 + c3, 0, 1)[..., None]
+    return uv, _png(col)
 
 
 def build_actor(actor, tall=False):

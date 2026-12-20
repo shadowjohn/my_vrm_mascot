@@ -12,7 +12,7 @@ GOLD = '#e6bc54'
 SKIN = '#ffdbb9'
 
 
-def _face(add):
+def _face(add, tall=False):
     ear_inset = 11
     # 把眼線、唇線與每個表情的終點一起重投影，側看時仍貼合臉部。
     def feature(name, color, vertices, faces, skin, morphs=None, tint=None):
@@ -30,7 +30,7 @@ def _face(add):
                     t = (u+1)/2
                     row = np.tile(np.repeat(np.linspace(0, 1, 9), 29), 2)
                     delta = y-(845+30*t+5*np.sin(np.pi*t)+row*(20+13*t))
-                    x = s*(78+49*u)
+                    x = s*((75 if tall else 78)+49*u)
                     y = 859 + 18*(1-u*u) + 4*u + 3*s + .75*delta
                     y += (row-.5)*(1.8+7*(1-u*u))
                 elif name in ('Sclera', 'LidBase', 'UpperLids', 'Pupils', 'EyeGlints'):
@@ -48,17 +48,23 @@ def _face(add):
                         elif state == 'blink':
                             y = 781+7*u*u+(2*row-1)*.3
                         else:
-                            low = 785-29*np.maximum(0, 1-u*u)**.39
+                            low = 785-(31 if tall else 29)*np.maximum(0, 1-u*u)**.39
                             y = low+(high-low)*row
                         if name == 'LidBase':
                             y += (2*row-1)*4
                     elif state == 'blink':
                         y = 781+7*u*u+(y-777-9*u*u)
                     else:
-                        y = 783+(y-786.5)*.81
+                        if tall:
+                            cx = 64
+                            u = (abs(x)-cx)*.038 + (cx-67)*.030
+                            y = 784+(y-786.5)*.94
+                        else:
+                            y = 783+(y-786.5)*.81
                         if state == 'lookUp':
                             y = 789+(y-795)*.91
-                    x = s*(77+(40 if name == 'LidBase' else 38)*u)
+                    ex = 74 if tall else 77
+                    x = s*(ex+(40 if name == 'LidBase' else 38)*u)
                     y += 2.4*u
                 elif name == 'CheekHatching':
                     y -= 12
@@ -66,8 +72,15 @@ def _face(add):
                     x *= .90
                     y += 4+.10*x
                 z = head._front(x, y, depth)[:, 2]
-            chin = np.clip((743-y)/135, 0, 1)**1.6
-            x *= 1-.22*chin
+            if tall:
+                t_oval = np.clip((764-y)/156, 0, 1)
+                x *= 1 - .36*(t_oval**1.65)
+                if name not in ('Auricles', 'Concha', 'EarFolds'):
+                    front = np.clip((z+60)/150, 0, 1)
+                    z = z - 4.5*(t_oval**2)*front
+            else:
+                chin = np.clip((743-y)/135, 0, 1)**1.6
+                x *= 1-.22*chin
             if name in ('Auricles', 'Concha', 'EarFolds'):
                 x -= np.sign(x)*ear_inset
             else:
@@ -76,7 +89,17 @@ def _face(add):
 
         rest = sculpt(vertices)
         targets = {key: sculpt(vertices+delta, key)-rest for key, delta in (morphs or {}).items()}
-        add(name, SKIN if color == head.SKIN else color, rest, faces, skin, morphs=targets or None)
+        if tall:
+            color = {
+                'Face': '#ffdfbe', 'Auricles': '#ffdfbe', 'Nose': '#ffdfbe',
+                'NoseLine': '#b87660', 'Brows': '#592836',
+                'Pupils': '#ffffff', 'Sclera': '#fffbf6', 'EyeGlints': '#fffef9',
+                'CheekHatching': '#f29ca8', 'UpperLids': '#2c151c',
+                'LipBase': '#f7b8a3',
+            }.get(name, color)
+        else:
+            color = SKIN if color == head.SKIN else color
+        add(name, color, rest, faces, skin, morphs=targets or None)
 
     face = head._surface(head._angle(96), head.PROFILE[0, :, None])
     head._part(feature, 'Face', head.SKIN, [head._grid(face, closed=True, caps=True)])
@@ -309,12 +332,19 @@ def _shoes(put):
 
 
 def build_character(add, tall=False):
-    _face(add)
+    _face(add, tall)
     _bob(add, tall)
     groups = {}
 
     def put(name,color,mesh,bind,tint=None):
         v,f = mesh
+        if tall and name in ('WorkwearSkin','WorkwearPalmCrease','WorkwearPalmPad','WorkwearNail'):
+            v = v.copy()
+            t = np.clip((np.abs(v[:,0])-.34)/.16, 0, 1)
+            v[:,1] = .555 + (v[:,1]-.555)*(1-.18*t)
+            v[:,2] *= 1-.14*t
+        if tall and color == SKIN:
+            color = '#ffdfbe'
         a,b,c = v[f].transpose(1,0,2)
         if 'Pleat' not in name and (a*np.cross(b,c)).sum()<0:
             f = f[:,::-1]

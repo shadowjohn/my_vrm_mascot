@@ -60,8 +60,8 @@ def fit_props(shape, name, points, p, faces, skin=None):
         if name in ('ToolPouch','PouchFlap','PouchClasp','PouchRivet','FlapPiping'):
             p[:] = shape._torso(-.184,.345,.134) + (points-[-.184,.335,.134])*.49
         elif name in ('UtilityBelt','BeltBuckle','BuckleInset','leftBeltLoop','rightBeltLoop'):
-            # Keep the top edge tucked under the cropped jacket.
-            p[:,1] = shape._torso(0,.37,0)[1] + (y-.37)*.85
+            # Keep the top edge tucked under the cropped jacket; sleeker belt matches 2D sheet.
+            p[:,1] = shape._torso(0,.37,0)[1] + (y-.37)*.62
             if name in ('BeltBuckle','BuckleInset'):
                 p[:,0] = x*.58
 

@@ -17,7 +17,7 @@ MEASUREMENTS = {
     'zhengwei':   (7,   .221, .474, .456, .490),
     'mswei':      (6,   .186, .399, .445, .424),
     'xiaomi':     (6,   .186, .399, .445, .424),
-    'abao':       (7,   .184, .381, .397, .412),
+    'abao':       (7,   .188, .422, .432, .456),
     'second':     (5.5, .195, .446, .455, .468),
     'second-one': (5.5, .195, .446, .455, .468),
 }
@@ -36,7 +36,9 @@ class TallShape:
         self.head_scale = np.array([.94*face, 1., .96])/(span*self.heads)
         self.chin = 1-1/self.heads
         self.shoulder = shoulders/2
-        self.arm_y = self.chin-.071
+        # Raise shoulders on the three fitted women to match each collar height cleanly.
+        neck_drop = {'xiaomi': .046, 'mswei': .053, 'abao': .059}.get(actor, .071)
+        self.arm_y = self.chin - neck_drop
         self.crotch = .432 if self.child else .467
         self.knee = .236 if self.child else .259
         self.hip_x = max(.046, self.leg*.111)
@@ -166,7 +168,7 @@ class TallShape:
         profile = ease(1-abs(h)/np.where(h>0, above, below))
         front = ease((z-.004)/.036)*ease((.095-abs(x))/.042)
         drape = 1-.22*np.exp(-(x/.022)**2)
-        depth = .042 if self.actor == 'abao' else .033
+        depth = .030 if self.actor == 'abao' else .033
         if self.actor == 'xiaomi' and name != 'BlackTop':
             # Let the roomy fleece fall past the chest instead of tracing it.
             depth = .017
@@ -304,7 +306,9 @@ class TallShape:
             p[pad,2] *= .88
         if name == 'WorkwearSkin':
             neck = (y>.5) & (abs(x)<.115)
-            p[neck,0] = x[neck]*(.31 if self.fitted else .345)
-            p[neck,2] = z[neck]*.34
+            nx = .265 if self.actor in ('mswei','abao') else (.31 if self.fitted else .345)
+            nz = .29 if self.actor in ('mswei','abao') else .34
+            p[neck,0] = x[neck]*nx
+            p[neck,2] = z[neck]*nz
         fit_props(self, name, points, p, faces, skin)
         return p*self.height

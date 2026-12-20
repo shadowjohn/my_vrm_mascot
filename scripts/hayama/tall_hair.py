@@ -48,30 +48,26 @@ def protect_braid(extension, chest):
 
 
 def _paint(silver, glints):
-    # 亮帶被幾束頭髮切斷。顏色烘在束面上，轉側面時不浮起，染髮也會一起變色。
+    # Silky strand depth and curved angel-ring sheen (cool silver-platinum or burgundy-rose).
     t, x = (np.mgrid[:192,:160]+.5)/np.array([192,160])[:,None,None]
     x = (x-.5)/.47
     t = (t-.025)/.95
-    ridge = x-.16*np.sin(5*t)
-    shade = .94+.13*np.exp(-((ridge+.28)/.36)**2)-.39*x**4
-    shade -= .21*np.clip((t-.59)/.36,0,1)+.18*np.exp(-((t-.06)/.13)**2)
-    # 一長一短的弧形筆觸從髮根淡出，強調偏分方向。
-    seam = np.exp(-((ridge-.58)/.034)**2)*np.clip((.53-t)*3,0,1)
-    seam += np.exp(-((ridge+.64)/.025)**2)*np.clip((t-.52)*2.4,0,1)
-    body = [.53,.50,.55] if silver else [.455,.37,.42]
-    base = shade[...,None]*body*(1-.72*seam[...,None])
+    strand = .09*np.sin(x*16 + .25*np.sin(t*6)) + .042*np.sin(x*36 + .8)
+    shade = .58 + strand - .22*x**4 - .17*np.clip((t-.66)/.34, 0, 1) - .18*np.exp(-((t-.05)/.13)**2)
+    tint_body = np.array([.95, .94, 1.00]) if silver else np.array([1.00, .82, .88])
+    base = np.clip(shade, .26, .80)[...,None]*tint_body
     if not glints:
         return _png(base)
-    arc = t-.4-.033*x-.058*x*x
+    arc = t - .37 - .052*x*x
     tiles = [base]
-    for sign in (1,-1):
-        u = x*sign+arc*2.7
-        glint = .14*np.exp(-(arc/.1)**2)*np.clip(1-u*u,0,1)
-        for a,b,h,k in [(-.85,-.27,.057,0),(-.32,.10,.041,.018),(.19,.46,.035,.006),(.54,.69,.024,.012)]:
-            w = (u-a)/(b-a)
-            mark = (w>0)&(w<1)&(abs(arc-k)<h*(1-.71*w**4))
-            glint += mark*(.68 if a<0 else .8)
-        tiles.append(base+(1-base)*glint[...,None])
+    cream = np.array([.98, .98, 1.00]) if silver else np.array([1.00, .86, .91])
+    for sign in (1, -1):
+        u = x*sign + arc*1.8
+        band = np.exp(-(arc/.074)**2)*np.clip(1-.88*u*u, 0, 1)
+        sheen = np.exp(-((arc-.008)/.028)**2)*(.58+.42*np.cos(u*8.5))*np.clip(1-.78*u*u, 0, 1)
+        lower = np.exp(-((t-.68)/.055)**2)*np.clip(1-x*x, 0, 1)*.18
+        glow = np.clip(.40*band + .56*sheen + lower, 0, .85)
+        tiles.append(base*(1-glow[...,None]) + cream*glow[...,None])
     return _png(np.hstack(tiles))
 
 
@@ -140,7 +136,7 @@ def bob_locks(add):
         (FRONT,0,[(42,960,100,6,6),(78,948,145,15,12),(110,901,160,18,12),
                   (144,865,143,14,13),(187,838,111,1,1)]),
     ]
-    _locks(add,'BobLocks','#a9596d',fringe,[
+    _locks(add,'BobLocks','#944156',fringe,[
         ('HairSweep',.49,.78), ('HairBangs',.32,.84), None, None])
 
     # 三段髮尾分別向內收、繞耳、向外掠過。最外束留出可見的負空間。
@@ -171,7 +167,7 @@ def bob_locks(add):
     ends.append((BACK,0,[(23,1011,-40,13,14),(9,962,-174,58,30),(-17,837,-240,71,36),
                          (-25,701,-245,73,33),(7,629,-211,42,26),(61,599,-164,1,1)]))
     bindings.append(('HairNape',.43,.95))
-    _locks(add,'BobEnds','#9a4b62',ends,bindings)
+    _locks(add,'BobEnds','#86364b',ends,bindings)
 
 
 def silver_fringe(add):
@@ -190,7 +186,7 @@ def silver_fringe(add):
         ((.5,0,1),0,[(172,874,69,5,6),(181,828,78,24,23),(181,802,72,18,17),
                      (166,771,74,1,1)]),
     ]
-    _locks(add,'SilverFringe','#e3d8d8',fringe,[
+    _locks(add,'SilverFringe','#d7d4de',fringe,[
         ('HairSweep',.55,.86), ('HairBangs',.33,.85), None, None, None],silver=True)
     sides = [
         (FRONT,.37,[(-10,994,47,12,21),(-101,975,84,39,38),(-168,923,105,45,39),
@@ -201,7 +197,7 @@ def silver_fringe(add):
         (FRONT,-.43,[(46,971,73,13,16),(104,974,97,35,35),(164,935,95,38,34),
                     (208,887,88,24,26),(237,872,76,13,15),(263,886,66,1,1)]),
     ]
-    _locks(add,'SilverWaves','#d4cbd0',sides,[
+    _locks(add,'SilverWaves','#c7c4cf',sides,[
         ('HairCurl',.49,1.), ('HairSweep',.36,.74), ('HairFlick',.38,.93)],silver=True)
 
 
@@ -233,5 +229,6 @@ def shoulder_braid(add):
         v = np.repeat(.5+.47*np.cos(4*phase),angle.size)
         uv.append(np.column_stack((u,v)))
     y,x = (np.mgrid[:64,:128]+.5)/np.array([64,128])[:,None,None]
-    light = 1-.43*(2*x-1)**2-.27*y
-    _painted_hair(add,'SideBraid','#b4a8af',pieces,uv,_png(light[...,None]*[1,.98,1]),weights*3)
+    strand = .055*np.sin(x*np.pi*22)
+    light = np.clip(.88 + strand - .38*(2*x-1)**2 - .22*y, .28, .96)
+    _painted_hair(add,'SideBraid','#bcb9c7',pieces,uv,_png(light[...,None]*[.96,.95,1]),weights*3)

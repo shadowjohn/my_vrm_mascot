@@ -65,8 +65,8 @@ def _jacket(put, line, tall):
             (.516,.164,.120),(.548,.164,.112),(.568,.148,.102),(.582,.118,.085),(.589,.095,.072)]
     put('BlackTop', rings([(0,y,0,w,d) for y,w,d in top_rows],
         n=16 if tall else 28,power=body._POWER), bind)
-    neck_rows = ([(0,.553,.051,.052,.053), (0,.575,.041,.065,.071),
-                  (0,.604,.014,.079,.083), (0,.669,0,.083,.084)] if tall else
+    neck_rows = ([(0,.553,.051,.048,.049), (0,.575,.041,.055,.058),
+                  (0,.604,.014,.062,.064), (0,.669,0,.064,.066)] if tall else
                  [(0,.548,.034,.041,.043), (0,.572,.024,.047,.050),
                   (0,.604,.010,.053,.056), (0,.669,0,.057,.059)])
     put('Skin', rings(neck_rows),
@@ -81,7 +81,7 @@ def _jacket(put, line, tall):
                 (.514,-.158,.168,.058), (.542,-.144,.166,.070), (.558,-.133,.152,.074),
                 (.571,-.121,.138,.066), (.583,-.110,.114,.050), (.590,-.102,.088,.034)]
     put('Hood', rings([(0,y,z,w,d) for y,z,w,d in hood],n=20), bind)
-    line('HoodStitches', [(0,y,z-d) for y,z,w,d in hood], .002 if tall else .0013, bind)
+    line('HoodStitches', [(0,y,z-d) for y,z,w,d in hood], .0013, bind)
     for s in (-1,1):
         def front(x, y, lift):
             rx, rz = (np.interp(y,_COAT[0],p) for p in _COAT[1:3])
@@ -105,17 +105,17 @@ def _jacket(put, line, tall):
                     ((.108,.401),(.147,.433))]:
             path = [front(*v,.011) for v in np.linspace(a,b,6)]
             line('Gather',path,[.0006,.0026,.003,.0024,.0016,.0004],bind)
+        # Lower, open collar framing a visible sliver of Xiaomi's neck on both Q and tall.
         if tall:
             collar = [(s*x,y,z) for x,y,z in [
-                (.074,.534,.148),(.092,.564,.134),(.122,.586,.101),(.137,.599,.024),
-                (.14,.595,-.05),(.13,.578,-.128),(.087,.57,-.161),(0,.565,-.181)]]
-            put('Hood', tube(collar,[.02,.038,.048,.053,.054,.052,.048,.044],12),bind)
+                (.086,.534,.138),(.104,.558,.120),(.128,.576,.084),(.139,.584,.018),
+                (.136,.580,-.052),(.124,.568,-.122),(.084,.562,-.154),(0,.559,-.172)]]
+            put('Hood', tube(collar,[.017,.028,.034,.038,.039,.038,.035,.032],12),bind)
             line('HoodStitches', [(s*x,y,z) for x,y,z in [
-                (.074,.536,.169),(.093,.582,.168),(.122,.621,.132),(.137,.649,.043),
-                (.14,.647,-.045),(.13,.619,-.157),(.087,.595,-.203),(0,.584,-.221)]],
-                .0019,bind)
+                (.086,.536,.153),(.104,.570,.143),(.128,.598,.108),(.139,.616,.032),
+                (.136,.612,-.048),(.124,.593,-.142),(.084,.581,-.182),(0,.573,-.198)]],
+                .0013,bind)
         else:
-            # Lower, open collar framing a visible sliver of Xiaomi's neck.
             collar = [(s*x,y,z) for x,y,z in [
                 (.082,.528,.140),(.104,.552,.122),(.130,.569,.088),(.142,.578,.018),
                 (.140,.576,-.052),(.126,.564,-.122),(.084,.558,-.154),(0,.555,-.172)]]
@@ -126,12 +126,16 @@ def _jacket(put, line, tall):
                 .0013,bind)
         # Slightly uneven cords with orange dipped ends, proud of both panels.
         end = (.48 if tall else .45)+.007*s
-        cord = [front(.09,.551,.027),front(.101,.54,.02),front(.102,.52,.018),
-                front(.098,end,.013)]
+        if tall:
+            cord = [front(.09,.551,.034),front(.101,.54,.028),front(.102,.52,.026),
+                    front(.098,end,.022)]
+        else:
+            cord = [front(.09,.551,.027),front(.101,.54,.02),front(.102,.52,.018),
+                    front(.098,end,.013)]
         put('Eyelets', ellipsoid(cord[0],(.012,.006 if tall else .011,.008),10,5),bind)
         line('Drawstrings',cord,.005,bind)
         tip = np.array(cord[-1])
-        line('Aglets',[tip,tip-[0,.009 if tall else .016,0]],.006,bind)
+        line('Aglets',[tip,tip-[0,.014 if tall else .016,0]],.006,bind)
 
 
 _SLEEVE = np.array([
@@ -188,15 +192,7 @@ def _sleeve(put, s, tall=False):
             [(.466,.046,.048),(.471,.054,.054),(.479,.052,.052),
              (.494,.041,.041),(.498,.035,.037)])
     put('Cuffs',rings([(s*x,.555,0,ry,rz) for x,ry,rz in cuff],axis='x'),body._arm)
-    if tall:
-        add_forearm(put,s,body._arm,[
-            (.45,.555,.033,.034),(.477,.555,.035,.036),(.495,.555,.034,.036),
-            (.502,.555,.034,.037),(.51,.555,.033,.037),(.518,.554,.031,.039),
-            (.526,.553,.031,.042),(.535,.552,.031,.046),(.545,.55,.027,.049),
-            (.554,.549,.021,.047),(.56,.548,.012,.037)])
-        add_fingers(put,s)
-    else:
-        _q_hand(put,s,body._arm)
+    _q_hand(put,s,body._arm)
 
 
 def _q_hand(put, sign, bind):
@@ -407,35 +403,16 @@ def _shoes(put, line, s, tall=False):
         v,f = rings([(0,y,z,w,d) for y,z,w,d in rows],power=.78)
         put(key,(np.array([local(*p) for p in v]),f),foot)
 
-    if tall:
-        layer('WorkwearSole',[(0,.026,.069,.083),(.003,.026,.076,.09),(.012,.026,.076,.09)])
-        layer('Welt',[(.009,.026,.075,.088),(.013,.026,.078,.091),
-                      (.026,.026,.078,.09),(.031,.026,.074,.088)])
-        upper = np.array([(.029,.026,.073,.086),(.036,.026,.072,.085),(.045,.024,.071,.081),
-                          (.055,.019,.067,.074),(.064,.013,.061,.066),(.076,.003,.056,.059),
-                          (.088,0,.054,.055),(.092,0,.05,.053)])
-        layer('Sneakers',upper)
-        layer('ToeCaps',[(.029,.077,.063,.039),(.035,.077,.064,.039),(.045,.071,.059,.04),
-                         (.054,.063,.044,.035),(.057,.062,.035,.031)])
-        layer('ShoeTrim',[(.027,.026,.075,.09),(.031,.026,.075,.09)])
-        for i in range(3):
-            def vamp(x):
-                y = .058+.008*i-.003*(x/.029)**2
-                z,w,d = (np.interp(y,upper[:,0],row) for row in upper.T[1:])
-                return local(x,y,z + d*(1-abs(x/w)**(2/.78))**.39)
-            path = [vamp(x) for x in np.linspace(-.03,.03,9)]
-            line('ShoeTrim',path,.005,foot)
-            line('Laces',np.array(path)+[0,.0019,.003],.0036,foot)
-        line('HeelTab',[local(0,y,z) for y,z in [
-            (.056,-.053),(.08,-.056),(.096,-.062),(.099,-.054),(.089,-.05)]],.007,foot)
-        line('ShoeTrim',[local(x,y,z) for x,y,z in [
-            (.068,.031,.061),(.065,.046,.055),(.061,.056,.042),(.054,.072,.014)]],.006,foot)
-        return
-
     # Chunkier sculpted streetwear trainers with flared sole and layered panels.
-    layer('WorkwearSole',[(0,.024,.072,.088),(.004,.023,.080,.096),(.014,.023,.081,.097)])
-    layer('Welt',[(.012,.022,.079,.094),(.018,.020,.083,.099),
-                  (.030,.021,.081,.096),(.036,.024,.076,.090)])
+    if tall:
+        # Sleeker heel alignment on 6-head tall so sole never protrudes past ankle.
+        layer('WorkwearSole',[(0,.027,.071,.086),(.004,.026,.077,.092),(.014,.026,.078,.093)])
+        layer('Welt',[(.012,.025,.076,.090),(.018,.025,.079,.093),
+                      (.030,.025,.078,.091),(.036,.025,.075,.089)])
+    else:
+        layer('WorkwearSole',[(0,.024,.072,.088),(.004,.023,.080,.096),(.014,.023,.081,.097)])
+        layer('Welt',[(.012,.022,.079,.094),(.018,.020,.083,.099),
+                      (.030,.021,.081,.096),(.036,.024,.076,.090)])
     upper = np.array([(.034,.025,.074,.087),(.042,.024,.072,.084),(.051,.021,.069,.079),
                       (.060,.016,.064,.072),(.069,.010,.059,.064),(.079,.003,.055,.058),
                       (.089,0,.053,.054),(.093,0,.049,.052)])
@@ -464,7 +441,7 @@ def _shoes(put, line, s, tall=False):
 
 def build_body(add, tall=False):
     batches = {}
-    palette = _COLORS if tall else _Q_COLORS
+    palette = _Q_COLORS
     def put(key, shape, bind):
         p,f = shape
         a,b,c = p[f].transpose(1,0,2)

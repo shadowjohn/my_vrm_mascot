@@ -130,29 +130,70 @@ def q_material(name, rgb, toon):
                 outlineColorFactor=lin(color).tolist(), outlineLightingMixFactor=0)
 
 
-def _paint_q_face(points):
-    # Airbrushed glowing peach-pink chibi cheeks, soft lower-lid warmth, and gentle chin blush.
+def tall_material(name, rgb, toon, height):
+    """Apply Xiaomi Q's warm figure-like shading and softer outlines scaled to 6-head tall."""
+    q_material(name, rgb, toon)
+    def lin(h):
+        srgb = np.array(list(bytes.fromhex(h.lstrip('#'))))/255
+        return np.where(srgb <= .04045, srgb/12.92, ((srgb+.055)/1.055)**2.4)
+    if 'outlineWidthFactor' in toon:
+        toon['outlineWidthFactor'] = round(toon['outlineWidthFactor'] * .58 * height, 6)
+    if name == 'Nose':
+        toon.update(shadeColorFactor=(rgb*[.84, .58, .50]).tolist(),
+                    shadingShiftFactor=-.30, shadingToonyFactor=.50,
+                    outlineWidthMode='worldCoordinates',
+                    outlineWidthFactor=round(.00048*height, 6),
+                    outlineColorFactor=lin('9d5440').tolist(), outlineLightingMixFactor=0)
+    elif name == 'Drawstrings':
+        toon.update(outlineWidthMode='worldCoordinates',
+                    outlineWidthFactor=round(.00060*height, 6),
+                    outlineColorFactor=lin('6e6360').tolist(), outlineLightingMixFactor=0)
+    elif name == 'Aglets':
+        toon.update(outlineWidthMode='worldCoordinates',
+                    outlineWidthFactor=round(.00048*height, 6),
+                    outlineColorFactor=lin('803f1e').tolist(), outlineLightingMixFactor=0)
+
+
+def _paint_q_face(points, tall=False):
+    # Airbrushed glowing peach-pink cheeks, soft lower-lid warmth, and gentle chin blush.
     x, y, z = (points*1000).T
     u = np.where(z > 0, .5 + x/400, .5 + np.sign(x)*.495)
     uv = np.column_stack((u, (1004-y)/400))
     v_grid, u_grid = np.mgrid[0:256, 0:256] + .5
     px = np.abs(400*u_grid/256 - 200)
     py = 1004 - 400*v_grid/256
-    blush = np.exp(-((px-116)/45)**2 - ((py-696)/27)**2)
-    cheek_core = np.exp(-((px-114)/24)**2 - ((py-695)/15)**2)
-    under_eye = np.exp(-((px-80)/44)**2 - ((py-718)/10)**2)
-    orbit = np.exp(-((px-81)/49)**2 - ((py-798)/20)**2)
-    nose_tip = np.exp(-(px/14)**2 - ((py-714)/9)**2)
-    hairline = np.clip((py-880)/86, 0, 1)**1.35
-    chin = np.exp(-(px/40)**2 - ((py-624)/22)**2)
-    shade = np.ones((256, 256, 3))
-    shade -= blush[..., None]*[.01, .28, .22]
-    shade -= cheek_core[..., None]*[.0, .12, .10]
-    shade -= under_eye[..., None]*[.01, .08, .06]
-    shade -= orbit[..., None]*[.04, .11, .10]
-    shade -= nose_tip[..., None]*[.02, .15, .13]
-    shade -= hairline[..., None]*[.07, .14, .15]
-    shade -= chin[..., None]*[.01, .10, .09]
+    if tall:
+        blush = np.exp(-((px-98)/40)**2 - ((py-730)/23)**2)
+        cheek_core = np.exp(-((px-96)/22)**2 - ((py-729)/12)**2)
+        under_eye = np.exp(-((px-74)/44)**2 - ((py-756)/10)**2)
+        orbit = np.exp(-((px-74)/49)**2 - ((py-818)/20)**2)
+        nose_tip = np.exp(-(px/14)**2 - ((py-742)/9)**2)
+        hairline = np.clip((py-892)/86, 0, 1)**1.35
+        chin = np.exp(-(px/34)**2 - ((py-638)/18)**2)
+        shade = np.ones((256, 256, 3))
+        shade -= blush[..., None]*[.01, .29, .23]
+        shade -= cheek_core[..., None]*[.0, .13, .11]
+        shade -= under_eye[..., None]*[.01, .08, .06]
+        shade -= orbit[..., None]*[.04, .11, .10]
+        shade -= nose_tip[..., None]*[.02, .15, .13]
+        shade -= hairline[..., None]*[.07, .14, .15]
+        shade -= chin[..., None]*[.01, .07, .06]
+    else:
+        blush = np.exp(-((px-116)/45)**2 - ((py-696)/27)**2)
+        cheek_core = np.exp(-((px-114)/24)**2 - ((py-695)/15)**2)
+        under_eye = np.exp(-((px-80)/44)**2 - ((py-718)/10)**2)
+        orbit = np.exp(-((px-81)/49)**2 - ((py-798)/20)**2)
+        nose_tip = np.exp(-(px/14)**2 - ((py-714)/9)**2)
+        hairline = np.clip((py-880)/86, 0, 1)**1.35
+        chin = np.exp(-(px/40)**2 - ((py-624)/22)**2)
+        shade = np.ones((256, 256, 3))
+        shade -= blush[..., None]*[.01, .28, .22]
+        shade -= cheek_core[..., None]*[.0, .12, .10]
+        shade -= under_eye[..., None]*[.01, .08, .06]
+        shade -= orbit[..., None]*[.04, .11, .10]
+        shade -= nose_tip[..., None]*[.02, .15, .13]
+        shade -= hairline[..., None]*[.07, .14, .15]
+        shade -= chin[..., None]*[.01, .10, .09]
     return uv, _png(shade)
 
 
@@ -261,15 +302,9 @@ def charm_anchor(tall):
 
 def springs(tall):
     pivot = charm_anchor(tall)
-    if not tall:
-        return [
-            ('head', [('HairPony', PONY_Q, 2.2, .18), ('HairTip', (88, 848, -286), 1.65, .16)],
-             (156, 588, -264)),
-            ('hips', [('BearSwing', pivot, 3.15, .38)], pivot+BEAR_CENTER*bear_scale(tall)),
-        ]
     return [
-        ('head', [('HairPony', PONY, 2.3, .18), ('HairTip', (59, 840, -320), 1.7, .16)],
-         (103, 590, -318)),
+        ('head', [('HairPony', PONY_Q, 2.2, .18), ('HairTip', (88, 848, -286), 1.65, .16)],
+         (156, 588, -264)),
         ('hips', [('BearSwing', pivot, 3.15, .38)], pivot+BEAR_CENTER*bear_scale(tall)),
     ]
 
@@ -310,8 +345,8 @@ def _face(add, tall):
                         cx = 61 if state not in ('lookLeft','lookRight') else np.where(
                             (state == 'lookLeft') == (s > 0), 79, 50)
                         if tall:
-                            u = (abs(x)-cx)*.045 + (cx-65)*.027
-                            y = ey+(y-786.5)*1.09
+                            u = (abs(x)-cx)*.048 + (cx-65)*.027
+                            y = ey+(y-786.5)*1.15
                         else:
                             u = (abs(x)-cx)*.044 + (cx-64)*.028
                             y = ey+(y-786.5)*1.27
@@ -331,20 +366,20 @@ def _face(add, tall):
                         if name == 'LidBase':
                             u *= .955
                         arch = np.maximum(0, 1-.96*u*u)**(.48 if not tall else .50)
-                        top = (793 if tall else 763) + (34 if tall else 40)*arch
+                        top = (793 if tall else 763) + (36 if tall else 40)*arch
                         if state == 'focused':
                             top = (802 if tall else 772)+2*u
                         elif state == 'surprised':
                             top += (7 if tall else 8)*arch
-                        bottom = (788 if tall else 758) - (41 if state == 'surprised' else (36 if tall else 40))*arch
+                        bottom = (788 if tall else 758) - ((42 if tall else 41) if state == 'surprised' else (37 if tall else 40))*arch
                         y = bottom+(top-bottom)*(.5+.5*row)
                         if name == 'UpperLids':
                             if tall:
-                                wing = np.clip((u-.91)/.11, 0, 1)
-                                y = top + row*(4.8+1.6*u)
-                                u += .24*wing
-                                y += 12*wing
-                                lift += 1.1
+                                wing = np.clip((u-.74)/.26, 0, 1)**1.6
+                                taper = .58 + .42*np.maximum(0, 1-.75*u*u)
+                                y = top + row*(4.6*taper + 1.3*wing) + 4.8*wing
+                                u += .15*wing
+                                lift += 1.2
                             else:
                                 # Smooth lush anime upper lash line with cute gentle outer flick.
                                 wing = np.clip((u-.72)/.28, 0, 1)**1.6
@@ -409,9 +444,12 @@ def _face(add, tall):
                             y = 664 + .88*(y-664)
                 z = head._front(x,y,lift)[:,2]
             if tall:
-                # Rounded cheeks and a small chin. Keep all expression end points on the same surface.
-                x *= 1-.24*np.clip((750-y)/142,0,1)**1.5
-                return head._xyz(head._slim_cheeks(x,y,z),y,z)/1000
+                # Alicia-inspired soft oval-V jaw keeping plump mid-cheeks and a gentle rounded chin.
+                t_oval = np.clip((770-y)/162, 0, 1)
+                x = head._slim_cheeks(x, y, z) * (1 - .46*(t_oval**1.62))
+                front = np.clip((z+60)/150, 0, 1)
+                z = z - 6.0*(t_oval**2.0)*front
+                return head._xyz(x, y, z)/1000
             # Nendoroid-style squishy chibi face: wide soft baby cheeks peaking around
             # blush height (y~718), smoothly rounding into a compact short cute chin
             # with subtle 3D plush fullness (not flat or pinched).
@@ -439,9 +477,23 @@ def _face(add, tall):
         base = sculpt(vertices)
         targets = {k:sculpt(v,k)-base for k,v in poses.items()}
         if tall:
-            color = {'Brows':'#633820', 'Pupils':'#7c4a21', 'CheekHatching':'#ef8890',
-                     'UpperLids':'#30171c'}.get(name,color)
-            pigment = None
+            color = {
+                'Face': Q_SKIN, 'Auricles': Q_SKIN, 'Nose': Q_SKIN,
+                'Concha': '#f5b79f', 'EarFolds': '#b87661',
+                'NoseLine': '#b87660', 'Brows': '#64371f',
+                'Pupils': '#ffffff', 'Sclera': '#fffbf6', 'EyeGlints': '#fffef9',
+                'CheekHatching': '#f4a0ad', 'UpperLids': '#2d161b',
+                'LowerLip': '#5a272b', 'UpperLip': '#5a272b',
+                'TeethLine': '#d6aea6', 'Mouth': '#732c33',
+                'Tongue': '#f69288', 'TongueShade': '#df6f70',
+            }.get(name, color)
+            if name == 'Pupils':
+                pigment = _paint_q_iris()
+            elif name == 'Sclera':
+                pigment = _paint_q_sclera()
+            else:
+                # Tall Face pigment is painted post-fit in build.py so UV matches subdivided mesh.
+                pigment = None
         else:
             color = {
                 'Face': Q_SKIN, 'Auricles': Q_SKIN, 'Nose': Q_SKIN,
@@ -471,28 +523,29 @@ def _face(add, tall):
     head._eyes(feature)
     neutral = (55,695,10,9,26,.68,.25,.48,0) if tall else (51,697,15,8,26,.62,.18,.58,0)
     head._mouth(feature,neutral=neutral,samples=33)
-    if not tall:
-        _happy_lashes(feature)
+    _happy_lashes(feature, tall)
 
 
-def _happy_lashes(feature):
+def _happy_lashes(feature, tall=False):
     # Cute Nendoroid-style radiating outer eyelash flicks that emerge only on happy smile.
     # Rest vertices tuck behind Face along the closed happy curve; morph brings them forward.
+    cx, half, cy, peak, curve, tilt = (71, 40, 787, 12, 19, 4.8) if tall else (79, 43.5, 757, 15, 22, 2.8)
     def build_lashes(depth_offset):
         pieces = []
         for s in (-1, 1):
             for u0, du, dy, rad in [(.38, .12, 12.5, 2.5), (.66, .16, 11.0, 2.6), (.88, .19, 8.0, 2.3)]:
-                x0 = s*(79 + 43.5*u0)
-                y0 = 757 + 15 - 22*u0*u0 + 2.8*u0
-                x1 = s*(79 + 43.5*(u0+du))
+                x0 = s*(cx + half*u0)
+                y0 = cy + peak - curve*u0*u0 + tilt*u0
+                x1 = s*(cx + half*(u0+du))
                 y1 = y0 + dy
                 pts = head._front(np.array([x0, (x0+x1)*.5, x1]),
                                   np.array([y0, (y0+y1)*.5 + 1.5, y1]), depth_offset)
                 pieces.append(tube(pts, [rad, rad*.72, .45], 6))
         return pieces
 
-    hidden = build_lashes(-4.5)
-    shown = build_lashes(5.1)
+    # Recessed Portrait eye orbit needs deeper rest tuck so lashes never peek during blink.
+    hidden = build_lashes(-14.0 if tall else -4.5)
+    shown = build_lashes(7.0 if tall else 5.1)
     verts = np.concatenate([p for p, _ in hidden])
     faces, count = [], 0
     for p, f in hidden:
@@ -504,41 +557,16 @@ def _happy_lashes(feature):
 
 
 def _frames(add, tall=False):
-    # Upper brow and clear lower wire share the same junction, with the bridge above the nose.
+    # Sleek wider Wellington browline frames for both Q and tall (aligned to each eye height).
     black, rim, lenses, glints = [], [], [], []
-    if tall:
-        def depth(x):
-            return 197 - .00131*x*x
-        for s in (-1,1):
-            def contour(angle, radius=1.):
-                u,v = np.cos(angle),np.sin(angle)
-                x = 75 + radius*59*np.sign(u)*abs(u)**.81
-                y = 790 + radius*51*np.sign(v)*abs(v)**.82 + .042*(x-75)
-                return head._xyz(s*x,y,depth(x))
-            black.append(tube(contour(np.linspace(-.14,np.pi+.09,27)),5.1,10))
-            rim.append(tube(contour(np.linspace(np.pi+.07,2*np.pi-.12,27)),2.5))
-            glass = contour(np.linspace(0,2*np.pi,42,endpoint=False)[None,:],
-                            np.linspace(1,.02,4)[:,None])
-            lenses.append(head._grid(glass,closed=True,caps='end',flip=s<0))
-            black.append(tube(_curve([(133*s,797,173),(157*s,798,147),(181*s,787,58),
-                                      (179*s,770,0),(173*s,744,-19)],steps=3),4.6))
-            glints.append(ellipsoid((135*s,803,178),(4,2.3,1.6),10,6))
-            glints.append(tube([(s*x, y, depth(x)+3) for x,y in [(119,812),(124,801)]],1.6,6))
-        black.append(tube([(-18,795,196),(-10,799,199),(0,800,200),(10,799,199),(18,795,196)],4.2))
-        head._part(add,'Browline','#18141d',black)
-        head._part(add,'ClearRim','#9db2c7',rim)
-        head._part(add,'Lenses','#dfedff',lenses)
-        head._part(add,'FrameGleam','#fffaf0',glints)
-        return
-
-    # Sleeker, wider Wellington browline glasses lowered to match the chibi eyes.
+    fx, fy, depth_c, sx, sy = (75, 790, .00126, 61, 46) if tall else (84, 760, .00122, 63, 46)
     def depth(x):
-        return 198 - .00122*x*x
+        return 198 - depth_c*x*x
     for s in (-1,1):
         def contour(angle, radius=1.):
             u,v = np.cos(angle),np.sin(angle)
-            x = 84 + radius*63*np.sign(u)*abs(u)**.74
-            y = 760 + radius*46*np.sign(v)*abs(v)**.78 + .055*(x-84)
+            x = fx + radius*sx*np.sign(u)*abs(u)**.74
+            y = fy + radius*sy*np.sign(v)*abs(v)**.78 + .055*(x-fx)
             return head._xyz(s*x,y,depth(x))
         ang_top = np.linspace(-.12, np.pi+.07, 29)
         t_bar = np.linspace(0, 1, 29)
@@ -548,14 +576,25 @@ def _frames(add, tall=False):
         glass = contour(np.linspace(0, 2*np.pi, 42, endpoint=False)[None,:],
                         np.linspace(1, .02, 4)[:, None])
         lenses.append(head._grid(glass, closed=True, caps='end', flip=s<0))
-        black.append(tube(_curve([(146*s,769,172),(167*s,769,144),(186*s,758,56),
-                                  (182*s,742,0),(175*s,718,-19)], steps=3), 4.0))
-        glints.append(ellipsoid((146*s, 775, 178), (4.2, 2.2, 1.5), 10, 6))
-        glints.append(tube([(s*x, y, depth(x)+2.8) for x,y in [(126,784),(134,771)]], 1.4, 6))
+        if tall:
+            black.append(tube(_curve([(135*s,799,172),(159*s,799,144),(181*s,787,56),
+                                      (179*s,770,0),(173*s,744,-19)], steps=3), 4.0))
+            glints.append(ellipsoid((135*s, 805, 178), (4.2, 2.2, 1.5), 10, 6))
+            glints.append(tube([(s*x, y, depth(x)+2.8) for x,y in [(116,814),(124,801)]], 1.4, 6))
+        else:
+            black.append(tube(_curve([(146*s,769,172),(167*s,769,144),(186*s,758,56),
+                                      (182*s,742,0),(175*s,718,-19)], steps=3), 4.0))
+            glints.append(ellipsoid((146*s, 775, 178), (4.2, 2.2, 1.5), 10, 6))
+            glints.append(tube([(s*x, y, depth(x)+2.8) for x,y in [(126,784),(134,771)]], 1.4, 6))
     # Delicate tiny lens gleam positioned inside her right lens glass (clear of black bar at 45°).
-    glints.append(ellipsoid((-110, 782, 194), (6.5, 1.0, .9), 8, 5))
-    glints.append(ellipsoid((-110, 782, 194), (1.0, 6.5, .9), 8, 5))
-    black.append(tube([(-21,767,197),(-11,771,200),(0,772,201),(11,771,200),(21,767,197)], 3.6))
+    if tall:
+        glints.append(ellipsoid((-109, 809, 194), (7.4, 1.15, .9), 8, 5))
+        glints.append(ellipsoid((-109, 809, 194), (1.15, 7.4, .9), 8, 5))
+        black.append(tube([(-17,797,197),(-9,801,200),(0,802,201),(9,801,200),(17,797,197)], 3.6))
+    else:
+        glints.append(ellipsoid((-110, 782, 194), (6.5, 1.0, .9), 8, 5))
+        glints.append(ellipsoid((-110, 782, 194), (1.0, 6.5, .9), 8, 5))
+        black.append(tube([(-21,767,197),(-11,771,200),(0,772,201),(11,771,200),(21,767,197)], 3.6))
     head._part(add,'Browline','#211d29',black)
     head._part(add,'ClearRim','#dde7f3',rim)
     head._part(add,'Lenses','#e9f4ff',lenses)
@@ -570,91 +609,36 @@ def _hair(add, tall=False):
     y = edge+t*(1000-edge)
     extra = (11+(15+3.2*np.cos(16*a+.8*np.sin(a)*t))*np.sin(np.pi*t))*(1-t**5)
     cap = head._surface(a,y,extra)
-    cap[...,1] += (27 if tall else 32)*t**2
+    cap[...,1] += 32*t**2
     cap = np.concatenate((head._surface(a,edge+12,-14),cap))
-    if tall:
-        head._part(add,'ChestnutCrown','#92552e',[head._grid(cap,closed=True,caps='end')],hair=True)
-    else:
-        v_cap, f_cap = head._grid(cap, closed=True, caps='end')
-        uv_cap, png_cap = _paint_q_crown(a.size, len(t))
-        add('ChestnutCrown', '#c88f59', v_cap/1000, f_cap, 'head', tint='hair', pigment=(uv_cap, png_cap))
+    v_cap, f_cap = head._grid(cap, closed=True, caps='end')
+    uv_cap, png_cap = _paint_q_crown(a.size, len(t))
+    add('ChestnutCrown', '#c88f59', v_cap/1000, f_cap, 'head', tint='hair', pigment=(uv_cap, png_cap))
 
-    if tall:
-        # A high side part, an uneven fan across the forehead, and two long wisps around the ears.
-        fringe = [
-            (FRONT, .45, [(27,992,67,19,19),(-28,986,127,51,40),(-87,949,153,55,36),
-                           (-136,892,144,41,35),(-170,857,112,19,23),(-181,819,102,2,2)]),
-            (FRONT, .51, [(29,990,103,14,12),(-12,977,159,38,31),(-43,930,184,36,20),
-                           (-75,894,182,25,17),(-110,860,159,1,1)]),
-            (FRONT, -.4, [(29,974,126,9,9),(22,954,178,23,15),(10,912,187,21,14),
-                           (-18,874,185,13,9),(-48,851,176,1,1)]),
-            (FRONT,-.45, [(13,990,81,15,17),(63,983,129,39,35),(106,944,149,46,31),
-                           (145,877,140,33,24),(180,818,92,1,1)]),
-            (FRONT,-.49, [(23,968,133,7,8),(47,941,177,21,16),(68,903,183,22,14),
-                           (86,885,174,14,9),(115,863,149,1,1)]),
-        ]
-        for s in (-1,1):
-            fringe.extend([
-                ((s*.7,0,1), s*.35, [(s*83,963,96,22,18),(s*154,910,110,34,33),
-                                      (s*181,837,94,35,28),(s*183,751,95,25,24),
-                                      (s*168,673+9*s,106,18,16),(s*186,620+14*s,122,1,1)]),
-                ((s,0,.6),0, [(s*154,869,66,20,16),(s*194,809,55,26,18),
-                               (s*195,726,46,19,18),(s*217,684,49,10,11),(s*212,654,66,1,1)]),
-            ])
-        _locks(add,'Fringe','#dba265',fringe,[None]*len(fringe),sides=14,steps=4)
-
-        band = [ellipsoid(PONY,(60,53,51),20,10)]
-        head._part(add,'PonyBand','#292331',band)
-        head._part(add,'PonyBandLine','#f88a30',[ellipsoid((0,982,-162),(62,54,42),20,9)])
-        pony = [
-            ((-.45,0,-1),-.48,[(0,973,-156,27,28),(6,1023,-224,77,69),
-                               (12,979,-297,91,76),(26,873,-330,89,82),
-                               (30,767,-324,79,77),(65,659,-298,62,62),
-                               (110,603,-284,43,40),(147,588,-317,1,1)]),
-            ((1,0,-.2),.46,[(27,985,-153,16,16),(81,1000,-218,59,58),
-                            (129,935,-256,59,62),(143,850,-264,56,61),
-                            (165,765,-267,52,58),(215,704,-257,35,30),(247,718,-242,1,1)]),
-            ((1,0,-.4),0,[(52,930,-244,31,30),(115,865,-279,60,47),
-                          (128,746,-303,53,52),(179,666,-306,33,35),
-                          (222,647,-298,16,15),(244,663,-279,1,1)]),
-            ((-1,0,-.3),.41,[(-31,965,-184,11,17),(-61,964,-260,55,57),
-                              (-70,879,-307,51,56),(-88,780,-298,33,31),
-                              (-120,737,-282,14,18),(-144,729,-247,1,1)]),
-            (BACK,.44,[(50,902,-363,20,13),(65,792,-376,43,40),(54,693,-376,42,36),
-                       (63,592,-363,27,22),(113,538,-372,1,1)]),
-        ]
-
-        def ponytail(name, color, points, faces, skin, **kwargs):
-            # Keep the root tucked into the band. Bend the tips about a second joint.
-            weights = [_blend('HairTip','HairPony',y,.712,.936) if y<.94 or z<-.214
-                       else _blend('HairPony','head',z,-.214,-.152) for x,y,z in points]
-            add(name,color,points,faces,weights,**kwargs)
-        _locks(ponytail,'Ponytail','#cc894f',pony,[None]*len(pony),sides=16,steps=4)
-        return
-
-    # Q-version fluffy layered milk-tea chestnut bangs & cheek-hugging side locks.
+    # Silky layered milk-tea chestnut bangs & cheek-hugging side locks with playful tips.
     def q_hair_add(name, color, points, faces, skin, tint=None, pigment=None):
         uv, _ = pigment
         add(name, color, points, faces, skin, tint=tint, pigment=(uv, _paint_q_hair(True)))
 
+    dy = 22 if tall else 0
     fringe = [
         # Outer sweeping side frames over temples
-        (FRONT, .46, [(24,1000,72,22,20),(-34,992,130,52,40),(-92,946,157,54,36),
-                      (-140,878,148,42,33),(-174,834,118,22,22),(-185,788,108,2,2)]),
-        (FRONT, .50, [(28,996,104,17,14),(-12,976,162,38,29),(-44,920,186,34,20),
-                      (-78,864,184,22,15),(-108,828,166,1,1)]),
-        # Airy feathered centre bangs grazing softly over the lower chibi brows
-        (FRONT, -.36, [(22,982,126,11,10),(14,952,180,22,15),(-2,898,191,20,13),
-                       (-28,848,189,12,9),(-54,822,179,1,1)]),
-        (FRONT, .32, [(34,984,128,10,9),(40,950,178,19,14),(36,898,188,18,12),
-                      (22,852,187,11,8),(4,824,178,1,1)]),
-        (FRONT, -.44, [(12,998,84,18,18),(64,986,132,40,34),(110,938,154,46,30),
-                       (148,866,144,34,24),(180,796,104,1,1)]),
-        (FRONT, -.48, [(26,976,134,10,9),(52,938,178,22,16),(74,890,184,22,14),
-                       (94,854,176,14,9),(122,824,154,1,1)]),
+        (FRONT, .46, [(24,1000,72,22,20),(-34,992,130,52,40),(-92,946+dy*.3,157,54,36),
+                      (-140,878+dy*.6,148,42,33),(-174,834+dy*.8,118,22,22),(-185,788+dy,108,2,2)]),
+        (FRONT, .50, [(28,996,104,17,14),(-12,976,162,38,29),(-44,920+dy*.4,186,34,20),
+                      (-78,864+dy*.8,184,22,15),(-108,828+dy,166,1,1)]),
+        # Airy feathered centre bangs grazing softly over the brows
+        (FRONT, -.36, [(22,982,126,11,10),(14,952+dy*.2,180,22,15),(-2,898+dy*.5,191,20,13),
+                       (-28,848+dy*.9,189,12,9),(-54,822+dy,179,1,1)]),
+        (FRONT, .32, [(34,984,128,10,9),(40,950+dy*.2,178,19,14),(36,898+dy*.5,188,18,12),
+                      (22,852+dy*.9,187,11,8),(4,824+dy,178,1,1)]),
+        (FRONT, -.44, [(12,998,84,18,18),(64,986,132,40,34),(110,938+dy*.3,154,46,30),
+                       (148,866+dy*.7,144,34,24),(180,796+dy,104,1,1)]),
+        (FRONT, -.48, [(26,976,134,10,9),(52,938+dy*.3,178,22,16),(74,890+dy*.6,184,22,14),
+                       (94,854+dy*.9,176,14,9),(122,824+dy,154,1,1)]),
         # Soft brow-peek inner strand on viewer left
-        (FRONT, .38, [(-4,982,130,9,8),(-24,946,180,20,14),(-52,890,187,18,12),
-                      (-74,847,181,9,7),(-94,818,169,1,1)]),
+        (FRONT, .38, [(-4,982,130,9,8),(-24,946+dy*.2,180,20,14),(-52,890+dy*.6,187,18,12),
+                      (-74,847+dy*.9,181,9,7),(-94,818+dy,169,1,1)]),
     ]
     for s in (-1,1):
         fringe.extend([
@@ -676,31 +660,24 @@ def _hair(add, tall=False):
     head._part(add,'PonyBandLine','#f97b24',[ellipsoid((16,1003,-141),(60,51,40),20,9)])
     # Big fluffy high wavy S-curve ponytail visibly framing the side even from front view.
     pony = [
-        # Main voluminous central plume with smooth rounded peak
         ((-.32,0,-1), -.46, [(16,994,-138,28,28),(34,1046,-202,78,68),
                              (56,1010,-278,92,76),(82,906,-310,88,80),
                              (106,796,-298,78,74),(132,684,-270,62,58),
                              (168,616,-256,42,38),(204,592,-280,1,1)]),
-        # Prominent side sweep visible right past her left temple & cat-ear clip
         ((1,0,-.15), .45, [(42,1006,-132,20,20),(108,1034,-186,62,56),
                            (164,970,-224,62,58),(192,882,-234,58,56),
                            (212,792,-234,52,52),(246,718,-220,34,28),(272,728,-202,1,1)]),
-        # Lower bouncy outer curl
         ((1,0,-.35), .35, [(80,948,-216,32,30),(148,886,-248,60,48),
                            (174,774,-266,54,50),(214,686,-266,34,32),
                            (252,656,-254,18,16),(274,672,-234,1,1)]),
-        # Soft side wave balancing the right contour
         ((-1,0,-.28), .40, [(-18,988,-164,16,18),(-44,1008,-232,56,54),
                             (-48,918,-280,52,52),(-58,816,-274,36,32),
                             (-88,760,-258,18,18),(-114,746,-226,1,1)]),
-        # High bouncy top flick curl (smoothly tucked into main plume)
         ((.35,0,-1), .48, [(36,1010,-154,22,18),(80,1054,-214,48,40),
                            (126,1036,-266,46,38),(160,958,-282,36,32),
                            (196,892,-266,18,16),(216,888,-246,1,1)]),
-        # Back flowing wave lock
         (BACK, .42, [(78,936,-330,24,18),(104,820,-346,48,42),(102,712,-344,46,38),
                      (118,608,-328,30,24),(162,554,-336,1,1)]),
-        # Extra soft cheek-height ribbon curl tucked forward on left side
         ((.9,0,.2), .36, [(68,918,-178,24,20),(136,834,-186,42,34),
                           (168,750,-176,34,28),(194,686,-160,16,14),(214,674,-138,1,1)]),
     ]
@@ -715,56 +692,7 @@ def _hair(add, tall=False):
 
 
 def _clips(add, tall=False):
-    # Construct the band, clip feet and padded triangles on a common arc. Each
-    # foot follows the slope of the hair instead of cutting straight across it.
-    if tall:
-        def band(angle, rise=0, depth=0):
-            tuck = np.clip((abs(angle)-1.23)/.38,0,1)**2
-            return head._xyz((219+rise-28*tuck)*np.sin(angle),839+(198+rise)*np.cos(angle),
-                             53+depth+14*np.cos(angle))
-
-        arc = np.linspace(-1.61,1.61,45)
-        ribbon = [tube(band(arc),13,9)]
-        edge = [tube(band(arc,4,12),2.5,6)]
-        shell, white, buttons = [],[],[]
-        for s in (-1,1):
-            def ear(rows):
-                t,width,d,z = np.array(rows).T[:,:,None]
-                a = head._angle(18)
-                theta = s*(.735-.11*t+width*np.cos(a))
-                v = band(theta,0,z+d*np.sin(a))
-                v += head._xyz(s*37*t,t*105,-t*14)
-                return _loft(v,reverse=s<0)
-            shell.append(ear([(0,.26,15,0),(.07,.307,21,0),(.2,.315,23,0),
-                              (.76,.122,18,0),(.95,.053,10,0),(1,.022,5,0)]))
-            white.append(ear([(.21,.195,4,21),(.25,.214,6,21),(.7,.064,5,18),(.815,.009,2,15)]))
-            foot = s*np.linspace(.42,1.07,15)
-            ribbon.append(tube(band(foot,3,17),[7]+[11]*13+[7],10))
-            edge.append(tube(band(foot,0,28),2,6))
-            for loc in (.49,1.01):
-                buttons.append(ellipsoid(band(s*loc,3,29),(6,6,4),10,6))
-            clasp = np.linspace(1.07,1.29,9)
-            ribbon.append(tube(band(s*clasp,1,8),[10,11,12,12,12,11,9,8,5]))
-            edge.append(tube(band(s*clasp,7,16),2,6))
-        head._part(add,'Headband','#211f2c',ribbon)
-        head._part(add,'HeadbandEdge','#777785',edge)
-        head._part(add,'CatClips','#201f2a',shell)
-        head._part(add,'InnerEars','#fff8eb',white)
-        head._part(add,'ClipStuds','#ccd4dc',buttons)
-
-        chain = []
-        path = _curve([band(1.01,3,29),(213,942,100),(231,909,110),(236,876,115)],steps=4)
-        chain.append(tube(path,1.8,6))
-        for point in path[::2]:
-            chain.append(ellipsoid(point,(4.6,4.6,4.6),8,5))
-        chain.append(tube([(236,876,115),(236,849,115)],2.6,6))
-        chain.append(ellipsoid((236,843,115),(15,12,6),14,7))
-        for x,y in [(-18,11),(-7,20),(7,20),(18,11)]:
-            chain.append(ellipsoid((236+x,843+y,115),(5.8,7.8,5),10,6))
-        head._part(add,'PawChain','#8795b0',chain)
-        return
-
-    # Slimmer headband tucked further back so bangs stay airy and cat ears look like cute clips.
+    # Slimmer headband tucked back so bangs stay airy and cat ears look like cute clips.
     def band(angle, rise=0, depth=0):
         tuck = np.clip((abs(angle)-1.23)/.38,0,1)**2
         return head._xyz((217+rise-28*tuck)*np.sin(angle),842+(196+rise)*np.cos(angle),
@@ -781,7 +709,8 @@ def _clips(add, tall=False):
             a = head._angle(20)
             theta = s*(.72 - .07*t + width*np.cos(a))
             v = band(theta, 0, z+d*np.sin(a))
-            v += head._xyz(s*48*t, t*82, -t*10)
+            # Slightly perkier, taller cat ears match the 6-head tall design sheet.
+            v += head._xyz(s*(40 if tall else 48)*t, t*(96 if tall else 82), -t*(11 if tall else 10))
             return _loft(v, reverse=s<0)
         shell.append(ear([(0,.29,15,0),(.08,.335,21,0),(.22,.325,22,0),
                           (.72,.135,17,0),(.93,.065,10,0),(1,.028,5,0)]))
@@ -839,22 +768,6 @@ def _bear(add, tall):
     a = np.linspace(0,2*np.pi,19)
     loop = tube(head._xyz(6+7*np.cos(a),-5+12*np.sin(a),7+9*np.cos(a)),2.5)
     group('BearClasp','#956139',[loop,tube([(10,-9,14),(27,-16,32),(39,-30,41)],2.8)])
-    if tall:
-        fur = [ball(0,8,0,33,28,22),ball(0,-25,0,25,26,18)]
-        accents, pads, eyes = [], [], []
-        for s in (-1,1):
-            fur.extend([ball(s*25,29,-1,12,12,8),ball(s*27,-22,3,10,15,10),
-                        ball(s*16,-44,10,13,12,12)])
-            accents.append(ball(s*25,30,5,7,7,3))
-            pads.append(ball(s*16,-44,20,8,7,4))
-            eyes.append(ball(s*13,10,20,3.4,4.3,3.4))
-        group('BearPlush','#ead4b1',fur)
-        group('BearPads','#c58453',pads+accents)
-        group('BearMuzzle','#fffcf0',[ball(0,2,21,12,9,6)])
-        group('BearFace','#392029',eyes+[ball(0,5,27,4.5,3,2.5)])
-        group('BearBow','#ff771c',[ball(-7,-16,18,8,6,4),ball(7,-16,18,8,6,4),ball(0,-16,21,4,4,4)])
-        return
-
     # Fluffier round-cheeked cream teddy bear + tiny black 3wa tag matching the design sheet.
     fur = [ball(0,9,0,35,30,24), ball(0,-24,0,27,26,20)]
     accents, pads, eyes = [], [], []

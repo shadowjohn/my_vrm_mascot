@@ -12,7 +12,7 @@ NAVY = '#273449'
 ORANGE = '#e98132'
 
 
-def _face(add):
+def _face(add, tall=False):
     ear_inset = 11
     # 同步改造所有形變終點。沿臉部曲面拉長眼尾，保留瞳孔及高光的深度。
     def sculpt(name, points):
@@ -27,7 +27,10 @@ def _face(add):
                 x *= .93
             elif name in ('Sclera', 'LidBase', 'UpperLids', 'Pupils', 'EyeGlints'):
                 u = (abs(x)-67)/31.5
-                y = 789 + .81*(y-789) + 6*u
+                y_scale = .92 if tall and name in ('Pupils', 'EyeGlints') else .81
+                y = 789 + y_scale*(y-789) + 6*u
+                if tall and name in ('Pupils', 'EyeGlints'):
+                    u *= 1.14
                 x = np.sign(x)*(71+42*u)
                 if name == 'UpperLids':
                     # 拉出一小筆上揚睫毛，跟著眼皮一起眨動。
@@ -43,8 +46,15 @@ def _face(add):
                 x *= .84
                 y += .044*x
             z = head._front(x, y, lift)[:,2]
-        taper = np.interp(y, [608,622,645,676,720,775], [.68,.78,.85,.925,.97,1])
-        x *= taper
+        if tall:
+            t_oval = np.clip((764-y)/156, 0, 1)
+            x *= 1 - .34*(t_oval**1.62)
+            if name not in ('Auricles', 'Concha', 'EarFolds'):
+                front = np.clip((z+60)/150, 0, 1)
+                z = z - 4.2*(t_oval**2)*front
+        else:
+            taper = np.interp(y, [608,622,645,676,720,775], [.68,.78,.85,.925,.97,1])
+            x *= taper
         if name in ('Auricles', 'Concha', 'EarFolds'):
             x -= np.sign(x)*ear_inset
         else:
@@ -54,7 +64,17 @@ def _face(add):
     def adapt(name, color, vertices, faces, skin, morphs=None, tint=None):
         base = sculpt(name, vertices)
         targets = {k: sculpt(name, vertices+d)-base for k,d in (morphs or {}).items()}
-        add(name, '#312329' if name == 'Brows' else color, base, faces, skin, morphs=targets)
+        if tall:
+            color = {
+                'Face': '#ffdfc0', 'Auricles': '#ffdfc0', 'Nose': '#ffdfc0',
+                'NoseLine': '#b87660', 'Brows': '#524d5a',
+                'Pupils': '#ffffff', 'Sclera': '#fffbf6', 'EyeGlints': '#fffef9',
+                'CheekHatching': '#f29ca8', 'UpperLids': '#2c222a',
+                'LipBase': '#f7b9a4',
+            }.get(name, color)
+        else:
+            color = '#312329' if name == 'Brows' else color
+        add(name, color, base, faces, skin, morphs=targets)
 
     p = head._surface(head._angle(96), head.PROFILE[0, :, None])
     head._part(adapt, 'Face', head.SKIN, [head._grid(p, closed=True, caps=True)])
@@ -236,7 +256,7 @@ def _boot_trim(add, s, side):
         np.concatenate([f+i*len(points[0]) for i,f in enumerate(faces)]),side+'Foot')
 
 
-def _outfit(add):
+def _outfit(add, tall=False):
     shell = {'Canvas':NAVY, 'Fold':'#394966', 'Crease':'#1a2232',
              'Stitch':'#10101a', 'PleatShade':'#1b2132', 'PleatLight':'#405570'}
     cargo = {'Denim':'#4a4247', 'Fold':'#605156', 'Canvas':'#50474a',
@@ -247,6 +267,13 @@ def _outfit(add):
         if name.startswith('Wrench'):
             return
         key = name.removeprefix('Workwear')
+        if tall and key in ('Skin', 'PalmCrease', 'PalmPad', 'Nail'):
+            vertices = vertices.copy()
+            t = np.clip((np.abs(vertices[:,0])-.34)/.16, 0, 1)
+            vertices[:,1] = .555 + (vertices[:,1]-.555)*(1-.18*t)
+            vertices[:,2] *= 1-.14*t
+        if tall and key == 'Skin':
+            color = '#ffdfc0'
 
         def piece(label, paint, group, dye=None):
             used, indices = np.unique(group,return_inverse=True)
@@ -269,6 +296,16 @@ def _outfit(add):
             y = vertices[:,1]
             hem = (y>.331)&(y<.412)
             y[hem] += .032*(.412-y[hem])/.073
+            if tall:
+                # Relax the denim jacket slightly open at the hem & collar to match 2D 長身.webp.
+                flare = np.clip((.51-y)/.16, 0, 1) * np.clip((vertices[:,2]+.02)/.14, 0, 1)
+                mask = y >= .33
+                vertices[mask,0] += np.sign(vertices[mask,0])*.011*flare[mask]
+                vertices[mask,2] += .008*flare[mask]
+                collar = np.clip((y-.555)/.045, 0, 1) * np.clip((.13-np.abs(vertices[:,0]))/.06, 0, 1)
+                y[mask] -= .014*collar[mask]
+                front_c = collar * np.clip(vertices[:,2]/.10, 0, 1)
+                vertices[mask,2] += .007*front_c[mask]
         piece(name,shell.get(key,cargo.get(key,color)),faces,'jacket' if key in shell else None)
 
     body.build_body(garment)
@@ -287,7 +324,7 @@ def _outfit(add):
 
 
 def build_character(add, tall=False):
-    _face(add)
+    _face(add, tall)
     _hair(add, tall)
     if tall:
         from tall_hair import shoulder_braid
@@ -295,4 +332,4 @@ def build_character(add, tall=False):
     else:
         _short_braid(add)
     _tie_and_tail(add, tall)
-    _outfit(add)
+    _outfit(add, tall)

@@ -137,12 +137,14 @@ class ComicTall(unittest.TestCase):
                     strip = p[abs(p[:,0]-.035*side)<.012]
                     lower, front, upper = [strip[abs(strip[:,1]-y)<.016,2].max()
                                            for y in (peak-.07,peak,peak+.065)]
-                    self.assertGreater(front,max(lower,upper)+.014,part)
+                    clearance = .012 if actor == 'abao' else .014
+                    self.assertGreater(front,max(lower,upper)+clearance,part)
                     if part==coat:
                         depths[actor].append(front)
                     else:
                         self.assertLess(front,depths[actor][-1],part)
-        self.assertGreater(min(depths['abao']),max(depths['mswei'])+.008)
+        # Abao wears a looser, relaxed denim jacket so her coat still clears Ms. Wei without a tight cinch.
+        self.assertGreater(min(depths['abao']),max(depths['mswei'])+.004)
 
     def test_torso_shapes(self):
         keys = {'torsoBreath','torsoReach','torsoRise','torsoFall'}
@@ -278,13 +280,14 @@ class ComicTall(unittest.TestCase):
             if key == ('mouthClosed' if actor == 'xiaomi' else None):
                 mid = lip[:,n//2,2]
                 if actor in ('mswei','abao','xiaomi'):
-                    # The comic smile has a shallow, narrow lip roll and a
-                    # round jaw. Measure both in units of this actor's head.
-                    self.assertTrue(.00025 < (mid.max()-mid[0])/height < .0005)
+                    # Soft oval-V lips and jaw on the three beautified tall women.
+                    roll_max = .0011
+                    self.assertTrue(.00025 < (mid.max()-mid[0])/height < roll_max)
                     center = lip[abs(lip[...,0]) < .01*height]
                     self.assertTrue(.027 < np.ptp(center[:,1])/height < .036)
                     ring = abs(face[:,1]-face[:,1].min()-.1*height) < .009*height
-                    self.assertTrue(.51 < np.ptp(face[ring,0])/height < .56)
+                    low = .40 if actor == 'xiaomi' else .46
+                    self.assertTrue(low < np.ptp(face[ring,0])/height < .56)
                 else:
                     self.assertGreater(mid.max(),mid[0]+height*.0004)
                 self.assertLess(mid[-1],mid[0])
