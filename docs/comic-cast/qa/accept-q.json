@@ -1,0 +1,439 @@
+{
+  "passed": true,
+  "errors": [],
+  "results": [
+    {
+      "file": "hayama-q-base",
+      "vrmSHA256": "9835dc98ac5d37c8460d0a924386fad4ea27064a63496626403bf7c2275a31da",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 156070,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 52.6736,
+        "aa": 88.4799
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "hayama-q-show",
+      "vrmSHA256": "9835dc98ac5d37c8460d0a924386fad4ea27064a63496626403bf7c2275a31da",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 156070,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 52.6736,
+        "aa": 88.4799
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "xiaohei-q-base",
+      "vrmSHA256": "2f08dd422922bb7960e7b388794e8f06399480a63d78011c451637eb0aba09d5",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4
+      },
+      "vertices": 148540,
+      "images": 7,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 30.2954,
+        "aa": 66.8616
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "xiaohei-q-show",
+      "vrmSHA256": "2f08dd422922bb7960e7b388794e8f06399480a63d78011c451637eb0aba09d5",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 148540,
+      "images": 7,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 30.2954,
+        "aa": 66.8616
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "damin-q-base",
+      "vrmSHA256": "87943061541fd762d3297c128ee43fd633c92dd1ccf6d7eff88537d3619d9a52",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 146653,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 43.7944,
+        "aa": 77.1445
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "damin-q-show",
+      "vrmSHA256": "35fde5944fc95b9b2422f41b127270ab4589429c96cb1daafaf3a4cbc6cf4593",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 151014,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 43.7944,
+        "aa": 77.1445
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "second-one-q-base",
+      "vrmSHA256": "1a2182a96ce0e2894e84377db260de109b69af6194df52159410cc9d7b1c31a1",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 128059,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 33.1379,
+        "aa": 58.4762
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "second-one-q-show",
+      "vrmSHA256": "a4ff4d1d4095ca7f4dbda86e32d7308c90e03bb6d9760de78479d13b791108e2",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 130547,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 33.1379,
+        "aa": 58.4762
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "mswei-q-base",
+      "vrmSHA256": "f9b26309513ecd1daf9907358c6f93436d0556483a6cac946e3418d095803945",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 112895,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 25.6727,
+        "aa": 44.0919
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "mswei-q-show",
+      "vrmSHA256": "e66a44b2e2043792531b4f26ebc799e7e67a626df4dca3b8b2eeaa38f49b962d",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 120487,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 25.6727,
+        "aa": 44.0919
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "xiaomin-q-base",
+      "vrmSHA256": "b5556d3d50315964422b7e5fd5ca17164976b2bb36189cd03df266b538425d4b",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 111460,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 33.2921,
+        "aa": 59.5393
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "xiaomin-q-show",
+      "vrmSHA256": "6d29002462eba8bf7aadf1161bc62a2ae23fad02d44c875c65208ccb04d3fa21",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 113008,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 33.2921,
+        "aa": 59.5393
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "zhengwei-q-base",
+      "vrmSHA256": "c2004303db4eb6ea1f9e1d4e696500768a9e56b032078898393caf015ee1150f",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4
+      },
+      "vertices": 92901,
+      "images": 7,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 34.8205,
+        "aa": 61.4624
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "zhengwei-q-show",
+      "vrmSHA256": "4d32924ed3e7cb921bb43210ee4132f0873dce8d23dd2fac1e75fd720e6e167d",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 105007,
+      "images": 7,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 34.8205,
+        "aa": 61.4624
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "second-q-base",
+      "vrmSHA256": "a5ccb28a3f47cdaa1ad1c02fd59fef2e8156a7f2f4d9a021b8a1e0100a1809c1",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 141031,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 37.6812,
+        "aa": 59.5406
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "second-q-show",
+      "vrmSHA256": "ce978b295ebde3b7011b22ee1fa89b36c9e7c4f8cac17f88700b791be0526e80",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 148623,
+      "images": 7,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 37.6812,
+        "aa": 59.5406
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    }
+  ],
+  "style": "q"
+}

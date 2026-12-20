@@ -1,0 +1,547 @@
+{
+  "passed": true,
+  "errors": [],
+  "results": [
+    {
+      "file": "hayama-tall-base",
+      "vrmSHA256": "af8cf19611dd93da5e67e0be558debb9a0ea77da54ba6fdc038d21d37b905f76",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 128867,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 5.6656,
+        "aa": 18.3178
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "hayama-tall-show",
+      "vrmSHA256": "af8cf19611dd93da5e67e0be558debb9a0ea77da54ba6fdc038d21d37b905f76",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 128867,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 5.6656,
+        "aa": 18.3178
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "abao-tall-base",
+      "vrmSHA256": "bc5fcfa3f21fb4a20a2c59c2449f3524ba4cd786372af70e0749eacaedbeba0c",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 102255,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 7.8713,
+        "aa": 18.7112
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "abao-tall-show",
+      "vrmSHA256": "253b0c58199f797d51226f26841abc08329e7acde95156737203b6f587c7ac34",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 120377,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 7.8713,
+        "aa": 18.7112
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "mswei-tall-base",
+      "vrmSHA256": "f81a9eeb143f317e7702674113d4a0f655706d3fcc2bf84c279752334575850e",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 107663,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 7.1298,
+        "aa": 18.5348
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "mswei-tall-show",
+      "vrmSHA256": "f81a9eeb143f317e7702674113d4a0f655706d3fcc2bf84c279752334575850e",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 107663,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 7.1298,
+        "aa": 18.5348
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "damin-tall-base",
+      "vrmSHA256": "8471ea252871015dad51f56e83828ab9fab5ecc37ada03dd11bda1fe956490c3",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 134719,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 7.1983,
+        "aa": 18.5962
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "damin-tall-show",
+      "vrmSHA256": "8471ea252871015dad51f56e83828ab9fab5ecc37ada03dd11bda1fe956490c3",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 134719,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 7.1983,
+        "aa": 18.5962
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "xiaomin-tall-base",
+      "vrmSHA256": "05d871bcee2444b62572925f98eeb11683ac47f4fe6313635c9a87a9e48d0df8",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 109316,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 8.0868,
+        "aa": 18.2563
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "xiaomin-tall-show",
+      "vrmSHA256": "05d871bcee2444b62572925f98eeb11683ac47f4fe6313635c9a87a9e48d0df8",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 109316,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 8.0868,
+        "aa": 18.2563
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "xiaohei-tall-base",
+      "vrmSHA256": "e6797da8bbd797cc023b20633020bab588bf21655e2501da93a7bbfc30d9bb91",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4
+      },
+      "vertices": 118253,
+      "images": 6,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 5.8836,
+        "aa": 18.5666
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "xiaohei-tall-show",
+      "vrmSHA256": "e6797da8bbd797cc023b20633020bab588bf21655e2501da93a7bbfc30d9bb91",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 118253,
+      "images": 6,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 5.8836,
+        "aa": 18.5666
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "zhengwei-tall-base",
+      "vrmSHA256": "0ba6ecbaeb9152f355737daf69a4fc8520ed1b7d46b0595b927dcfe95a8b8c77",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4
+      },
+      "vertices": 90722,
+      "images": 6,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 8.3852,
+        "aa": 23.5439
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "zhengwei-tall-show",
+      "vrmSHA256": "84f330cbc9ff43d180ad5392035d7e322a8e60a3d74e94142bb1ea5ae90338d4",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 4,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 102692,
+      "images": 6,
+      "springs": 4,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 8.3852,
+        "aa": 23.5439
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "second-tall-base",
+      "vrmSHA256": "335ad6ca56b0934652f22a5696eb6ec37321ca0a2174d945f007a1d810e572ab",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 118566,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 9.3896,
+        "aa": 19.493
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "second-tall-show",
+      "vrmSHA256": "aa0d8f38f654bd590128e4f48520abf5ac48a584b17ab63692c1cf4a0c790687",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 130638,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 9.3896,
+        "aa": 19.493
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "second-one-tall-base",
+      "vrmSHA256": "848501a07acb7418f97dc5f34a376df20498caeeaf90610c3958e4bbdd4f99e6",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 115543,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 10.351,
+        "aa": 24.504
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "second-one-tall-show",
+      "vrmSHA256": "848501a07acb7418f97dc5f34a376df20498caeeaf90610c3958e4bbdd4f99e6",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 115543,
+      "images": 6,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 10.351,
+        "aa": 24.504
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    },
+    {
+      "file": "xiaomi-tall-base",
+      "vrmSHA256": "678df034aff7937e1cc386af4a340b11d0ec4bb1a0e0ede3add987a054dd632d",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6
+      },
+      "vertices": 133797,
+      "images": 5,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 12.8952,
+        "aa": 25.7433
+      },
+      "maxPoseErrorMM": null,
+      "passed": true
+    },
+    {
+      "file": "xiaomi-tall-show",
+      "vrmSHA256": "d71cab0eaf7f57bae1d76ead98c4dcd0d27fdce669fd39fd4b5438d0416e8054",
+      "pair": {
+        "bones": 51,
+        "fingers": 30,
+        "boundExpressions": [
+          "aa",
+          "blink"
+        ],
+        "springs": 6,
+        "rotations": 51,
+        "expressionTracks": [
+          "aa",
+          "blink"
+        ],
+        "hipsTranslation": true
+      },
+      "vertices": 142202,
+      "images": 5,
+      "springs": 6,
+      "usedDigits": 30,
+      "unweighted": 0,
+      "expressionMotionMM": {
+        "blink": 12.8952,
+        "aa": 25.7433
+      },
+      "maxPoseErrorMM": 0.0,
+      "passed": true
+    }
+  ],
+  "style": "tall"
+}

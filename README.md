@@ -30,6 +30,10 @@ python -m pip install -r requirements.txt
 http://127.0.0.1:8765/
 ```
 
+### 十人雙版圖鑑
+
+[角色圖鑑與模型下載](docs/comic-cast/README.md) 收錄十人的 Q 版與長身版。完整取回專案後可直接開啟 [離線圖鑑](docs/comic-cast/index.html)，切換並排比較，點人物查看 3D 站姿。工房預設角色維持原樣。
+
 ### 阿寶持圖版
 
 [阿寶與地圖 v8](docs/abao/README.md) 由灰階展臂稿製作，側辮、頭髮和外套有彈簧骨，雙手分別握著地圖和鉛筆。下載 [單檔預覽](docs/abao/Abao-Map-v8.html) 後直接開啟，可離線轉動、比對原稿並近看手勢和腰包。此演出版本與工房的空手角色分開保存。

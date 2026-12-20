@@ -1,0 +1,57 @@
+[
+  {
+    "file": "Hayama-Tone-white-v1.glb",
+    "sha256": "d725568286b5becedef6cd3c99a4c62afd40f86cac69e19105f023fbc0725bc5",
+    "vertices": 206340,
+    "faces": 412704,
+    "components": 1,
+    "largest": 206340,
+    "extent": [
+      1.96367,
+      1.98733,
+      1.61662
+    ],
+    "floor_fraction": 0.49224,
+    "floor_extent": [
+      1.96367,
+      0.02181,
+      1.61662
+    ],
+    "area": 10.696514,
+    "zero_area": 0,
+    "signed_volume": 0.351216,
+    "silhouette_iou": {
+      "FRONT": 0.9351,
+      "LEFT": 0.3868,
+      "BACK": 0.9311
+    }
+  },
+  {
+    "file": "Hayama-MV-white.glb",
+    "sha256": "11cbfc4b5b3a6e6da5d95e1a3204a99a4e5ce2e117ddd834b8b191aac0414db3",
+    "vertices": 130305,
+    "faces": 260604,
+    "components": 2,
+    "largest": 130299,
+    "extent": [
+      1.90996,
+      1.98669,
+      0.72735
+    ],
+    "floor_fraction": 0.03094,
+    "floor_extent": [
+      0.76647,
+      0.0217,
+      0.36571
+    ],
+    "area": 5.526666,
+    "zero_area": 2,
+    "signed_volume": 0.438434,
+    "silhouette_iou": {
+      "FRONT": 0.8902,
+      "LEFT": 0.8871,
+      "BACK": 0.8875
+    },
+    "matches_server": true
+  }
+]
