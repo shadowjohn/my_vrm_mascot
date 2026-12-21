@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__TITLE__ • 長身版</title>
+<style>
+:root{color-scheme:light;--steel:#__INK__;--paper:#f5faff;--ink:#17324c;--tint:#__ACCENT__;--line:#b2c4d9;--tape:#fcfeffeb;--shadow:0 4px 16px #163c6418;--space:clamp(16px,3vw,44px);font:15px/1.4 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;background:radial-gradient(ellipse at 50% 42%,#fcfdff 7%,#__TINT__ 82%,#__EDGE__);overflow:hidden}
+button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:.5em;border:0;background:none;color:inherit;border-radius:6px;cursor:pointer;font-weight:650;white-space:nowrap;position:relative;min-height:42px;touch-action:manipulation;transition:background-color .14s ease,color .14s ease;padding:0 .8rem}
+button svg,header svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex-shrink:0}
+button:hover{background:#__EDGE__ca}button:focus-visible{outline:2px solid var(--tint);outline-offset:1px}button[aria-pressed=true]{background:var(--steel);color:var(--paper)}button[aria-pressed=true] svg{color:#__SILVER__}
+[hidden]{display:none!important}
+#blueprint{width:100vw;height:100%;position:absolute;inset:0;pointer-events:none;opacity:.67}
+main{height:100%;position:relative;display:grid;grid-template-rows:auto 1fr auto;isolation:isolate}
+header{display:flex;align-items:center;justify-content:space-between;padding:var(--space) var(--space) 0;position:absolute;top:0;width:100%;pointer-events:none;z-index:1}
+h1{display:flex;align-items:center;gap:.4em;margin:0;color:var(--steel);font-family:"Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.08em;font-size:clamp(27px,2.4vw,36px);line-height:1.25}
+h1 svg{width:1.65em;height:1.65em}h1 small{display:block;font:750 11px/1.35 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.17em;color:#__ACCENT__;margin-top:4px}h1 small span{font-weight:600;letter-spacing:.12em}
+nav,.group{display:flex;align-items:stretch;border:1px solid #b2c4d9b3;border-radius:10px;background:linear-gradient(175deg,#ffffffee,#__TINT__ee);box-shadow:var(--shadow),0 1px 0 #fff inset;backdrop-filter:blur(9px);padding:5px;gap:2px;pointer-events:auto}
+header .group button{min-width:42px;padding:0}
+#frame{position:absolute;inset:0 0 92px;touch-action:none;user-select:none;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#load{display:flex;gap:14px;align-items:center;justify-content:center;height:100%;position:absolute;inset:0;pointer-events:none;letter-spacing:.12em;font-weight:650}
+#load:before{content:"";display:block;width:20px;height:20px;border:2px solid var(--line);border-right-color:var(--tint);border-radius:50%;animation:spin 1s linear infinite}#load.error:before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+aside{position:absolute;right:var(--space);top:calc(50% - 17px);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+#emotions{left:var(--space);right:auto}
+aside nav{flex-direction:column}
+aside button{flex-direction:column;min-height:62px;gap:4px;min-width:58px;font-size:13px;padding:0}
+aside svg{width:24px;height:24px}
+#poses{padding:6px;gap:3px;border-radius:12px}
+#poses button{min-width:94px;padding:0 16px;min-height:44px;letter-spacing:.06em}
+footer{position:absolute;left:var(--space);right:var(--space);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;bottom:28px;gap:10px}
+#bearing{display:flex;gap:13px;align-items:center;justify-self:start}
+#bearing svg{stroke:var(--steel);fill:none;width:50px;height:50px;stroke-width:1.35}
+#bearing line{stroke-width:1.5}
+#bearing strong{font-size:18px;font-weight:670;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#bearing small{display:block;color:#435d77;font-size:12px;margin-top:2px;word-break:keep-all}
+#tools{justify-self:end}
+#tools button{padding:0 11px}
+#tools #turn{padding:0 15px}
+#tools #turn[aria-pressed=true]{background:#__INK__}
+#sample{position:absolute;top:var(--space);left:50%;transform:translateX(-50%);background:var(--steel);color:white;font-size:13px;font-weight:600;border-radius:30px;padding:6px 16px}
+@media(min-width:781px) and (max-height:798px){
+ aside button{min-height:42px;flex-direction:row;gap:7px;padding:0 11px}
+ aside svg{width:19px;height:19px}
+ #emotions nav{width:96px}#emotions button{justify-content:flex-start}
+}
+@media(max-width:985px){#bearing small{display:none}#bearing{gap:7px}#poses button{min-width:80px;padding:0 11px}}
+@media(max-width:780px),(max-height:569px){
+ :root{--space:14px}
+ header{padding-top:12px}h1 svg{width:1.45em;height:1.45em}h1{font-size:24px}h1 small{font-size:10px;margin-top:2px}
+ #frame{inset:62px 0 132px}header .group{gap:1px;border-radius:8px;padding:3px}header .group button{min-width:38px;min-height:38px}button svg{width:19px;height:19px}
+ aside,footer{left:10px;right:10px;top:auto;bottom:calc(62px + max(12px,env(safe-area-inset-bottom)));transform:none;justify-content:center;flex-direction:row;gap:5px;display:flex}
+ footer{bottom:max(12px,env(safe-area-inset-bottom))}
+ #frame{bottom:calc(120px + max(12px,env(safe-area-inset-bottom)))}
+ body[data-emotes=true] #frame{top:122px}
+ #emotions{top:65px;bottom:auto;left:10px;right:10px;margin:auto;max-width:605px}
+ #mouths{flex:3}#eyes{flex:5}
+ #bearing{display:none}#poses,aside nav,#tools{flex-direction:row;gap:0;padding:4px;border-radius:9px;min-width:0}
+ #lenses{width:min(500px,100%)}aside button,#poses button,#tools button{flex:1;min-height:42px;min-width:0;gap:4px;padding:0 6px;flex-direction:row;font-size:13px}
+ aside svg,#poses svg{width:18px;height:18px}
+ #poses{flex:1;max-width:405px}
+ #tools #turn{padding:0 8px}#turn span{display:none}
+}
+@media(max-width:633px){
+ aside button{flex-direction:column;gap:1px;font-size:12px}
+ #emotions button{padding:0 1px}
+ #poses button svg{display:none}#tools #turn,#tools button{padding:0 7px}
+}
+@media(max-width:382px){header .group button{min-width:32px}h1 svg{display:none}#poses button{padding:0 3px;letter-spacing:0}#emotions button{font-size:11px;padding:0}#emotions{left:4px;right:4px;gap:3px}#emotions nav{padding:2px}}
+@media(max-height:569px) and (orientation:landscape){
+ :root{--space:10px}header{padding-top:6px}h1 svg{display:none}h1{font-size:20px}h1 small{font-size:9px}
+ #frame,body[data-emotes=true] #frame{inset:0 0 57px}
+ aside,#emotions{top:56px;bottom:64px;right:10px;left:auto;flex-direction:column;margin:0}
+ #emotions{left:10px;right:auto;max-height:272px;margin-block:auto}
+ aside nav{flex-direction:column;width:65px}#lenses{height:100%;max-height:272px}
+ aside button{flex-direction:row;padding:0;min-height:0;font-size:12px}aside svg{width:16px;height:16px}
+ #emotions nav{width:84px}#emotions button{padding-left:8px;justify-content:flex-start}
+ footer{bottom:5px}#poses button,#tools button,header .group button{min-height:36px}#poses button{font-size:13px}
+}
+@media(max-height:345px){aside svg{display:none}#emotions button{justify-content:center;padding-left:0}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<svg id="blueprint" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1500 950">
+ <defs>
+  <pattern id="grid" x="0" y="0" width="48" height="48" patternUnits="userSpaceOnUse">
+   <path d="M48 0H0V48" fill="none" stroke="#607fa4" stroke-width="1" stroke-opacity=".14"/>
+   <circle r="1.6" cx="1" cy="1" fill="#345488" fill-opacity=".24"/>
+  </pattern>
+  <radialGradient id="fade">
+   <stop offset="38%" stop-color="white" stop-opacity="0"/>
+   <stop offset="100%" stop-color="white"/>
+  </radialGradient>
+  <mask id="wash"><rect width="100%" height="100%" fill="url(#fade)"/></mask>
+  <g id="sprocket" stroke="#__ACCENT__" fill="none" stroke-width="1.3">
+   <circle r="208"/><circle r="176" stroke-dasharray="1 8"/>
+   <circle r="128" stroke-width="2"/><ellipse rx="206" ry="68" transform="rotate(-50)"/>
+   <ellipse rx="206" ry="68" transform="rotate(50)"/>
+   <path d="M0-68Q3-5 68 0Q3 5 0 68Q-3 5-68 0Q-3-5 0-68Z"/>
+   <circle cx="176" r="6" fill="#__ACCENT__"/>
+  </g>
+  <g id="guidepin" stroke="#42669d" fill="none">
+   <path d="M-18 0H18M0 -18V18"/><circle r="8"/>
+  </g>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#grid)" mask="url(#wash)"/>
+ <g opacity=".29">
+  <use href="#sprocket" transform="translate(7 734) rotate(27) scale(1.3)"/>
+  <use href="#sprocket" transform="translate(1440 95) rotate(-21) scale(1.18)"/>
+  <use href="#guidepin" transform="translate(288 575)"/><use href="#guidepin" transform="translate(1152 287)"/>
+ </g>
+</svg>
+<main>
+ <header>
+  <h1><svg aria-hidden="true" viewBox="0 0 54 54" stroke-width="2">
+   <circle cx="27" cy="27" r="23" fill="#__INK__" stroke="#__INK__"/>
+   <circle cx="27" cy="27" r="19.5" stroke="#__SILVER__" stroke-width="1.2"/>
+   <path d="M27 11Q28 25 42 27Q28 29 27 43Q26 29 12 27Q26 25 27 11Z" fill="#__SILVER__" stroke="none"/>
+   <path d="M38 12v8m-4-4h8" stroke="#__SILVER__"/>
+  </svg><span>__TITLE__<small>__CODE__　<span>長身版</span></small></span></h1>
+  <div class="group" role="group" aria-label="視角工具">
+   <button id="minus" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button id="plus" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   <button id="pan" title="平移" aria-label="平移" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
+   <button id="reset" title="回到正面" aria-label="回到正面"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+  </div>
+ </header>
+ <div id="frame" aria-label="角色模型，可拖曳旋轉、滾輪或雙指縮放、雙擊回正"><div id="load" role="status">載入角色</div></div>
+ <aside id="emotions" hidden aria-label="表情">
+  <nav id="mouths" aria-label="神情">
+   <button data-mouth="smile" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 9v1m8-1v1M7.6 14q4.4 5 8.8 0"/></svg>微笑</button>
+   <button data-mouth="laugh" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 9v1m8-1v1M7 13h10c-1.5 6.7-8.5 6.7-10 0Z"/></svg>大笑</button>
+   <button data-mouth="serious" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m6 8 3 1m9-1-3 1M8 10v1m8-1v1M9 16h6"/></svg>認真</button>
+  </nav>
+  <nav id="eyes" aria-label="眼神">
+   <button data-eyes="open" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12q10-14 20 0-10 14-20 0Z"/><circle cx="12" cy="12" r="3.4"/></svg>張眼</button>
+   <button data-eyes="natural" aria-pressed="false" title="自動眨眼"><svg viewBox="0 0 24 24"><path d="M2 14q8-11 17 0-9 11-17 0Z"/><circle cx="10.5" cy="14" r="2.5"/><path d="m18 2 1.2 3L22 6l-2.8 1L18 10l-1.2-3L14 6l2.8-1Z"/></svg>自然</button>
+   <button data-eyes="wink" aria-pressed="false" title="__TITLE__的左眼"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 9v1.4M14 10q2-2.6 4 0M8 14q4 4.8 8-.5"/></svg>眨左眼</button>
+   <button data-eyes="winkRight" aria-pressed="false" title="__TITLE__的右眼"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path transform="translate(24) scale(-1 1)" d="M8 9v1.4M14 10q2-2.6 4 0M8 14q4 4.8 8-.5"/></svg>眨右眼</button>
+   <button data-eyes="closed" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9c4 7 14 7 18 0m-15 3-2 3m5.6-1-.6 3.5m5.4-3.5.6 3.5m3-5.5 2 3"/></svg>閉眼</button>
+  </nav>
+ </aside>
+ <aside id="cameras">
+  <nav id="lenses" aria-label="取景">
+   <button data-lens="front" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="m5 10 7-2 7 2M12 8v6m-4 7 4-7 4 7"/></svg>全身</button>
+   <button data-lens="face"><svg viewBox="0 0 24 24"><path d="M20 11c0 6-5 10-8 10S4 17 4 11C4 5 7 3 12 3s8 2 8 8ZM5 10c4 0 7-3 8-6 2 3 4 4 7 5M9 12v1M15 12v1M10 16q2 2 4 0"/></svg>臉部</button>
+   <button data-lens="left"><svg viewBox="0 0 24 24"><path d="M6 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v8a6.3 6.3 0 0 1-6.5 6.5C8 21.5 6 19 3 14a1.6 1.6 0 0 1 2.5-2Z"/></svg>左手</button>
+   <button data-lens="right"><svg viewBox="0 0 24 24"><path transform="translate(24) scale(-1 1)" d="M6 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v8a6.3 6.3 0 0 1-6.5 6.5C8 21.5 6 19 3 14a1.6 1.6 0 0 1 2.5-2Z"/></svg>右手</button>
+   <button data-lens="torso"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2c0-7 18-7 18 0v2ZM9 15l3 3 3-3"/></svg>半身</button>
+   <button data-lens="back"><svg viewBox="0 0 24 24"><path d="M10 6a9 5 0 1 1-5 2M5 3l5 3-5 3M6 15v4M10 16v4M14 16v4M18 15v4"/></svg>背面</button>
+  </nav>
+ </aside>
+ <footer>
+  <div id="bearing"><svg viewBox="0 0 54 54" aria-hidden="true">
+   <circle cx="27" cy="27" r="23" stroke="#7a90ae"/><path d="M27 0v8m0 38v8M0 27h8m38 0h8"/>
+   <g id="needle"><path d="M27 10 34 27H20Z" stroke="#__ACCENT__" fill="#__SILVER__"/><path d="M27 44 34 27H20Z" fill="#__INK__"/></g>
+  </svg><div><strong id="angle">0°</strong><small id="guide">拖曳旋轉 ・ 滾輪縮放</small></div></div>
+  <nav id="poses" aria-label="姿勢">
+   <button data-mode="Relax" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M6 15l2-6 4-1 4 1 2 6M10 9v6l-1 6M14 9v6l1 6"/></svg>站姿</button>
+   <button data-mode="T"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M2 9h20M12 9v6m-3 6 3-6 3 6"/></svg>展臂</button>
+   <button data-mode="Palms"><svg viewBox="0 0 24 24"><path d="M4 7v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V7M8 4v10m4-12v12m4-10v10M8 19v3m8-3v3"/></svg>張掌</button>
+  </nav>
+  <div id="tools" class="group" role="group" aria-label="動態">
+   <button id="hair" aria-label="髮型物理" title="髮型物理" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 8h9a3 3 0 1 0-3-3M3 12h15a3 3 0 1 0-2-5M3 16h9a3 3 0 1 1-3 3"/></svg></button>
+   <button id="turn" aria-label="自動旋轉" title="自動旋轉" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 6c-8 1-8 10 1 11M16 6c8 1 8 10-1 11M15 14l-3 3 3 3M12 4v6"/></svg><span>旋轉</span></button>
+  </div>
+ </footer>
+</main>
+<script>window.bundle=__PAYLOAD__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

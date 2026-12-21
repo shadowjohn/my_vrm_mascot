@@ -1,0 +1,229 @@
+{
+  "images": {
+    "Damin-Atlas.png": "5571c3c08e34ef394dc1cb867243222e36349f7e7224c2c2b43a9782173d1f25",
+    "Damin-Ear.png": "098da028c72dd52424adb4358b7afa9b61ff4b746722213a8bef4a7d90ab3e53",
+    "Damin-Ear.png.001": "098da028c72dd52424adb4358b7afa9b61ff4b746722213a8bef4a7d90ab3e53",
+    "Damin.Eye.L.png": "ac5e02d99eb2358adf299b70fa756843ce3550341819b939199f78d04bb85531",
+    "Damin.Eye.R.png": "b51676dfc9aa6e4f55fbbf91e1bc113a27030da7789ac1d7fb6c2cf106f20baa",
+    "Damin.Smile.png": "4f627d213c33d075b5da605b9151b6e45ed5cfdfb5492b3c51f762c66021ccbf",
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052"
+  },
+  "vrm": "Damin-Multiview.vrm",
+  "sha256": "bc0c0934694877884479306f6ce9a8cb75db8166d4ae7599ffcf5b0b68fde8ef",
+  "blend_sha256": "575987f63a46231ff7ad6c29347d9c24ffcfdc0c36f12879a753a4ea0046bf6b",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 61,
+  "springs": 3,
+  "joint_count": 9,
+  "sphere_count": 1,
+  "chains": {
+    "DM_Tuft_R": {
+      "bones": [
+        "DM_Tuft_R_0",
+        "DM_Tuft_R_1",
+        "DM_Tuft_R_2"
+      ],
+      "groups": [
+        "DM_Crown"
+      ],
+      "joints_mm": [
+        [
+          -31.0,
+          1677.9996,
+          -11.0
+        ],
+        [
+          -41.9999,
+          1701.9997,
+          -10.0
+        ],
+        [
+          -52.0,
+          1725.9996,
+          -8.0
+        ]
+      ]
+    },
+    "DM_Tuft_C": {
+      "bones": [
+        "DM_Tuft_C_0",
+        "DM_Tuft_C_1",
+        "DM_Tuft_C_2"
+      ],
+      "groups": [
+        "DM_Crown"
+      ],
+      "joints_mm": [
+        [
+          3.0,
+          1678.9999,
+          13.0
+        ],
+        [
+          -1.0001,
+          1710.0,
+          18.0
+        ],
+        [
+          -8.0,
+          1741.0001,
+          15.0
+        ]
+      ]
+    },
+    "DM_Tuft_L": {
+      "bones": [
+        "DM_Tuft_L_0",
+        "DM_Tuft_L_1",
+        "DM_Tuft_L_2"
+      ],
+      "groups": [
+        "DM_Crown"
+      ],
+      "joints_mm": [
+        [
+          34.0,
+          1677.9997,
+          -12.0
+        ],
+        [
+          40.0,
+          1702.9998,
+          -12.0
+        ],
+        [
+          48.0,
+          1725.0,
+          -9.0
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1602.0,
+        -12.0
+      ],
+      "radius_mm": 68.0
+    }
+  ],
+  "mesh_weights": {
+    "Arm.Left": {
+      "vertices": 12362,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 12362,
+      "spring_vertices": 0
+    },
+    "Belt": {
+      "vertices": 496,
+      "spring_vertices": 0
+    },
+    "Boot.L": {
+      "vertices": 7362,
+      "spring_vertices": 0
+    },
+    "Boot.R": {
+      "vertices": 7412,
+      "spring_vertices": 0
+    },
+    "Damin.Band": {
+      "vertices": 768,
+      "spring_vertices": 0
+    },
+    "Damin.Dial": {
+      "vertices": 98,
+      "spring_vertices": 0
+    },
+    "Damin.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Damin.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Damin.Glasses": {
+      "vertices": 4090,
+      "spring_vertices": 0
+    },
+    "Damin.Hinges": {
+      "vertices": 120,
+      "spring_vertices": 0
+    },
+    "Damin.Watch": {
+      "vertices": 134,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 4480,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 8379,
+      "spring_vertices": 3580
+    },
+    "Jacket": {
+      "vertices": 44094,
+      "spring_vertices": 0
+    },
+    "Shirt": {
+      "vertices": 1425,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 41668,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "Damin.Smile"
+    ],
+    "angry": [
+      "Damin.Smile",
+      "Damin.Eye.L",
+      "Damin.Eye.R"
+    ],
+    "blink": [
+      "Damin.Eye.L",
+      "Damin.Eye.R"
+    ],
+    "blink_left": [
+      "Damin.Eye.L"
+    ],
+    "blink_right": [
+      "Damin.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0018476238134743314,
+  "max_sphere_error_mm": 0.00016793415374843695,
+  "groups": {
+    "DM_Crown": [
+      0
+    ]
+  },
+  "weighted_spring_bones": [
+    "DM_Tuft_C_0",
+    "DM_Tuft_C_1",
+    "DM_Tuft_L_0",
+    "DM_Tuft_L_1",
+    "DM_Tuft_R_0",
+    "DM_Tuft_R_1"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "DM_Tuft_R": 4.7544,
+      "DM_Tuft_C": 5.0786,
+      "DM_Tuft_L": 4.2185
+    },
+    "reset_error_mm": 0.0
+  }
+}

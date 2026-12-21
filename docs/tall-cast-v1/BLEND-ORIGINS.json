@@ -1,0 +1,30 @@
+{
+  "Hayama": {
+    "source_blend_sha256": "519da02ec285c23b0f460e31d574a6c6c33ca4c6f91650c3d1c36e3fb77bd4a7",
+    "portable_blend_sha256": "abf76a36458fe80c91c546c7b0025ce44570ba032275956182ab50fed037a133"
+  },
+  "Damin": {
+    "source_blend_sha256": "575987f63a46231ff7ad6c29347d9c24ffcfdc0c36f12879a753a4ea0046bf6b",
+    "portable_blend_sha256": "2c7dffed6456625c0125b592fe6d5b7b73b4b2dd3c2032479398028d2d2f8a2d"
+  },
+  "Xiaomin": {
+    "source_blend_sha256": "2578e515b06cc150ddb0daf982ad53d11ffe37653a3249cdb639a7314734ce41",
+    "portable_blend_sha256": "101d56ef5cf0a8e371815db82c2690fae3f50f59e62fa7520fe37fb45087a50c"
+  },
+  "Xiaohei": {
+    "source_blend_sha256": "bd267c4e1be8872b66046f5f721114f5acaae56c4c223aa43e395dd129c03156",
+    "portable_blend_sha256": "a219fc6fb1c933cf7d102388dd2af4f61dd4c4ba9561e559059d46d38a294dff"
+  },
+  "Zhengwei": {
+    "source_blend_sha256": "685c7eb9365e46baf398785b96ecf9700343121443216ae3d7627204a8beb429",
+    "portable_blend_sha256": "98cff8334e29575f9863754e0d18df54f8c8e69e46590e1f2e371d17933a0d11"
+  },
+  "Second": {
+    "source_blend_sha256": "5e62fc8ffce525f6ab1b3524669a542cfae403599e661b69f706b86803b25d95",
+    "portable_blend_sha256": "5b1243d9c8673442056f76570a916bf91c7cbbcb2f228e50926260cc1b3af81e"
+  },
+  "SecondOne": {
+    "source_blend_sha256": "db942cfefbc1779858b77c64bb436cc835a342b9b0b201ea5055f5b45e0739b8",
+    "portable_blend_sha256": "a82fcce9d562c63e1639471430ce1197c3fc1d6cecfa8515026ab80f34737103"
+  }
+}

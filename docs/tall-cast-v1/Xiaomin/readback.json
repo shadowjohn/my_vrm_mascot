@@ -1,0 +1,209 @@
+{
+  "images": {
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052",
+    "Xiaomin-Atlas.png": "7d1c71cf7289d97416c938fafd7c56f115068e0a7f6986c8437258a9e2fa68ca",
+    "Xiaomin-Ear.png": "f0366fa2c794c529a5a17e498b14f268fc80595f7238d757d22500036b20e79c",
+    "Xiaomin-Ear.png.001": "f0366fa2c794c529a5a17e498b14f268fc80595f7238d757d22500036b20e79c",
+    "Xiaomin.Eye.L.png": "9fade861e284462575d765f8ffa5a699f3af94393b23964f499b9376ef7424ed",
+    "Xiaomin.Eye.R.png": "1e97abb231677741e2e395d548ecb8f8baebe7c390786c64c5016a1fb39194c9",
+    "Xiaomin.Smile.png": "eda72b8e09fcb2a826cb2c8f534f2be91cf233ad5d55a3bb7679cbadda16a0b7"
+  },
+  "vrm": "Xiaomin-Multiview.vrm",
+  "sha256": "da2f5566478da273fcb1793d4ec8cba877084727b31235c3a012fc5ffef646bb",
+  "blend_sha256": "2578e515b06cc150ddb0daf982ad53d11ffe37653a3249cdb639a7314734ce41",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 61,
+  "springs": 3,
+  "joint_count": 9,
+  "sphere_count": 1,
+  "chains": {
+    "XM_Tuft_R": {
+      "bones": [
+        "XM_Tuft_R_0",
+        "XM_Tuft_R_1",
+        "XM_Tuft_R_2"
+      ],
+      "groups": [
+        "XM_Crown"
+      ],
+      "joints_mm": [
+        [
+          -31.0,
+          1608.0002,
+          -11.0
+        ],
+        [
+          -42.0,
+          1631.9999,
+          -10.0
+        ],
+        [
+          -52.0001,
+          1655.9999,
+          -7.9999
+        ]
+      ]
+    },
+    "XM_Tuft_C": {
+      "bones": [
+        "XM_Tuft_C_0",
+        "XM_Tuft_C_1",
+        "XM_Tuft_C_2"
+      ],
+      "groups": [
+        "XM_Crown"
+      ],
+      "joints_mm": [
+        [
+          3.0,
+          1609.0001,
+          13.0
+        ],
+        [
+          -1.0,
+          1640.0003,
+          18.0
+        ],
+        [
+          -8.0001,
+          1671.0006,
+          15.0
+        ]
+      ]
+    },
+    "XM_Tuft_L": {
+      "bones": [
+        "XM_Tuft_L_0",
+        "XM_Tuft_L_1",
+        "XM_Tuft_L_2"
+      ],
+      "groups": [
+        "XM_Crown"
+      ],
+      "joints_mm": [
+        [
+          34.0,
+          1608.0002,
+          -12.0
+        ],
+        [
+          40.0,
+          1633.0003,
+          -12.0
+        ],
+        [
+          48.0,
+          1655.0002,
+          -9.0
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1534.0,
+        -28.0
+      ],
+      "radius_mm": 62.0
+    }
+  ],
+  "mesh_weights": {
+    "Arm.Left": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 5212,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 6395,
+      "spring_vertices": 2769
+    },
+    "Hoodie": {
+      "vertices": 44358,
+      "spring_vertices": 0
+    },
+    "Sneaker.L": {
+      "vertices": 6330,
+      "spring_vertices": 0
+    },
+    "Sneaker.R": {
+      "vertices": 6273,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 31738,
+      "spring_vertices": 0
+    },
+    "Xiaomin.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Xiaomin.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Xiaomin.Glasses": {
+      "vertices": 4090,
+      "spring_vertices": 0
+    },
+    "Xiaomin.Hinges": {
+      "vertices": 120,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "Xiaomin.Smile"
+    ],
+    "angry": [
+      "Xiaomin.Smile",
+      "Xiaomin.Eye.L",
+      "Xiaomin.Eye.R"
+    ],
+    "blink": [
+      "Xiaomin.Eye.L",
+      "Xiaomin.Eye.R"
+    ],
+    "blink_left": [
+      "Xiaomin.Eye.L"
+    ],
+    "blink_right": [
+      "Xiaomin.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0006011829693216433,
+  "max_sphere_error_mm": 0.00014572782090724573,
+  "groups": {
+    "XM_Crown": [
+      0
+    ]
+  },
+  "weighted_spring_bones": [
+    "XM_Tuft_C_0",
+    "XM_Tuft_C_1",
+    "XM_Tuft_L_0",
+    "XM_Tuft_L_1",
+    "XM_Tuft_R_0",
+    "XM_Tuft_R_1"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "XM_Tuft_R": 4.0412,
+      "XM_Tuft_C": 4.9345,
+      "XM_Tuft_L": 4.6402
+    },
+    "reset_error_mm": 0.0
+  }
+}

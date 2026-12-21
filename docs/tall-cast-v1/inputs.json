@@ -1,0 +1,65 @@
+{
+  "Hayama": {
+    "hayama-tall-v1/Hayama/front.png": "61d057fae3a213e788c819fd8bd35098c5dbaa2abd2afb001bb707bcc4cd5634",
+    "hayama-tall-v1/Hayama/side.png": "4e5f417270dfc616d9d1cb36fea603144701fc17bf2ae984bf5edb3cdfc21c29",
+    "hayama-tall-v1/Hayama/back.png": "ceacda86ce974e9a21a858cc98615cccaa35db9baf35e06a2da30cbd690d1a9a",
+    "hayama-tall-v1/Hayama/portrait.png": "6ac6d45047d628d5496249c7f1606c15e1da7fe7129186c275e99240c37939bc",
+    "hayama-tall-v1/Hayama/stern.png": "0bd6d12b58c1b18daffe9eba03a425e4c6781b8c535da857213adda2b9e3cda2",
+    "hayama-tall-v1/Hayama/laugh.png": "4ad11a4c55c1213bf20dca84952e1cbb960dae2b79ae34737d6bcc9d00947d5d",
+    "hayama-tall-v1/Hayama/runs/20261221T171032Z-c6cd8d8852f4/Hayama-20261221T171032Z-c6cd8d8852f4-white.glb": "629451539f9b1566a8c4d6690f24583e3fe54c865d85f38e314e707d86f6456e"
+  },
+  "Damin": {
+    "damin-tall-v1/Damin/front.png": "767fa88606cdd189561b8ef8e34ec164d0e30fc1956c594220dcb1442fd06efb",
+    "damin-tall-v1/Damin/side.png": "e4b09d5ddc83519d1de68ac5b66c44204947e9d5f78f6db70d887317253e80ec",
+    "damin-tall-v1/Damin/back.png": "a7af1d912c742058ca3ea98692e023f846be3cf26320482f3f3e803db39a2fc7",
+    "damin-tall-v1/Damin/portrait.png": "a3e98d8ae38356dfe0dab91c3af8afd6860f30a877ce7d81a7065b2c73731ac8",
+    "damin-tall-v1/Damin/stern.png": "b5b4484f42fd0936bf8c628a8d7890015a19ca2e9c967bcba081e47ae1a61c10",
+    "damin-tall-v1/Damin/laugh.png": "703507f8d02dd169f88e24d9e29ae1c5f390412ece620e6cf05c4190367079cf",
+    "damin-tall-v1/Damin/runs/20261221T172123Z-4c614f13925d/Damin-20261221T172123Z-4c614f13925d-white.glb": "fce7d43c8d0ae57d2ca57a6b880d3e2a38468058351abcebd6050f40e1687825"
+  },
+  "Xiaomin": {
+    "xiaomin-tall-v1/Xiaomin/front.png": "dc410e2db08cd0fb68760be77de27296a74be4cddda06a48d17574654a49583c",
+    "xiaomin-tall-v1/Xiaomin/side.png": "55c8de62e80a05c3abef70d8f391938413d2ad9b0276fc8c2d8d60f71f7ca2e5",
+    "xiaomin-tall-v1/Xiaomin/back.png": "13332e95a61bd1e21853c5cfc3f8673e890fdfa682b8506ac22c1ab5419ac723",
+    "xiaomin-tall-v1/Xiaomin/portrait.png": "3d2c9c7f68de33e8c6a204ada703794167e75a22d89b372c7d7073e08e085980",
+    "xiaomin-tall-v1/Xiaomin/stern.png": "782472192cfcbca79df01daedfa1df0f5386b87551b8be23196b1234872c1f8f",
+    "xiaomin-tall-v1/Xiaomin/laugh.png": "583f58296e6b1ddc7337c2467e089e0e505f8eadea3a466d9aec20ab66700a62",
+    "xiaomin-tall-v1/Xiaomin/runs/20261221T172421Z-649ff2fc08a9/Xiaomin-20261221T172421Z-649ff2fc08a9-white.glb": "28e38c0c30133b0fb76cb6dd1bf8509e6e6020601663a2db9687ec40b7add70a"
+  },
+  "Xiaohei": {
+    "xiaohei-tall-v1/Xiaohei/front.png": "b171171ee6b20953eef1cc4a9a89adce8a242742dcde5f4b7498d2debce19f3a",
+    "xiaohei-tall-v1/Xiaohei/side.png": "1c5c042cb1c5e43fe0ffb24c90825f01274ef73e712f0a8f2a1618b77d3f0045",
+    "xiaohei-tall-v1/Xiaohei/back.png": "75d8838bf4810ea309415e8204683eccf67c6e3d94694492ff8270a52e2c557a",
+    "xiaohei-tall-v1/Xiaohei/portrait.png": "ccfc411807966de53cdff7592a0ce74f31935b2fe1fceae4ac281395ba8ea684",
+    "xiaohei-tall-v1/Xiaohei/stern.png": "e9f9c4f4e9256b10134f7b097b6ab09ac7b67632ccc78d93b9cc7b2de20f7209",
+    "xiaohei-tall-v1/Xiaohei/laugh.png": "4a7552aa33fd7dd253c952fc3b37df847159f8f6947b45d3bce530e32b2a4e8c",
+    "xiaohei-tall-v1/Xiaohei/runs/20261221T171549Z-5bfb2c029590/Xiaohei-20261221T171549Z-5bfb2c029590-white.glb": "5464d6a96768dc125edff4506d491c3007ea25084c0a797cb0fcb275a1354615"
+  },
+  "Zhengwei": {
+    "zhengwei-tall-v1/Zhengwei/front.png": "5855d972159edae43d740392639919bd3cbc7d4f899bc00aac37223d6c7e4f59",
+    "zhengwei-tall-v1/Zhengwei/side.png": "fbb400689c4d826dac4c88e0206b4f44b650cb1be16a58a330c260694b17f371",
+    "zhengwei-tall-v1/Zhengwei/back.png": "59adcb1ed7390b73787bfd1dfb54e2341224cbc23687fda9deeebfb2b372d876",
+    "zhengwei-tall-v1/Zhengwei/portrait.png": "6cbcaf3a7bae29c3a66bf72af654e08f156297a6274816115670fc54aead6216",
+    "zhengwei-tall-v1/Zhengwei/stern.png": "d0988616aa6d549f3ed931759fcb23c90961a36689aae5cb45280b16916c8a67",
+    "zhengwei-tall-v1/Zhengwei/laugh.png": "05302c4805163b8a50d0c2c9313efd99e8b0a0e050677103cb1db52e3856992f",
+    "zhengwei-tall-v1/Zhengwei/runs/20261221T171744Z-a0e5a0b675a0/Zhengwei-20261221T171744Z-a0e5a0b675a0-white.glb": "f0ad0e7e5210105eb7f42f9bcb68e8e11fa5d3f50a2569f9c1498e0f3eaef121"
+  },
+  "Second": {
+    "second-tall-v1/Second/front.png": "9b6fd80967f04f37911224aad36d14ec76b4e2c878b88b6e5c3a36b4ff7026ec",
+    "second-tall-v1/Second/side.png": "012eaa6066507ef75931fd11a59ece9b7d8ef7505c4182b3105c0687bf6e7e42",
+    "second-tall-v1/Second/back.png": "356e76bc25ef66e889727503ebd429bb8b9a1ed2b59a4cc09744ec9d300d4029",
+    "second-tall-v1/Second/portrait.png": "6e40c908cc349b388eb3d7fe7e1082f97f3e1fbd1e05668ac0d58025413cdbb5",
+    "second-tall-v1/Second/stern.png": "fdd57a95048db3ba52726c5a4f4d4f33cf95ad15c6cfc8691434bffbc7bae759",
+    "second-tall-v1/Second/laugh.png": "a33eaf905a61216ba2b648a151b64a461514031e132dc031c6a31f195071890d",
+    "second-tall-v1/Second/runs/20261221T171840Z-fc4c91d53239/Second-20261221T171840Z-fc4c91d53239-white.glb": "534989a7917375c8023ce368dd30f1da44a9b7e53c9e68b3856a0a89a5332bec"
+  },
+  "SecondOne": {
+    "second-one-tall-v1/SecondOne/front.png": "9bf1ba1fdba2ed47f87d077545cc73d1a78695e104d79ec5ccdfe3527bfc0026",
+    "second-one-tall-v1/SecondOne/side.png": "105399af1bad759b818dc7ad61bd3d035219b80478a1ac5406d91ad3f3a7914c",
+    "second-one-tall-v1/SecondOne/back.png": "8bee3cc3b50fbf0b2b15112b9885d089f133150a1252d595a2ba4727e30653fb",
+    "second-one-tall-v1/SecondOne/portrait.png": "dc3b9b838bc41ae8f61f081dffd6201e898d2e13cee038d339e9edc7dc505110",
+    "second-one-tall-v1/SecondOne/stern.png": "2a13923b5aa0ab0cf7a65b13a0e9b0062bd1e43ef64b237c33aa02b6f50dbf30",
+    "second-one-tall-v1/SecondOne/laugh.png": "dd523b2c969dab53a9956f83f25b428e61f5ee953506c7412d8f1e12946651e4",
+    "second-one-tall-v1/SecondOne/runs/20261221T172100Z-5dfda30dcc45/SecondOne-20261221T172100Z-5dfda30dcc45-white.glb": "ca58c68481fb957b4c80afa045c2a6a06cd8944f73bceee9244210b804f92040"
+  }
+}

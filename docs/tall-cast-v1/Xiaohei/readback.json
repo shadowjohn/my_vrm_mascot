@@ -1,0 +1,250 @@
+{
+  "images": {
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052",
+    "Xiaohei-Atlas.png": "8fdc76bb19e70b63bcd409db515805f367515e1cbaf4147ddd9c2436b4a63b75",
+    "Xiaohei-Ear.png": "e035cf07f810aa3ab7ca616c6136d942ccddb63f01908388cb5d0464302931b3",
+    "Xiaohei-Ear.png.001": "e035cf07f810aa3ab7ca616c6136d942ccddb63f01908388cb5d0464302931b3",
+    "Xiaohei.Eye.L.png": "41f0ef8ff010915976fd7078fb2d3758bc88c8a431a2bf483bd6441d11e38d01",
+    "Xiaohei.Eye.R.png": "3b0571a83b53fb3d2416a101f73b7ed518febbf47ef863e1f21f2d76b48f442e",
+    "Xiaohei.Smile.png": "21b56fe0974d4fcc8145e6cdb78866779f45409af9fc452637e15958a0c7e349"
+  },
+  "vrm": "Xiaohei-Multiview.vrm",
+  "sha256": "59975cd0d82a936bf22507bcd64fda9393c6b72a5ded96eaafdfe9be3a9a0234",
+  "blend_sha256": "bd267c4e1be8872b66046f5f721114f5acaae56c4c223aa43e395dd129c03156",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 54,
+  "springs": 1,
+  "joint_count": 2,
+  "sphere_count": 1,
+  "chains": {
+    "Satchel": {
+      "bones": [
+        "Satchel_Sway",
+        "Satchel_Sway_Tip"
+      ],
+      "groups": [
+        "Coat"
+      ],
+      "joints_mm": [
+        [
+          -149.6052,
+          1089.9255,
+          137.3367
+        ],
+        [
+          -136.7719,
+          985.6004,
+          155.5457
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "spine",
+      "centre_mm": [
+        -102.8348,
+        988.553,
+        71.1089
+      ],
+      "radius_mm": 71.0
+    }
+  ],
+  "mesh_weights": {
+    "Arm.Left": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 3600,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 8405,
+      "spring_vertices": 0
+    },
+    "Jacket": {
+      "vertices": 50696,
+      "spring_vertices": 0
+    },
+    "Satchel.Binding": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Buckle": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Cross.Canvas": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Satchel.Cross.Thread": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Satchel.Cross.Webbing": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Satchel.Epaulette.Canvas": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Satchel.Epaulette.Thread": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Satchel.Epaulette.Webbing": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Satchel.Flap": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.FlapEdge": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Gusset": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Hem.Canvas": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Satchel.Hem.Thread": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Satchel.Hem.Webbing": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Satchel.Leather": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Loop": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Mark0": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Mark1": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Mark2": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Patch": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Pocket": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Pull": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Rear.Canvas": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Satchel.Rear.Thread": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Satchel.Rear.Webbing": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Satchel.Tab": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Teeth": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Satchel.Zip": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Shirt": {
+      "vertices": 1884,
+      "spring_vertices": 0
+    },
+    "Sneaker.L": {
+      "vertices": 7087,
+      "spring_vertices": 0
+    },
+    "Sneaker.R": {
+      "vertices": 7048,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 45552,
+      "spring_vertices": 0
+    },
+    "Xiaohei.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Xiaohei.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "Xiaohei.Smile"
+    ],
+    "angry": [
+      "Xiaohei.Smile",
+      "Xiaohei.Eye.L",
+      "Xiaohei.Eye.R"
+    ],
+    "blink": [
+      "Xiaohei.Eye.L",
+      "Xiaohei.Eye.R"
+    ],
+    "blink_left": [
+      "Xiaohei.Eye.L"
+    ],
+    "blink_right": [
+      "Xiaohei.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0014300117715756342,
+  "max_sphere_error_mm": 0.00011967404487884797,
+  "groups": {
+    "Coat": [
+      0
+    ]
+  },
+  "weighted_spring_bones": [
+    "Satchel_Sway"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "Satchel": 5.1014
+    },
+    "reset_error_mm": 0.0
+  }
+}

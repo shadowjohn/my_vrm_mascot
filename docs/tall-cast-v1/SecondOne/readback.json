@@ -1,0 +1,175 @@
+{
+  "images": {
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052",
+    "SecondOne-Atlas.png": "11ee0d65df7628cde484e15c07839b81c27cd9ec828c5fa856ded846e4f626ee",
+    "SecondOne-Ear.png": "ca97711c7a001b7a6006559e5d14c4c05dcf8a354b954840e59fb29c95a077fc",
+    "SecondOne-Ear.png.001": "ca97711c7a001b7a6006559e5d14c4c05dcf8a354b954840e59fb29c95a077fc",
+    "SecondOne.Eye.L.png": "5783611f42c6ad13e36ce9b61a6310390313d137c0f638d89c940d2de2d807a7",
+    "SecondOne.Eye.R.png": "4fc702b04e9041529f7b1441175f16f12dc1e28664629b5c6f543fe53f1fce9b",
+    "SecondOne.Smile.png": "d013e971e432020477f7df809e65ce825f3663ffd258584da5f0b9daf77debd8"
+  },
+  "vrm": "SecondOne-Multiview.vrm",
+  "sha256": "cd2106fc379cdccaa9281cb6c39dfedd75e7398ae9cad4699480cf91d85c9490",
+  "blend_sha256": "db942cfefbc1779858b77c64bb436cc835a342b9b0b201ea5055f5b45e0739b8",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 58,
+  "springs": 2,
+  "joint_count": 6,
+  "sphere_count": 1,
+  "chains": {
+    "Tuft_R": {
+      "bones": [
+        "Tuft_R_0",
+        "Tuft_R_1",
+        "Tuft_R_2"
+      ],
+      "groups": [
+        "Youth_Crown"
+      ],
+      "joints_mm": [
+        [
+          -30.0,
+          1355.9998,
+          -21.0
+        ],
+        [
+          -36.0,
+          1381.9997,
+          -17.0
+        ],
+        [
+          -39.0,
+          1402.9998,
+          -13.0
+        ]
+      ]
+    },
+    "Tuft_L": {
+      "bones": [
+        "Tuft_L_0",
+        "Tuft_L_1",
+        "Tuft_L_2"
+      ],
+      "groups": [
+        "Youth_Crown"
+      ],
+      "joints_mm": [
+        [
+          31.0,
+          1352.9999,
+          -20.0
+        ],
+        [
+          37.0,
+          1379.9999,
+          -16.0
+        ],
+        [
+          39.0,
+          1403.9999,
+          -15.0
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1274.9996,
+        -25.0
+      ],
+      "radius_mm": 86.0
+    }
+  ],
+  "mesh_weights": {
+    "Ankles": {
+      "vertices": 3352,
+      "spring_vertices": 0
+    },
+    "Arm.Left": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 8238,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 15085,
+      "spring_vertices": 5390
+    },
+    "Jeans": {
+      "vertices": 34057,
+      "spring_vertices": 0
+    },
+    "Raglan": {
+      "vertices": 38042,
+      "spring_vertices": 0
+    },
+    "SecondOne.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "SecondOne.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Sneaker.L": {
+      "vertices": 4460,
+      "spring_vertices": 0
+    },
+    "Sneaker.R": {
+      "vertices": 4427,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "SecondOne.Smile"
+    ],
+    "angry": [
+      "SecondOne.Smile",
+      "SecondOne.Eye.L",
+      "SecondOne.Eye.R"
+    ],
+    "blink": [
+      "SecondOne.Eye.L",
+      "SecondOne.Eye.R"
+    ],
+    "blink_left": [
+      "SecondOne.Eye.L"
+    ],
+    "blink_right": [
+      "SecondOne.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0006229705739804499,
+  "max_sphere_error_mm": 0.00024328845546509563,
+  "groups": {
+    "Youth_Crown": [
+      0
+    ]
+  },
+  "weighted_spring_bones": [
+    "Tuft_L_0",
+    "Tuft_L_1",
+    "Tuft_R_0",
+    "Tuft_R_1"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "Tuft_R": 4.4691,
+      "Tuft_L": 4.4544
+    },
+    "reset_error_mm": 0.0
+  }
+}

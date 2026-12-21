@@ -1,0 +1,298 @@
+{
+  "images": {
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052",
+    "Zhengwei-Atlas.png": "8590572d7acfb19351289d23016b94858a8d36e4760cb8dae38893c43d9b0d27",
+    "Zhengwei-Ear.png": "c89897681648447e586a5d1dbb90c9c38913e57b64a1fcef08d4014b65d94b36",
+    "Zhengwei-Ear.png.001": "c89897681648447e586a5d1dbb90c9c38913e57b64a1fcef08d4014b65d94b36",
+    "Zhengwei.Eye.L.png": "93c0a107689458b979245f0dd94af702c51abc8a386a0fa85182a7ab10bbd3c9",
+    "Zhengwei.Eye.R.png": "6ec6bedf9951c741ae071327d79f1df1528a2227c2cf3897d2e83b1208cba4d7",
+    "Zhengwei.Smile.png": "25085d9a598cc501bb89d87eb72a196629a49e63b3519085ea80cb7454732336"
+  },
+  "vrm": "Zhengwei-Multiview.vrm",
+  "sha256": "7ea98757e64ebf0a27ea722dfe0d5582634259336fa3d9177f5ef40d6a288d3a",
+  "blend_sha256": "685c7eb9365e46baf398785b96ecf9700343121443216ae3d7627204a8beb429",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 54,
+  "springs": 1,
+  "joint_count": 2,
+  "sphere_count": 1,
+  "chains": {
+    "Camera": {
+      "bones": [
+        "Camera_Sway",
+        "Camera_Sway_Tip"
+      ],
+      "groups": [
+        "Coat"
+      ],
+      "joints_mm": [
+        [
+          2.0203,
+          1197.9525,
+          124.0
+        ],
+        [
+          -1.7854,
+          1117.0418,
+          136.0
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "chest",
+      "centre_mm": [
+        -1.6444,
+        1120.0386,
+        45.0
+      ],
+      "radius_mm": 71.0
+    }
+  ],
+  "mesh_weights": {
+    "Arm.Left": {
+      "vertices": 12282,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 12282,
+      "spring_vertices": 0
+    },
+    "Camera.Back": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Bounce": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Chrome": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Eyelet.L": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Eyelet.R": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Finder": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Grip": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Housing": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Leather": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Lens.00": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.01": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.02": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.03": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.04": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.05": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.06": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.07": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.08": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.09": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Lens.10": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Light": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Prism": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Reflection": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Shutter": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Strap.L.Canvas": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Camera.Strap.L.Thread": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Camera.Strap.L.Webbing": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Camera.Strap.R.Canvas": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Camera.Strap.R.Thread": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Camera.Strap.R.Webbing": {
+      "vertices": 810,
+      "spring_vertices": 0
+    },
+    "Camera.Stud.L": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Stud.R": {
+      "vertices": 192,
+      "spring_vertices": 192
+    },
+    "Camera.Trigger": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Camera.Tuck.L.Canvas": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Camera.Tuck.L.Thread": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Camera.Tuck.L.Webbing": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Camera.Tuck.R.Canvas": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Camera.Tuck.R.Thread": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Camera.Tuck.R.Webbing": {
+      "vertices": 560,
+      "spring_vertices": 0
+    },
+    "Camera.Wheel": {
+      "vertices": 168,
+      "spring_vertices": 168
+    },
+    "Face.Neck": {
+      "vertices": 2792,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 10375,
+      "spring_vertices": 0
+    },
+    "Overshirt": {
+      "vertices": 41738,
+      "spring_vertices": 0
+    },
+    "Shirt": {
+      "vertices": 1695,
+      "spring_vertices": 0
+    },
+    "Sneaker.L": {
+      "vertices": 7101,
+      "spring_vertices": 0
+    },
+    "Sneaker.R": {
+      "vertices": 6861,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 38140,
+      "spring_vertices": 0
+    },
+    "Zhengwei.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Zhengwei.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "Zhengwei.Smile"
+    ],
+    "angry": [
+      "Zhengwei.Smile",
+      "Zhengwei.Eye.L",
+      "Zhengwei.Eye.R"
+    ],
+    "blink": [
+      "Zhengwei.Eye.L",
+      "Zhengwei.Eye.R"
+    ],
+    "blink_left": [
+      "Zhengwei.Eye.L"
+    ],
+    "blink_right": [
+      "Zhengwei.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0014300117715756342,
+  "max_sphere_error_mm": 0.00012050650376970533,
+  "groups": {
+    "Coat": [
+      0
+    ]
+  },
+  "weighted_spring_bones": [
+    "Camera_Sway"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "Camera": 5.3379
+    },
+    "reset_error_mm": 0.0
+  }
+}

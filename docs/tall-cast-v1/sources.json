@@ -1,0 +1,112 @@
+{
+  "Hayama": {
+    "label": "羽山",
+    "vrm": {
+      "path": "models/hayama-tall-v1.vrm",
+      "sha256": "4087369b870d7b10723aae75eb1f2cf63ef16126d4bab6182ddc64961308b404"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/hayama-tall-relax.vrma",
+      "sha256": "da65783994a6ef155e44d8e2ed521a3896258499753721fcf256330c6953815d"
+    }
+  },
+  "Abao": {
+    "label": "阿寶",
+    "vrm": {
+      "path": "models/abao-tall-v2.1.vrm",
+      "sha256": "34cfac359bbf933f8dff7a12fa70fa9c6fa89aacfe578499a65e278f18fbda96"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/abao-tall-relax.vrma",
+      "sha256": "28f0420d12cf48ae02bc37de58afd18aaddfb2e2c6e1a0e1616e615a1501d0d7"
+    }
+  },
+  "MsWei": {
+    "label": "魏小姐",
+    "vrm": {
+      "path": "models/mswei-tall-v1.vrm",
+      "sha256": "1a2d1d17f3d770716ed297098b59fb767982fa9daacd40709bb5c37c348e461b"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/mswei-tall-relax.vrma",
+      "sha256": "eb31ddc95e8f9ef64da5682c0eddd10fd125a8321e3425f5b59d823a14548df1"
+    }
+  },
+  "Damin": {
+    "label": "大閔",
+    "vrm": {
+      "path": "models/damin-tall-v1.vrm",
+      "sha256": "bc0c0934694877884479306f6ce9a8cb75db8166d4ae7599ffcf5b0b68fde8ef"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/damin-tall-relax.vrma",
+      "sha256": "0105fe3a9c55f3729eb36f4732f1046e10bd0cc505e7207d358a6f553d246cf1"
+    }
+  },
+  "Xiaomin": {
+    "label": "小閔",
+    "vrm": {
+      "path": "models/xiaomin-tall-v1.vrm",
+      "sha256": "da2f5566478da273fcb1793d4ec8cba877084727b31235c3a012fc5ffef646bb"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/xiaomin-tall-relax.vrma",
+      "sha256": "5d8bcebd9395125ceed163b66c58b9787c325d23266841f6c97b8e6b653ca105"
+    }
+  },
+  "Xiaohei": {
+    "label": "小黑",
+    "vrm": {
+      "path": "models/xiaohei-tall-v1.vrm",
+      "sha256": "59975cd0d82a936bf22507bcd64fda9393c6b72a5ded96eaafdfe9be3a9a0234"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/xiaohei-tall-relax.vrma",
+      "sha256": "8950c17a6ce7eb781d8d2ea2d370b33486c0ca6fd1a29c9d15bfd3503bdafcac"
+    }
+  },
+  "Zhengwei": {
+    "label": "正偉",
+    "vrm": {
+      "path": "models/zhengwei-tall-v1.vrm",
+      "sha256": "7ea98757e64ebf0a27ea722dfe0d5582634259336fa3d9177f5ef40d6a288d3a"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/zhengwei-tall-relax.vrma",
+      "sha256": "2ba341555f0336a4baf59c19ae1be225ad8884168c97372d9b8cb190f9787967"
+    }
+  },
+  "Second": {
+    "label": "二世",
+    "vrm": {
+      "path": "models/second-tall-v1.vrm",
+      "sha256": "351af798d490a066908d5e9a0d4692af6b2aebcd809f889782417b8d5c1e32f0"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/second-tall-relax.vrma",
+      "sha256": "be1378802c66a50710c7d4f3b494458c7b1b62df4e12d2f257bdf0c1739dd5e5"
+    }
+  },
+  "SecondOne": {
+    "label": "二世之一",
+    "vrm": {
+      "path": "models/second-one-tall-v1.vrm",
+      "sha256": "cd2106fc379cdccaa9281cb6c39dfedd75e7398ae9cad4699480cf91d85c9490"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/second-one-tall-relax.vrma",
+      "sha256": "c54f426689eee42c8d002c0db46e8c164fa0215b1b779b3556a2e2b204187840"
+    }
+  },
+  "Xiaomi": {
+    "label": "小咪",
+    "vrm": {
+      "path": "models/xiaomi-tall-v10.vrm",
+      "sha256": "d891e9e4b0d5d6b0bca2b09826d873b588ce7d74dfe950fbc154c5653278cf39"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/xiaomi-tall-relax.vrma",
+      "sha256": "022965e87078a5f3f7f16f4e1ed14665daba67059b180097da15fa7fe4bb957d"
+    }
+  }
+}

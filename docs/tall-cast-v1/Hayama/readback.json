@@ -1,0 +1,214 @@
+{
+  "images": {
+    "Hayama-Atlas.png": "c242c6ff71666568c5f9d9114ab0fa8f123dd5e2985df7b0efbcd933d59daf21",
+    "Hayama-Ear.png": "513a2720fbf279b31c55a36d3c7fb552664683d1995fdb19507fc02e697ce0fa",
+    "Hayama-Ear.png.001": "513a2720fbf279b31c55a36d3c7fb552664683d1995fdb19507fc02e697ce0fa",
+    "Hayama-Silver.png": "3460e83750bb0514068fdb92683a2ed2c943053deb127e764fe5cccd5c63d6b6",
+    "Hayama.Eye.L.png": "39f26ab524a79c5f3f9ad3d0b9abd5ffced3e991c43bf3a83162a81520570c26",
+    "Hayama.Eye.R.png": "27879b3adbd37a2c7cf7cac05187d77b58b2c55c26b94b331d10296438905cca",
+    "Hayama.Smile.png": "c12a5aaf13f82dbda0427857942aa40f7527dae61f8b3d89cd3ec81d11d016e3",
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052"
+  },
+  "vrm": "Hayama-Multiview.vrm",
+  "sha256": "4087369b870d7b10723aae75eb1f2cf63ef16126d4bab6182ddc64961308b404",
+  "blend_sha256": "519da02ec285c23b0f460e31d574a6c6c33ca4c6f91650c3d1c36e3fb77bd4a7",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 61,
+  "springs": 3,
+  "joint_count": 9,
+  "sphere_count": 1,
+  "chains": {
+    "HY_Tuft_R": {
+      "bones": [
+        "HY_Tuft_R_0",
+        "HY_Tuft_R_1",
+        "HY_Tuft_R_2"
+      ],
+      "groups": [
+        "HY_Crown"
+      ],
+      "joints_mm": [
+        [
+          -31.0,
+          1657.9999,
+          -11.0
+        ],
+        [
+          -42.0,
+          1682.0,
+          -10.0
+        ],
+        [
+          -52.0,
+          1706.0,
+          -8.0
+        ]
+      ]
+    },
+    "HY_Tuft_C": {
+      "bones": [
+        "HY_Tuft_C_0",
+        "HY_Tuft_C_1",
+        "HY_Tuft_C_2"
+      ],
+      "groups": [
+        "HY_Crown"
+      ],
+      "joints_mm": [
+        [
+          3.0,
+          1658.9998,
+          13.0
+        ],
+        [
+          -1.0,
+          1689.9998,
+          18.0
+        ],
+        [
+          -8.0,
+          1720.9998,
+          15.0
+        ]
+      ]
+    },
+    "HY_Tuft_L": {
+      "bones": [
+        "HY_Tuft_L_0",
+        "HY_Tuft_L_1",
+        "HY_Tuft_L_2"
+      ],
+      "groups": [
+        "HY_Crown"
+      ],
+      "joints_mm": [
+        [
+          34.0,
+          1657.9999,
+          -12.0
+        ],
+        [
+          40.0,
+          1683.0,
+          -12.0
+        ],
+        [
+          48.0,
+          1705.0,
+          -9.0
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1586.9997,
+        1.0
+      ],
+      "radius_mm": 68.0
+    }
+  ],
+  "mesh_weights": {
+    "Arm.Left": {
+      "vertices": 11962,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 11962,
+      "spring_vertices": 0
+    },
+    "Belt": {
+      "vertices": 443,
+      "spring_vertices": 0
+    },
+    "Boot.L": {
+      "vertices": 8756,
+      "spring_vertices": 0
+    },
+    "Boot.R": {
+      "vertices": 8733,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 3821,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 7616,
+      "spring_vertices": 3648
+    },
+    "Hayama.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Hayama.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Hayama.Spanner.L": {
+      "vertices": 1404,
+      "spring_vertices": 0
+    },
+    "Jacket": {
+      "vertices": 48758,
+      "spring_vertices": 0
+    },
+    "Shirt": {
+      "vertices": 1684,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 44530,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "Hayama.Smile"
+    ],
+    "angry": [
+      "Hayama.Smile",
+      "Hayama.Eye.L",
+      "Hayama.Eye.R"
+    ],
+    "blink": [
+      "Hayama.Eye.L",
+      "Hayama.Eye.R"
+    ],
+    "blink_left": [
+      "Hayama.Eye.L"
+    ],
+    "blink_right": [
+      "Hayama.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0014300117715756342,
+  "max_sphere_error_mm": 0.00014737830189722438,
+  "groups": {
+    "HY_Crown": [
+      0
+    ]
+  },
+  "weighted_spring_bones": [
+    "HY_Tuft_C_0",
+    "HY_Tuft_C_1",
+    "HY_Tuft_L_0",
+    "HY_Tuft_L_1",
+    "HY_Tuft_R_0",
+    "HY_Tuft_R_1"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "HY_Tuft_R": 4.009,
+      "HY_Tuft_C": 4.9893,
+      "HY_Tuft_L": 4.5579
+    },
+    "reset_error_mm": 0.0
+  }
+}

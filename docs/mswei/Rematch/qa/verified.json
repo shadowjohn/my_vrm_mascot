@@ -1,0 +1,333 @@
+{
+  "sha256": "0d196db010b94fffe10808ce366cb1daa0f1aa280fbff915e6e967a5563181f9",
+  "info": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "60.000000",
+        "nb_frames": "1800",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "duration": "60.000000",
+        "nb_frames": "2814"
+      }
+    ],
+    "format": {
+      "duration": "60.000000",
+      "size": "81090707"
+    }
+  },
+  "loudness": "Summary:\r\n\r\n  Integrated loudness:\r\n    I:         -14.2 LUFS\r\n    Threshold: -24.3 LUFS\r\n\r\n  Loudness range:\r\n    LRA:         2.6 LU\r\n    Threshold: -34.2 LUFS\r\n    LRA low:   -15.8 LUFS\r\n    LRA high:  -13.1 LUFS\r\n\r\n  True peak:\r\n    Peak:       -1.0 dBFS\r\n[out#0/null @ 000002159fcfad00] video:745KiB audio:11252KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\r\nframe= 1800 fps=553 q=-0.0 Lsize=N/A time=00:01:00.01 bitrate=N/A speed=18.4x elapsed=0:00:03.25    \r\n",
+  "gaps": {
+    "maxAbsAtHitMM": 0,
+    "minNearMM": -0.6,
+    "minMissMM": 400.4
+  },
+  "cues": 99,
+  "checks": [
+    {
+      "frame": 165,
+      "actor": "Zhengwei",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 186,
+      "actor": "Zhengwei",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 219,
+      "actor": "Zhengwei",
+      "mm": 0,
+      "type": "kick",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 285,
+      "actor": "Xiaomin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 315,
+      "actor": "Xiaomin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 354,
+      "actor": "Xiaomin",
+      "mm": 0,
+      "type": "kick",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 435,
+      "actor": "Second",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 462,
+      "actor": "Second",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 555,
+      "actor": "SecondOne",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 579,
+      "actor": "SecondOne",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 696,
+      "actor": "Xiaohei",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 759,
+      "actor": "Xiaohei",
+      "mm": 0,
+      "type": "kick",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 825,
+      "actor": "Abao",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 855,
+      "actor": "Abao",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 894,
+      "actor": "Abao",
+      "mm": 0,
+      "type": "punch",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 975,
+      "actor": "Xiaomi",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1005,
+      "actor": "Xiaomi",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1035,
+      "actor": "Xiaomi",
+      "mm": 0,
+      "type": "kick",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1095,
+      "actor": "Hayama",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1113,
+      "actor": "Hayama",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1134,
+      "actor": "Hayama",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1167,
+      "actor": "Hayama",
+      "mm": 0,
+      "type": "kick",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1365,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "clash",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1410,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1434,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "clash",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1530,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1548,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1572,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1605,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "block",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 1650,
+      "actor": "Damin",
+      "mm": 0,
+      "type": "heavy",
+      "deltaAudioMs": 0
+    },
+    {
+      "frame": 617,
+      "actor": "SecondOne",
+      "mm": 0,
+      "type": "clash",
+      "deltaAudioMs": -16.7
+    }
+  ],
+  "tests": [
+    {
+      "frame": 28,
+      "time": 0.94,
+      "bytes": 300965,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 81,
+      "time": 2.706666,
+      "bytes": 302498,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 220,
+      "time": 7.34,
+      "bytes": 303441,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 617,
+      "time": 20.573333,
+      "bytes": 304692,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 1170,
+      "time": 39.006666,
+      "bytes": 291794,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 1367,
+      "time": 45.573333,
+      "bytes": 273646,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 1651,
+      "time": 55.04,
+      "bytes": 217169,
+      "stillEncoder": "ffmpeg"
+    },
+    {
+      "frame": 1792,
+      "time": 59.74,
+      "bytes": 453466,
+      "stillEncoder": "ffmpeg"
+    }
+  ],
+  "chrome": "159.0.8154.113",
+  "playback": [
+    {
+      "from": 19.55,
+      "time": 21.533167,
+      "ended": false,
+      "decoded": 301
+    },
+    {
+      "from": 44.9,
+      "time": 46.769574,
+      "ended": false,
+      "decoded": 389
+    },
+    {
+      "from": 58.26,
+      "time": 60,
+      "ended": true,
+      "decoded": 497
+    }
+  ]
+}

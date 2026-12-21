@@ -54,6 +54,10 @@ node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --ou
 
 ### 長身版表情舞台
 
+[十人站姿與 Q 版對照](docs/tall-cast-v1/index.html) · [七人表情表](docs/tall-cast-v1/Faces.html) · [羽山等七位長身版 V1 模型、動作與母檔](docs/tall-cast-v1/README.md)
+
+[《魏小姐 1v9・天台再戰》](docs/mswei/Rematch/README.md) 是全員長身版的一分鐘對打短片，附 1080p、720p 與重拍腳本。大閔於第 40 秒登場。
+
 | 角色 | 離線舞台 | 影片 | 模型與重建 |
 |---|---|---|---|
 | 阿寶 V2.1 | [微笑、眨眼與側辮物理](docs/abao/Greeting/Abao-Multiview.html) | [環繞招手 · 8 秒](docs/abao/Greeting/Abao-Greeting.mp4) | [VRM、Blender 與三個動作](docs/abao/Greeting/README.md) |

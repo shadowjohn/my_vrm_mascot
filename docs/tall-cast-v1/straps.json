@@ -1,0 +1,152 @@
+[
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Cross",
+      "Epaulette"
+    ],
+    "material": "Webbing",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Cross",
+      "Epaulette"
+    ],
+    "material": "Canvas",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Cross",
+      "Epaulette"
+    ],
+    "material": "Thread",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Rear",
+      "Epaulette"
+    ],
+    "material": "Webbing",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Rear",
+      "Epaulette"
+    ],
+    "material": "Canvas",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Rear",
+      "Epaulette"
+    ],
+    "material": "Thread",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Rear",
+      "Hem"
+    ],
+    "material": "Webbing",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Rear",
+      "Hem"
+    ],
+    "material": "Canvas",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Xiaohei",
+    "parts": [
+      "Rear",
+      "Hem"
+    ],
+    "material": "Thread",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Zhengwei",
+    "parts": [
+      "Strap.R",
+      "Tuck.R"
+    ],
+    "material": "Webbing",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Zhengwei",
+    "parts": [
+      "Strap.R",
+      "Tuck.R"
+    ],
+    "material": "Canvas",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Zhengwei",
+    "parts": [
+      "Strap.R",
+      "Tuck.R"
+    ],
+    "material": "Thread",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Zhengwei",
+    "parts": [
+      "Strap.L",
+      "Tuck.L"
+    ],
+    "material": "Webbing",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Zhengwei",
+    "parts": [
+      "Strap.L",
+      "Tuck.L"
+    ],
+    "material": "Canvas",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  },
+  {
+    "actor": "Zhengwei",
+    "parts": [
+      "Strap.L",
+      "Tuck.L"
+    ],
+    "material": "Thread",
+    "max_gap_mm": 0.0,
+    "weight_delta": 0.0
+  }
+]

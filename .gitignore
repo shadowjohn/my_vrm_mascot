@@ -118,4 +118,27 @@ conda_vm/*
 !/motions/gestures/mswei-tall-wave.vrma
 !/motions/poses/standing/mswei-tall-palms.vrma
 !/motions/poses/standing/mswei-tall-relax.vrma
+# Seven tall V1 performers
+!/models/hayama-tall-v1.vrm
+!/motions/poses/standing/hayama-tall-relax.vrma
+!/motions/poses/standing/hayama-tall-palms.vrma
+!/models/damin-tall-v1.vrm
+!/motions/poses/standing/damin-tall-relax.vrma
+!/motions/poses/standing/damin-tall-palms.vrma
+!/models/xiaomin-tall-v1.vrm
+!/motions/poses/standing/xiaomin-tall-relax.vrma
+!/motions/poses/standing/xiaomin-tall-palms.vrma
+!/models/xiaohei-tall-v1.vrm
+!/motions/poses/standing/xiaohei-tall-relax.vrma
+!/motions/poses/standing/xiaohei-tall-palms.vrma
+!/models/zhengwei-tall-v1.vrm
+!/motions/poses/standing/zhengwei-tall-relax.vrma
+!/motions/poses/standing/zhengwei-tall-palms.vrma
+!/models/second-tall-v1.vrm
+!/motions/poses/standing/second-tall-relax.vrma
+!/motions/poses/standing/second-tall-palms.vrma
+!/models/second-one-tall-v1.vrm
+!/motions/poses/standing/second-one-tall-relax.vrma
+!/motions/poses/standing/second-one-tall-palms.vrma
+!/motions/gestures/hayama-tall-wave.vrma
 sounds/
