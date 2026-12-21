@@ -1,5 +1,7 @@
 # 阿寶與地圖 · v8
 
+長身版另見[阿寶 V2.1 互動展示與招手影片](Greeting/README.md)。下方是 Q 版持圖造型。
+
 下載或在本機開啟 [互動預覽](Abao-Map-v8.html)。單檔已內嵌原稿、VRM、VRMA 和播放器，可用 Chrome 離線開啟。拖曳轉動，滾輪縮放，雙擊回正。按「腰包」看右前方向和褲子的明線，按「手部」看握筆與拿圖。GitHub 網頁只顯示原始檔。
 
 [原畫對照](Abao-comparison.png) · [正面與兩個斜角](Abao-angles.png) · [v7、v8 細節](Abao-details.png) · [四角度腰包](Abao-pouch.png) · [6 秒環繞](Abao-Map-v8.mp4)

@@ -1,0 +1,284 @@
+{
+  "images": {
+    "Abao-Atlas.png": "e5ee4098a02f78b052f271c2115ddf09d77cdf0ea7553651a27675f1c4ea7316",
+    "Abao-Plait.png": "35cee592f380e3febc21dfc123bbb9a561c8362a5872121187f1c640865df458",
+    "Abao-Plait.png.001": "35cee592f380e3febc21dfc123bbb9a561c8362a5872121187f1c640865df458",
+    "Abao-Plait.png.002": "35cee592f380e3febc21dfc123bbb9a561c8362a5872121187f1c640865df458",
+    "Abao.Eye.L.png": "f946be8c8f8b6ecc5e40436dfd68e7072b75ca4f8a623fd89b20fb490e3354ef",
+    "Abao.Eye.R.png": "52086429bde63132c02e76908053fa335fac858d991a7955556cdae6c5843c1e",
+    "Abao.Smile.png": "f513afadbcc44a1e596c0f38e14fb2c25b62ccb0da44b3e201d1992c6b2925bf",
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052"
+  },
+  "vrm": "Abao-Multiview.vrm",
+  "sha256": "34cfac359bbf933f8dff7a12fa70fa9c6fa89aacfe578499a65e278f18fbda96",
+  "blend_sha256": "1e6a5e5c0e5365a4a40943e236b3bce8a093232612654dff62260d2796fc01a3",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 60,
+  "springs": 1,
+  "joint_count": 8,
+  "sphere_count": 5,
+  "chains": {
+    "AB_Plait": {
+      "bones": [
+        "AB_Plait_0",
+        "AB_Plait_1",
+        "AB_Plait_2",
+        "AB_Plait_3",
+        "AB_Plait_4",
+        "AB_Plait_5",
+        "AB_Plait_6",
+        "AB_Plait_7"
+      ],
+      "groups": [
+        "AB_Shoulder"
+      ],
+      "joints_mm": [
+        [
+          94.0,
+          1447.9998,
+          -39.0
+        ],
+        [
+          96.0,
+          1434.9999,
+          -10.0
+        ],
+        [
+          96.0,
+          1420.9999,
+          21.0001
+        ],
+        [
+          94.9999,
+          1397.9998,
+          51.0002
+        ],
+        [
+          95.9999,
+          1362.9998,
+          71.0002
+        ],
+        [
+          100.0,
+          1339.9998,
+          89.0001
+        ],
+        [
+          103.0,
+          1316.9998,
+          108.0001
+        ],
+        [
+          96.0,
+          1296.9998,
+          119.0002
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        97.0,
+        1362.9998,
+        -45.0
+      ],
+      "radius_mm": 49.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        66.0,
+        1348.9999,
+        6.0
+      ],
+      "radius_mm": 42.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        96.0,
+        1327.9998,
+        4.0
+      ],
+      "radius_mm": 43.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        73.0,
+        1259.9998,
+        42.0
+      ],
+      "radius_mm": 67.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        116.0,
+        1249.9999,
+        37.0
+      ],
+      "radius_mm": 61.0
+    }
+  ],
+  "mesh_weights": {
+    "AB_HairTie": {
+      "vertices": 627,
+      "spring_vertices": 627
+    },
+    "AB_Plait": {
+      "vertices": 5700,
+      "spring_vertices": 3192
+    },
+    "AB_Plume": {
+      "vertices": 2964,
+      "spring_vertices": 2964
+    },
+    "Arm.Left": {
+      "vertices": 12202,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 12202,
+      "spring_vertices": 0
+    },
+    "Belt": {
+      "vertices": 1835,
+      "spring_vertices": 0
+    },
+    "Ear.L": {
+      "vertices": 3442,
+      "spring_vertices": 0
+    },
+    "Ear.R": {
+      "vertices": 3442,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 6446,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 11827,
+      "spring_vertices": 0
+    },
+    "Jacket": {
+      "vertices": 31329,
+      "spring_vertices": 0
+    },
+    "Pouch.Back": {
+      "vertices": 530,
+      "spring_vertices": 0
+    },
+    "Pouch.Brass": {
+      "vertices": 436,
+      "spring_vertices": 0
+    },
+    "Pouch.Flap": {
+      "vertices": 990,
+      "spring_vertices": 0
+    },
+    "Pouch.Gold": {
+      "vertices": 187,
+      "spring_vertices": 0
+    },
+    "Pouch.Gusset": {
+      "vertices": 838,
+      "spring_vertices": 0
+    },
+    "Pouch.Loop": {
+      "vertices": 976,
+      "spring_vertices": 0
+    },
+    "Pouch.Shell": {
+      "vertices": 574,
+      "spring_vertices": 0
+    },
+    "Pouch.Strap": {
+      "vertices": 216,
+      "spring_vertices": 0
+    },
+    "Pouch.Thread": {
+      "vertices": 1032,
+      "spring_vertices": 0
+    },
+    "Pouch.Welt": {
+      "vertices": 1346,
+      "spring_vertices": 0
+    },
+    "Sneaker.L": {
+      "vertices": 6147,
+      "spring_vertices": 0
+    },
+    "Sneaker.R": {
+      "vertices": 6081,
+      "spring_vertices": 0
+    },
+    "Stud.L": {
+      "vertices": 450,
+      "spring_vertices": 0
+    },
+    "Stud.R": {
+      "vertices": 450,
+      "spring_vertices": 0
+    },
+    "Swept.Locks": {
+      "vertices": 5130,
+      "spring_vertices": 0
+    },
+    "Tee": {
+      "vertices": 1725,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 46213,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "relaxed": [
+      "Abao.Smile"
+    ],
+    "blink": [
+      "Abao.Eye.L",
+      "Abao.Eye.R"
+    ],
+    "blink_left": [
+      "Abao.Eye.L"
+    ],
+    "blink_right": [
+      "Abao.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0004917383193969727,
+  "max_sphere_error_mm": 0.00013498716750736116,
+  "groups": {
+    "AB_Shoulder": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "weighted_spring_bones": [
+    "AB_Plait_0",
+    "AB_Plait_1",
+    "AB_Plait_2",
+    "AB_Plait_3",
+    "AB_Plait_4",
+    "AB_Plait_5",
+    "AB_Plait_6"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "AB_Plait": 27.3074
+    },
+    "reset_error_mm": 0.0
+  }
+}

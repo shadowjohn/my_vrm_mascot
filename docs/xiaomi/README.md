@@ -1,6 +1,6 @@
 # 小咪與靈感平板 · Pocket Spark
 
-長身版另見 [小咪的貓步 · V9](Pawstep/README.md)，下方保留 Q 版小咪與平板的演出。
+長身版另見[小咪的貓步 · V10 表情版](Pawstep/V10/README.md)與 [V9 原版](Pawstep/README.md)。下方保留 Q 版小咪與平板的演出。
 
 [看 16 秒配樂舞蹈](Xiaomi-Dance.mp4) · [離線互動舞台](Xiaomi-Dance.html) · [持平板站姿與原稿對照](Xiaomi-Idea.html)
 

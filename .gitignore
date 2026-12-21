@@ -107,4 +107,10 @@ conda_vm/*
 !/motions/dances/xiaomi-pawstep.vrma
 !/motions/poses/standing/xiaomi-tall-relax.vrma
 !/motions/poses/standing/xiaomi-tall-palms.vrma
+# Tall Abao V2.1 and Xiaomi V10
+!/models/abao-tall-v2.1.vrm
+!/motions/gestures/abao-tall-wave.vrma
+!/motions/poses/standing/abao-tall-palms.vrma
+!/motions/poses/standing/abao-tall-relax.vrma
+!/models/xiaomi-tall-v10.vrm
 sounds/

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小咪的貓步 · 3WA</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,"Microsoft JhengHei",sans-serif;--ink:#fff2dd;--orange:#ffb06a;--mint:#94e4dc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 10%,#21465e,#0c2132 79%);color:var(--ink);min-height:100dvh;display:grid;place-items:center}
+main{width:min(94vw,720px,calc((100dvh - 258px) * .8));min-width:min(93vw,288px);padding:12px 0}
+header,.row,.camera{display:flex;align-items:center;gap:9px}
+header{margin-bottom:12px}
+mark{color:var(--orange);background:none;display:flex;align-items:center}
+b{font-size:18px;letter-spacing:.08em}
+small{font-weight:650;letter-spacing:.12em;font-size:11px;color:var(--mint);margin-left:auto}
+figure{margin:0;position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 12px 32px #0003;background:#21516c}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-weight:bold;letter-spacing:.12em}
+#loading[hidden]{display:none}
+button,select{touch-action:manipulation;border:0;color:inherit;background:transparent;font:inherit;cursor:pointer;padding:0;border-radius:8px}
+button:hover,select:hover{background-color:#ffffff18}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button{min-height:36px;min-width:34px;display:grid;place-items:center}
+#play{background:var(--orange);color:#142a39;width:39px;min-height:39px;border-radius:50%}
+#play:hover{background-color:#ffc586}
+.row{margin-top:10px;gap:7px}
+#seek{width:0;min-width:30px;flex:1 1 0;accent-color:var(--orange);cursor:pointer}
+#time{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;color:#f4f0dc}
+select{font-size:13px;padding:3px 0;color:var(--mint)}
+option{background:#17374d}
+.camera{margin-top:9px;gap:3px}
+.camera button{padding:0 9px;font-weight:600;font-size:14px;color:#c6dbe6}
+.camera [aria-pressed=true]{background:#2b4c60;color:#fff1cf}
+#physics{margin-left:auto;display:flex;gap:6px;background:transparent;color:#c6dbe6;padding-right:2px}
+#physics i{width:30px;height:17px;border-radius:12px;background:#426279;padding:3px;display:flex}
+#physics i:before{content:'';display:block;width:11px;height:11px;background:#fff;border-radius:50%}
+#physics[aria-pressed=true] i{justify-content:flex-end;background:var(--mint)}
+#physics[aria-pressed=true] i:before{background:#193647}
+#physics[aria-pressed=true]{color:var(--mint)}
+svg{display:block}
+main{container-type:inline-size}
+header,.row,.camera,.expression{user-select:none}
+button[hidden]{display:none}
+button:disabled{cursor:default}
+.camera{gap:2px}
+.expression{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:center;border-top:1px solid #9acde12b;margin-top:9px;padding-top:9px}
+.expression span{display:flex;align-items:center;gap:7px;color:#a4c4d4;font-size:13px;font-weight:600;letter-spacing:.05em}
+.expression span svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.expression div{display:flex;gap:4px}
+.expression button{flex:1;min-height:36px;white-space:nowrap;font-size:14px;font-weight:650;color:#d3e1e8;border-radius:9px;background:#b0d7ff0b}
+.expression button:hover{background:#c9e8ff1d}
+.expression button[aria-pressed=true]{background:#ffb06a24;color:#ffbd7e;box-shadow:inset 0 0 0 1px #ffb06a52}
+.expression button[data-eyes=auto]{flex:1.32}
+@container(max-width:465px){
+ .camera button{padding:0 6px;font-size:13px}
+ .expression{column-gap:9px}
+ .expression span{font-size:12px;gap:6px}
+ .expression span svg{width:17px;height:17px}
+ .expression button{font-size:13px}
+}
+@container(max-width:368px){
+ .camera button{padding:0 5px;font-size:13px}
+ .expression span svg{display:none}
+ .expression button{font-size:12px}
+ .expression div{gap:3px}
+ .expression button[data-eyes=auto]{flex:1.46}
+}
+@container(max-width:318px){
+ .camera button{padding:0 3px;font-size:12px}
+ .expression{column-gap:6px}
+ #physics{gap:4px}
+ #physics i{width:26px}
+ #time{font-size:11px}
+ .row{gap:3px}
+}
+@media (max-height:620px) and (min-width:590px){
+ main{display:grid;grid-template-columns:min(calc((100dvh - 30px)*.8),45vw) 1fr;grid-template-rows:1fr auto auto 1fr;align-content:center;column-gap:24px;width:min(94vw,calc(.8 * (100dvh - 30px) + 430px));align-items:center}
+ header{grid-column:2;align-self:end;margin-bottom:2px}
+ figure{grid-column:1;grid-row:1/5}
+ .row,.camera,.expression{grid-column:2}
+ .row,.camera{gap:3px}
+ .row{align-self:end;margin-top:18px}
+ .camera{align-self:start}
+ .camera button{font-size:13px;padding:0 5px}
+ .expression{align-self:start;column-gap:8px;padding-top:12px;margin-top:12px}
+ .expression button{font-size:13px}
+ .expression span svg{display:none}
+}
+@media (max-height:620px) and (max-width:589px){
+ main{padding:6px 0;width:min(94vw,calc(.8 * (100dvh - 209px)));min-width:min(94vw,269px)}
+ header{margin-bottom:7px}
+ .row,.camera,.expression{margin-top:4px}
+ .expression{padding-top:5px;row-gap:4px}
+ .expression button,.camera button{min-height:32px}
+}
+
+@media(max-width:400px){.row{gap:4px}small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<mark><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="13" rx="3.1" ry="4.3" transform="rotate(-20 5 13)"/><ellipse cx="12" cy="7" rx="3.2" ry="4.5"/><ellipse cx="21" cy="7" rx="3.2" ry="4.5"/><ellipse cx="28" cy="13" rx="3.1" ry="4.3" transform="rotate(20 28 13)"/><path d="M6 24C6 20 10 19 12 15Q16 10 21 15C23 19 27 20 27 24C27 32 19 27 16 27C13 27 6 32 6 24Z"/></svg></mark>
+<b>小咪的貓步</b><small>3WA　/　120 BPM</small>
+</header>
+<figure id="view"><div id="loading">正在準備舞台…</div></figure>
+<section class="row" aria-label="播放控制">
+<button id="play" aria-label="播放" disabled></button>
+<input type="range" aria-label="時間" id="seek" min="0" max="16" step="0.016666666666666666" value="0">
+<span id="time">0.0 / 16</span>
+<select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select>
+<button id="sound" aria-label="靜音"></button>
+</section>
+<nav class="camera" aria-label="鏡位">
+<button data-mode="cut" aria-pressed="true">運鏡</button>
+<button data-mode="front" aria-pressed="false">正面</button>
+<button data-mode="face" aria-pressed="false">特寫</button>
+<button data-mode="side" aria-pressed="false">側面</button>
+<button data-mode="back" aria-pressed="false">背面</button>
+<button id="physics" aria-pressed="true">髮絲物理<i></i></button>
+</nav>
+<section class="expression" aria-label="表情">
+<span id="eye-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>眼睛</span>
+<div role="group" aria-labelledby="eye-label">
+<button data-eyes="auto" aria-pressed="true">自動眨眼</button>
+<button data-eyes="open" aria-pressed="false">張眼</button>
+<button data-eyes="left" aria-pressed="false" aria-label="眨左眼">眨左眼</button>
+<button data-eyes="right" aria-pressed="false" aria-label="眨右眼">眨右眼</button>
+<button data-eyes="closed" aria-pressed="false">閉眼</button>
+</div>
+<span id="mouth-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10Q12 13 21 10C19 21 5 21 3 10Z"/><path d="M8 17Q12 13 16 17"/></svg>嘴型</span>
+<div role="group" aria-labelledby="mouth-label">
+<button data-mouth="laugh" aria-pressed="true">開口笑</button>
+<button data-mouth="smile" aria-pressed="false">合嘴微笑</button>
+<button data-mouth="surprised" aria-pressed="false" hidden>驚呼</button>
+</div>
+</section>
+</main>

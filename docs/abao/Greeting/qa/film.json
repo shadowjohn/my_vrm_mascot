@@ -1,0 +1,48 @@
+{
+  "html": "e086ff5bcfcd42572a488cdf6aed581c0eb74dd89f17a8a05286ad59e9e8413b",
+  "model": "34cfac359bbf933f8dff7a12fa70fa9c6fa89aacfe578499a65e278f18fbda96",
+  "encoding": {
+    "codec_name": "h264",
+    "width": 1080,
+    "height": 1350,
+    "r_frame_rate": "60/1",
+    "duration": "8.000000",
+    "nb_frames": "480",
+    "side_data_list": [
+      {}
+    ]
+  },
+  "expressions": [
+    {
+      "frame": 0,
+      "mouth": "laugh",
+      "eyes": "open"
+    },
+    {
+      "frame": 318,
+      "mouth": "smile",
+      "eyes": "closed"
+    },
+    {
+      "frame": 326,
+      "mouth": "smile",
+      "eyes": "open"
+    },
+    {
+      "frame": 370,
+      "mouth": "smile",
+      "eyes": "wink"
+    },
+    {
+      "frame": 391,
+      "mouth": "smile",
+      "eyes": "open"
+    },
+    {
+      "frame": 402,
+      "mouth": "laugh",
+      "eyes": "open"
+    }
+  ],
+  "sha256": "cf7b1c69232c9bb5fdd97592a346116dab91e39f3f082e7907dbb81b28580085"
+}

@@ -1,0 +1,26 @@
+{
+  "model": "34cfac359bbf933f8dff7a12fa70fa9c6fa89aacfe578499a65e278f18fbda96",
+  "html": "e086ff5bcfcd42572a488cdf6aed581c0eb74dd89f17a8a05286ad59e9e8413b",
+  "samples": 241,
+  "rate": 60,
+  "triangles": {
+    "braid": 10950,
+    "jacket": 30132,
+    "torso": 5307,
+    "bag": 13834,
+    "hands": 37760,
+    "pants": 36363,
+    "sleeves": 11658,
+    "wrists": 7520
+  },
+  "contacts": {
+    "braid/jacket": [],
+    "braid/torso": [],
+    "sleeves/bag": [],
+    "wrists/bag": [],
+    "hands/bag": [],
+    "hands/pants": [],
+    "hands/jacket": [],
+    "hands/torso": []
+  }
+}

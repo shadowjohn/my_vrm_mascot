@@ -1,0 +1,4 @@
+interface:
+  display_name: "長身版角色製作 · 三視圖到 VRM"
+  short_description: "用多角度展臂稿製作長身版 VRM，分件上色、校正手型與驗收髮絲物理"
+  default_prompt: "請用 $tall-vrm-from-art 依原設計圖打造長身版 VRM，從現有素材接續，驗證雙手、髮絲和實際預覽。"

@@ -1,0 +1,1041 @@
+{
+  "browser": "159.0.8154.108",
+  "offline": true,
+  "html": "70c241c68468e4cce25b1c26979e7f46df83be23b8fc31e0369d53bac8c21c57",
+  "model": "d891e9e4b0d5d6b0bca2b09826d873b588ce7d74dfe950fbc154c5653278cf39",
+  "manifest": {
+    "inputs": {
+      "models/xiaomi-tall-v10.vrm": "d891e9e4b0d5d6b0bca2b09826d873b588ce7d74dfe950fbc154c5653278cf39",
+      "motions/poses/standing/xiaomi-tall-relax.vrma": "022965e87078a5f3f7f16f4e1ed14665daba67059b180097da15fa7fe4bb957d",
+      "docs/xiaomi/Pawstep/Dance.wav": "599231a6177b15d930e296068435c051cd64ec050cd32728b409a1c128ccd854",
+      "scripts/xiaomi/expressions/play.html": "3c5fe1396ea757fe7e5e064e6c92f8f18ad94f70f449ecff47c0c6b72c3d66ab",
+      "scripts/xiaomi/pawstep/dance.mjs": "4f1acd2249243d5b2078c001304bdd285007da793b3d5e69642ba4f0bffb8334",
+      "scripts/xiaomi/pawstep/dance-motion.mjs": "68dcb4a49a5da4558fb014f550070ae012e05106162ab9bb6f9747864f2e475c",
+      "scripts/xiaomi/pawstep/step.mjs": "e4fc3bc1597806305a3f432cb0f4ed78ccdb219cf6e492aa0c363c6334b08cfe",
+      "scripts/xiaomi/expressions/play.mjs": "df6dece2d485bfa34ac9412f13dd6afaf965fa0545749798e811cfcb088c7523",
+      "scripts/xiaomi/expressions/pack.cjs": "0f499efbe283ff9bfbddb3522cb44ed1d07c79878431581fdf74ddd80e0c0431",
+      "skills/vrm-character-animation/scripts/cast.js": "897a0aa0cc29ddd8f7f10144a06f5bdc565a7a2b740733fd48b9d90c28dfec07",
+      "skills/vrm-character-animation/scripts/pose.js": "403f032b58187ba2fb821dd91b6cbd4a122b3b5b85c53297ee792ff4f5fa1518"
+    },
+    "html": "70c241c68468e4cce25b1c26979e7f46df83be23b8fc31e0369d53bac8c21c57",
+    "bytes": 28739533
+  },
+  "errors": [],
+  "warnings": [],
+  "initial": {
+    "time": 0,
+    "playing": false,
+    "weights": {
+      "blink": 0,
+      "blinkLeft": 0,
+      "blinkRight": 0,
+      "relaxed": 0,
+      "surprised": 0
+    },
+    "maps": {
+      "blink": [
+        {
+          "name": "Xiaomi.Eye.L",
+          "id": 55,
+          "offset": 0,
+          "shade": 0
+        },
+        {
+          "name": "Xiaomi.Eye.L.Fringe",
+          "id": 58,
+          "offset": 0,
+          "shade": 0
+        },
+        {
+          "name": "Xiaomi.Eye.R",
+          "id": 54,
+          "offset": 0,
+          "shade": 0
+        },
+        {
+          "name": "Xiaomi.Eye.R.Fringe",
+          "id": 57,
+          "offset": 0,
+          "shade": 0
+        }
+      ],
+      "blinkLeft": [
+        {
+          "name": "Xiaomi.Eye.L",
+          "id": 55,
+          "offset": 0,
+          "shade": 0
+        },
+        {
+          "name": "Xiaomi.Eye.L.Fringe",
+          "id": 58,
+          "offset": 0,
+          "shade": 0
+        }
+      ],
+      "blinkRight": [
+        {
+          "name": "Xiaomi.Eye.R",
+          "id": 54,
+          "offset": 0,
+          "shade": 0
+        },
+        {
+          "name": "Xiaomi.Eye.R.Fringe",
+          "id": 57,
+          "offset": 0,
+          "shade": 0
+        }
+      ],
+      "relaxed": [
+        {
+          "name": "Xiaomi.Mouth",
+          "id": 56,
+          "offset": 0,
+          "shade": 0
+        }
+      ],
+      "surprised": [
+        {
+          "name": "Xiaomi.Mouth",
+          "id": 56,
+          "offset": 0,
+          "shade": 0
+        }
+      ]
+    },
+    "joints": 18,
+    "hairPeakMm": [
+      331.53,
+      35.2,
+      29.75,
+      36.65,
+      31.47
+    ]
+  },
+  "combinations": [
+    {
+      "eyes": "open",
+      "mouth": "laugh",
+      "lids": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "lips": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "mouthOffset": 0
+    },
+    {
+      "eyes": "open",
+      "mouth": "smile",
+      "lids": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "lips": {
+        "count": 1266,
+        "box": [
+          259,
+          400,
+          315,
+          439
+        ],
+        "cx": 0.4986,
+        "cy": 0.5798
+      },
+      "mouthOffset": 0.5
+    },
+    {
+      "eyes": "open",
+      "mouth": "surprised",
+      "lids": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "lips": {
+        "count": 1246,
+        "box": [
+          258,
+          399,
+          315,
+          441
+        ],
+        "cx": 0.4988,
+        "cy": 0.5777
+      },
+      "mouthOffset": 0.25
+    },
+    {
+      "eyes": "left",
+      "mouth": "laugh",
+      "lids": {
+        "count": 2364,
+        "box": [
+          306,
+          305,
+          385,
+          365
+        ],
+        "cx": 0.6012,
+        "cy": 0.4651
+      },
+      "lips": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "mouthOffset": 0
+    },
+    {
+      "eyes": "left",
+      "mouth": "smile",
+      "lids": {
+        "count": 2364,
+        "box": [
+          306,
+          305,
+          385,
+          365
+        ],
+        "cx": 0.6012,
+        "cy": 0.4651
+      },
+      "lips": {
+        "count": 1266,
+        "box": [
+          259,
+          400,
+          315,
+          439
+        ],
+        "cx": 0.4986,
+        "cy": 0.5798
+      },
+      "mouthOffset": 0.5
+    },
+    {
+      "eyes": "left",
+      "mouth": "surprised",
+      "lids": {
+        "count": 2364,
+        "box": [
+          306,
+          305,
+          385,
+          365
+        ],
+        "cx": 0.6012,
+        "cy": 0.4651
+      },
+      "lips": {
+        "count": 1246,
+        "box": [
+          258,
+          399,
+          315,
+          441
+        ],
+        "cx": 0.4988,
+        "cy": 0.5777
+      },
+      "mouthOffset": 0.25
+    },
+    {
+      "eyes": "right",
+      "mouth": "laugh",
+      "lids": {
+        "count": 2563,
+        "box": [
+          189,
+          310,
+          261,
+          365
+        ],
+        "cx": 0.3942,
+        "cy": 0.4671
+      },
+      "lips": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "mouthOffset": 0
+    },
+    {
+      "eyes": "right",
+      "mouth": "smile",
+      "lids": {
+        "count": 2564,
+        "box": [
+          189,
+          310,
+          261,
+          365
+        ],
+        "cx": 0.3942,
+        "cy": 0.4671
+      },
+      "lips": {
+        "count": 1266,
+        "box": [
+          259,
+          400,
+          315,
+          439
+        ],
+        "cx": 0.4986,
+        "cy": 0.5798
+      },
+      "mouthOffset": 0.5
+    },
+    {
+      "eyes": "right",
+      "mouth": "surprised",
+      "lids": {
+        "count": 2564,
+        "box": [
+          189,
+          310,
+          261,
+          365
+        ],
+        "cx": 0.3942,
+        "cy": 0.4671
+      },
+      "lips": {
+        "count": 1246,
+        "box": [
+          258,
+          399,
+          315,
+          441
+        ],
+        "cx": 0.4988,
+        "cy": 0.5777
+      },
+      "mouthOffset": 0.25
+    },
+    {
+      "eyes": "closed",
+      "mouth": "laugh",
+      "lids": {
+        "count": 4927,
+        "box": [
+          189,
+          305,
+          385,
+          365
+        ],
+        "cx": 0.4935,
+        "cy": 0.4661
+      },
+      "lips": {
+        "count": 0,
+        "box": null,
+        "cx": null,
+        "cy": null
+      },
+      "mouthOffset": 0
+    },
+    {
+      "eyes": "closed",
+      "mouth": "smile",
+      "lids": {
+        "count": 4928,
+        "box": [
+          189,
+          305,
+          385,
+          365
+        ],
+        "cx": 0.4935,
+        "cy": 0.4661
+      },
+      "lips": {
+        "count": 1266,
+        "box": [
+          259,
+          400,
+          315,
+          439
+        ],
+        "cx": 0.4986,
+        "cy": 0.5798
+      },
+      "mouthOffset": 0.5
+    },
+    {
+      "eyes": "closed",
+      "mouth": "surprised",
+      "lids": {
+        "count": 4928,
+        "box": [
+          189,
+          305,
+          385,
+          365
+        ],
+        "cx": 0.4935,
+        "cy": 0.4661
+      },
+      "lips": {
+        "count": 1246,
+        "box": [
+          258,
+          399,
+          315,
+          441
+        ],
+        "cx": 0.4988,
+        "cy": 0.5777
+      },
+      "mouthOffset": 0.25
+    }
+  ],
+  "smileVsSurprised": {
+    "count": 875,
+    "box": [
+      260,
+      400,
+      311,
+      441
+    ],
+    "cx": 0.496,
+    "cy": 0.5854
+  },
+  "returnToNeutral": {
+    "count": 0,
+    "box": null,
+    "cx": null,
+    "cy": null
+  },
+  "automatic": [
+    {
+      "t": 1.166666,
+      "eyes": "open",
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      }
+    },
+    {
+      "t": 1.316666,
+      "eyes": "closed",
+      "weights": {
+        "blink": 1,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      }
+    },
+    {
+      "t": 1.5,
+      "eyes": "open",
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      }
+    },
+    {
+      "t": 1.316666,
+      "eyes": "closed",
+      "weights": {
+        "blink": 1,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      }
+    },
+    {
+      "t": 1.166666,
+      "eyes": "open",
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      }
+    }
+  ],
+  "automaticVsHeldOpen": {
+    "count": 5096,
+    "box": [
+      189,
+      289,
+      377,
+      375
+    ],
+    "cx": 0.4874,
+    "cy": 0.4623
+  },
+  "autoPlayback": [
+    {
+      "time": 1.259113,
+      "playing": true,
+      "weights": {
+        "blink": 1,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      },
+      "maps": {
+        "blink": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "blinkLeft": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "blinkRight": [
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "relaxed": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "surprised": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ]
+      },
+      "joints": 18,
+      "hairPeakMm": [
+        331.53,
+        35.2,
+        29.75,
+        36.65,
+        31.47
+      ]
+    },
+    {
+      "time": 1.392352,
+      "playing": true,
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      },
+      "maps": {
+        "blink": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0,
+            "shade": 0
+          }
+        ],
+        "blinkLeft": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0,
+            "shade": 0
+          }
+        ],
+        "blinkRight": [
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0,
+            "shade": 0
+          }
+        ],
+        "relaxed": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "surprised": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ]
+      },
+      "joints": 18,
+      "hairPeakMm": [
+        331.53,
+        35.2,
+        29.75,
+        36.65,
+        31.47
+      ]
+    }
+  ],
+  "live": [
+    {
+      "eyes": "left",
+      "mouth": "smile",
+      "time": 4.206957,
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 1,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      },
+      "playing": true
+    },
+    {
+      "eyes": "right",
+      "mouth": "surprised",
+      "time": 4.41054,
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 1,
+        "relaxed": 0,
+        "surprised": 1
+      },
+      "playing": true
+    },
+    {
+      "eyes": "closed",
+      "mouth": "laugh",
+      "time": 4.613386,
+      "weights": {
+        "blink": 1,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 0,
+        "surprised": 0
+      },
+      "playing": true
+    },
+    {
+      "eyes": "open",
+      "mouth": "laugh",
+      "time": 4.82725,
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 0,
+        "relaxed": 0,
+        "surprised": 0
+      },
+      "playing": true
+    }
+  ],
+  "spring": {
+    "count": 16193,
+    "box": [
+      213,
+      160,
+      355,
+      370
+    ],
+    "cx": 0.5138,
+    "cy": 0.3625
+  },
+  "layouts": [
+    {
+      "width": 1150,
+      "height": 974,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 590,
+      "height": 351,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 540,
+      "height": 680,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    },
+    {
+      "width": 1024,
+      "height": 600,
+      "overflow": [
+        0,
+        0
+      ],
+      "tooSmall": [],
+      "overlay": false
+    }
+  ],
+  "touch": {
+    "mobileEmulation": true,
+    "dpr": 2,
+    "portrait": [
+      390,
+      844
+    ],
+    "landscape": [
+      844,
+      390
+    ],
+    "paused": {
+      "time": 0,
+      "playing": false,
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 0,
+        "blinkRight": 1,
+        "relaxed": 0,
+        "surprised": 1
+      },
+      "maps": {
+        "blink": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "blinkLeft": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0,
+            "shade": 0
+          }
+        ],
+        "blinkRight": [
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "relaxed": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.25,
+            "shade": 0.25
+          }
+        ],
+        "surprised": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.25,
+            "shade": 0.25
+          }
+        ]
+      },
+      "joints": 18,
+      "hairPeakMm": [
+        331.53,
+        35.2,
+        29.75,
+        36.65,
+        31.47
+      ]
+    },
+    "playing": {
+      "time": 0.190264,
+      "playing": true,
+      "weights": {
+        "blink": 0,
+        "blinkLeft": 1,
+        "blinkRight": 0,
+        "relaxed": 1,
+        "surprised": 0
+      },
+      "maps": {
+        "blink": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0,
+            "shade": 0
+          }
+        ],
+        "blinkLeft": [
+          {
+            "name": "Xiaomi.Eye.L",
+            "id": 55,
+            "offset": 0.5,
+            "shade": 0.5
+          },
+          {
+            "name": "Xiaomi.Eye.L.Fringe",
+            "id": 58,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "blinkRight": [
+          {
+            "name": "Xiaomi.Eye.R",
+            "id": 54,
+            "offset": 0,
+            "shade": 0
+          },
+          {
+            "name": "Xiaomi.Eye.R.Fringe",
+            "id": 57,
+            "offset": 0,
+            "shade": 0
+          }
+        ],
+        "relaxed": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ],
+        "surprised": [
+          {
+            "name": "Xiaomi.Mouth",
+            "id": 56,
+            "offset": 0.5,
+            "shade": 0.5
+          }
+        ]
+      },
+      "joints": 18,
+      "hairPeakMm": [
+        331.53,
+        35.2,
+        29.75,
+        36.65,
+        31.47
+      ]
+    }
+  },
+  "complete": true,
+  "cameraModes": 5,
+  "drag": true,
+  "replay": true
+}

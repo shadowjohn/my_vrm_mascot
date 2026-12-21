@@ -36,7 +36,7 @@ http://127.0.0.1:8765/
 
 ### 角色動畫與短片製作技能
 
-從 [原畫建模](skills/chibi-vrm-from-art/SKILL.md) 取得 VRM 和站姿後，依需求選擇下列技能。已有演員可直接從動作開始。
+從原畫建模可選 [Q 版角色](skills/chibi-vrm-from-art/SKILL.md) 或 [長身版角色](skills/tall-vrm-from-art/SKILL.md)。長身版沿用小咪 V9 與阿寶的三視展臂稿、Hunyuan3D-2mv、分件上色與掌型接合流程，附三視稿和彈簧骨檢查工具。已有 VRM 和站姿可直接從下列動作技能開始。
 
 | 想做的事 | 技能 | 可重跑的範例 |
 |---|---|---|
@@ -51,6 +51,15 @@ npm ci --prefix skills/vrm-animation-director/scripts --ignore-scripts --no-audi
 node skills/vrm-animation-director/scripts/render.mjs --verify all
 node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --out output/hurdle.png
 ```
+
+### 長身版表情舞台
+
+| 角色 | 離線舞台 | 影片 | 模型與重建 |
+|---|---|---|---|
+| 阿寶 V2.1 | [微笑、眨眼與側辮物理](docs/abao/Greeting/Abao-Multiview.html) | [環繞招手 · 8 秒](docs/abao/Greeting/Abao-Greeting.mp4) | [VRM、Blender 與三個動作](docs/abao/Greeting/README.md) |
+| 小咪 V10 | [特寫、驚呼與自動眨眼](docs/xiaomi/Pawstep/V10/Xiaomi-Pawstep.html) | [小咪的貓步 · 16 秒](docs/xiaomi/Pawstep/V10/Xiaomi-Pawstep.mp4) | [VRM、Blender 與舞台腳本](docs/xiaomi/Pawstep/V10/README.md) |
+
+將單檔 HTML 下載到本機即可離線操作。兩個演出版獨立保存，工房與原圖鑑維持原本的選角。
 
 ### 阿寶持圖版
 

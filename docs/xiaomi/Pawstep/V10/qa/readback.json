@@ -1,0 +1,532 @@
+{
+  "vrm": "Xiaomi.vrm",
+  "sha256": "d891e9e4b0d5d6b0bca2b09826d873b588ce7d74dfe950fbc154c5653278cf39",
+  "blend_sha256": "1462dc083e0cb03213516c8d9e76d45b968e7afd1a7e425d9f38e36d19cf6f32",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 75,
+  "springs": 5,
+  "joint_count": 23,
+  "sphere_count": 17,
+  "chains": {
+    "XM_Tail": {
+      "bones": [
+        "XM_Tail_0",
+        "XM_Tail_1",
+        "XM_Tail_2",
+        "XM_Tail_3",
+        "XM_Tail_4",
+        "XM_Tail_5",
+        "XM_Tail_6"
+      ],
+      "groups": [
+        "Crown",
+        "Hood",
+        "Spine"
+      ],
+      "joints_mm": [
+        [
+          13.0,
+          1452.0004,
+          -155.0
+        ],
+        [
+          20.0,
+          1368.0004,
+          -183.0
+        ],
+        [
+          31.0,
+          1276.0005,
+          -208.9999
+        ],
+        [
+          37.0,
+          1168.0005,
+          -231.9999
+        ],
+        [
+          34.0,
+          1059.0006,
+          -243.9998
+        ],
+        [
+          20.0,
+          951.0005,
+          -252.9998
+        ],
+        [
+          17.0,
+          853.0004,
+          -258.9998
+        ]
+      ]
+    },
+    "XM_Twist_L": {
+      "bones": [
+        "XM_Twist_L_0",
+        "XM_Twist_L_1",
+        "XM_Twist_L_2",
+        "XM_Twist_L_3"
+      ],
+      "groups": [
+        "Cheeks",
+        "Shoulder"
+      ],
+      "joints_mm": [
+        [
+          106.0,
+          1364.0003,
+          -9.0
+        ],
+        [
+          116.0,
+          1320.0005,
+          -21.0
+        ],
+        [
+          95.9999,
+          1280.0003,
+          -5.9999
+        ],
+        [
+          69.9999,
+          1249.0003,
+          -12.9998
+        ]
+      ]
+    },
+    "XM_Wisp_L": {
+      "bones": [
+        "XM_Wisp_L_0",
+        "XM_Wisp_L_1",
+        "XM_Wisp_L_2",
+        "XM_Wisp_L_3"
+      ],
+      "groups": [
+        "Cheeks",
+        "Shoulder"
+      ],
+      "joints_mm": [
+        [
+          97.0,
+          1344.0003,
+          -6.0
+        ],
+        [
+          92.0,
+          1307.0005,
+          2.0
+        ],
+        [
+          86.0,
+          1279.0005,
+          12.9999
+        ],
+        [
+          83.0,
+          1252.0006,
+          16.9999
+        ]
+      ]
+    },
+    "XM_Twist_R": {
+      "bones": [
+        "XM_Twist_R_0",
+        "XM_Twist_R_1",
+        "XM_Twist_R_2",
+        "XM_Twist_R_3"
+      ],
+      "groups": [
+        "Cheeks",
+        "Shoulder"
+      ],
+      "joints_mm": [
+        [
+          -129.0,
+          1368.0004,
+          10.0
+        ],
+        [
+          -145.0,
+          1325.0004,
+          -15.0
+        ],
+        [
+          -150.0,
+          1277.0003,
+          -19.0
+        ],
+        [
+          -130.0,
+          1253.0004,
+          -35.0
+        ]
+      ]
+    },
+    "XM_Wisp_R": {
+      "bones": [
+        "XM_Wisp_R_0",
+        "XM_Wisp_R_1",
+        "XM_Wisp_R_2",
+        "XM_Wisp_R_3"
+      ],
+      "groups": [
+        "Cheeks",
+        "Shoulder"
+      ],
+      "joints_mm": [
+        [
+          -130.0,
+          1347.0004,
+          12.0
+        ],
+        [
+          -135.0,
+          1311.0003,
+          18.0
+        ],
+        [
+          -102.9999,
+          1282.0003,
+          38.0001
+        ],
+        [
+          -76.9999,
+          1255.0004,
+          18.0001
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1385.0003,
+        -9.0
+      ],
+      "radius_mm": 115.0
+    },
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1295.0003,
+        -7.0
+      ],
+      "radius_mm": 80.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        0.0,
+        1162.0001,
+        -43.0
+      ],
+      "radius_mm": 131.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        0.0,
+        1215.0003,
+        -47.0
+      ],
+      "radius_mm": 94.0
+    },
+    {
+      "bone": "chest",
+      "centre_mm": [
+        0.0,
+        1042.0002,
+        -7.0
+      ],
+      "radius_mm": 119.0
+    },
+    {
+      "bone": "spine",
+      "centre_mm": [
+        0.0,
+        942.0,
+        -7.0
+      ],
+      "radius_mm": 134.0
+    },
+    {
+      "bone": "hips",
+      "centre_mm": [
+        0.0,
+        838.9999,
+        -43.0
+      ],
+      "radius_mm": 150.0
+    },
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1341.0003,
+        4.0
+      ],
+      "radius_mm": 76.0
+    },
+    {
+      "bone": "neck",
+      "centre_mm": [
+        0.0,
+        1258.0001,
+        7.0
+      ],
+      "radius_mm": 50.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        116.0,
+        1164.0002,
+        -4.0
+      ],
+      "radius_mm": 80.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        118.0,
+        1158.0002,
+        -15.0
+      ],
+      "radius_mm": 110.0
+    },
+    {
+      "bone": "spine",
+      "centre_mm": [
+        79.0,
+        937.0001,
+        -52.0
+      ],
+      "radius_mm": 147.0
+    },
+    {
+      "bone": "hips",
+      "centre_mm": [
+        73.0,
+        851.9999,
+        -78.0
+      ],
+      "radius_mm": 161.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        -116.0,
+        1164.0002,
+        -4.0
+      ],
+      "radius_mm": 80.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        -118.0,
+        1158.0002,
+        -15.0
+      ],
+      "radius_mm": 110.0
+    },
+    {
+      "bone": "spine",
+      "centre_mm": [
+        -79.0,
+        937.0001,
+        -52.0
+      ],
+      "radius_mm": 147.0
+    },
+    {
+      "bone": "hips",
+      "centre_mm": [
+        -73.0,
+        851.9999,
+        -78.0
+      ],
+      "radius_mm": 161.0
+    }
+  ],
+  "mesh_weights": {
+    "Auricles": {
+      "vertices": 6884,
+      "spring_vertices": 0
+    },
+    "Body": {
+      "vertices": 14322,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 44374,
+      "spring_vertices": 27543
+    },
+    "Hair.Temple": {
+      "vertices": 7576,
+      "spring_vertices": 5445
+    },
+    "Jacket": {
+      "vertices": 49269,
+      "spring_vertices": 0
+    },
+    "Shoe.L": {
+      "vertices": 4840,
+      "spring_vertices": 0
+    },
+    "Shoe.R": {
+      "vertices": 4831,
+      "spring_vertices": 0
+    },
+    "Shorts": {
+      "vertices": 4551,
+      "spring_vertices": 0
+    },
+    "Sock.L": {
+      "vertices": 759,
+      "spring_vertices": 0
+    },
+    "Sock.R": {
+      "vertices": 772,
+      "spring_vertices": 0
+    },
+    "Top": {
+      "vertices": 1996,
+      "spring_vertices": 0
+    },
+    "Xiaomi • Hands": {
+      "vertices": 19684,
+      "spring_vertices": 0
+    },
+    "XiaomiEarrings.Drops": {
+      "vertices": 1132,
+      "spring_vertices": 0
+    },
+    "XiaomiEars.Clips": {
+      "vertices": 3810,
+      "spring_vertices": 0
+    },
+    "XiaomiGlasses.Frame": {
+      "vertices": 3764,
+      "spring_vertices": 0
+    },
+    "XiaomiGlasses.Lens": {
+      "vertices": 514,
+      "spring_vertices": 0
+    }
+  },
+  "max_joint_error_mm": 0.0021738337751572717,
+  "max_sphere_error_mm": 0.0003577054704474748,
+  "groups": {
+    "Crown": [
+      0,
+      1
+    ],
+    "Hood": [
+      2,
+      3,
+      10,
+      14
+    ],
+    "Spine": [
+      4,
+      5,
+      6,
+      11,
+      12,
+      15,
+      16
+    ],
+    "Cheeks": [
+      7,
+      8
+    ],
+    "Shoulder": [
+      9,
+      13
+    ]
+  },
+  "weighted_spring_bones": [
+    "XM_Tail_0",
+    "XM_Tail_1",
+    "XM_Tail_2",
+    "XM_Tail_3",
+    "XM_Tail_4",
+    "XM_Tail_5",
+    "XM_Twist_L_0",
+    "XM_Twist_L_1",
+    "XM_Twist_L_2",
+    "XM_Twist_R_0",
+    "XM_Twist_R_1",
+    "XM_Twist_R_2",
+    "XM_Wisp_L_0",
+    "XM_Wisp_L_1",
+    "XM_Wisp_L_2",
+    "XM_Wisp_R_0",
+    "XM_Wisp_R_1",
+    "XM_Wisp_R_2"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "XM_Tail": 74.0189,
+      "XM_Twist_L": 8.9818,
+      "XM_Wisp_L": 9.0627,
+      "XM_Twist_R": 11.6607,
+      "XM_Wisp_R": 7.3385
+    },
+    "reset_error_mm": 0.0
+  },
+  "v9_blend_sha256": "5b950368c56b72539b9988d21a74ad756c8325c4dc8ebbf12e0a6c25a987a009",
+  "v9_vrm_sha256": "70a95f8be1b3c0bb9fd96513e0a589d63415b42bc18b301348809cb6c294db02",
+  "unchanged_skin_meshes": [
+    "Auricles",
+    "Body",
+    "Hair",
+    "Hair.Temple",
+    "Jacket",
+    "Shoe.L",
+    "Shoe.R",
+    "Shorts",
+    "Sock.L",
+    "Sock.R",
+    "Top",
+    "Xiaomi • Hands",
+    "XiaomiEarrings.Drops",
+    "XiaomiEars.Clips",
+    "XiaomiGlasses.Frame",
+    "XiaomiGlasses.Lens"
+  ],
+  "unchanged_nodes": true,
+  "unchanged_springs": true,
+  "unchanged_humanoid": true,
+  "textureTransforms": {
+    "relaxed": {
+      "Xiaomi.Mouth": 0.5
+    },
+    "surprised": {
+      "Xiaomi.Mouth": 0.25
+    },
+    "blink": {
+      "Xiaomi.Eye.L": 0.5,
+      "Xiaomi.Eye.L.Fringe": 0.5,
+      "Xiaomi.Eye.R": 0.5,
+      "Xiaomi.Eye.R.Fringe": 0.5
+    },
+    "blinkLeft": {
+      "Xiaomi.Eye.L": 0.5,
+      "Xiaomi.Eye.L.Fringe": 0.5
+    },
+    "blinkRight": {
+      "Xiaomi.Eye.R": 0.5,
+      "Xiaomi.Eye.R.Fringe": 0.5
+    }
+  },
+  "packedImages": 7
+}
