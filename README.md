@@ -58,8 +58,9 @@ node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --ou
 |---|---|---|---|
 | 阿寶 V2.1 | [微笑、眨眼與側辮物理](docs/abao/Greeting/Abao-Multiview.html) | [環繞招手 · 8 秒](docs/abao/Greeting/Abao-Greeting.mp4) | [VRM、Blender 與三個動作](docs/abao/Greeting/README.md) |
 | 小咪 V10 | [特寫、驚呼與自動眨眼](docs/xiaomi/Pawstep/V10/Xiaomi-Pawstep.html) | [小咪的貓步 · 16 秒](docs/xiaomi/Pawstep/V10/Xiaomi-Pawstep.mp4) | [VRM、Blender 與舞台腳本](docs/xiaomi/Pawstep/V10/README.md) |
+| 魏小姐 V1 | [開懷、正經與髮尾物理](docs/mswei/Greeting/MsWei-Multiview.html) | [揮手致意 · 9 秒](docs/mswei/Greeting/MsWei-Greeting.mp4) | [VRM、Blender 與三個動作](docs/mswei/Greeting/README.md) |
 
-將單檔 HTML 下載到本機即可離線操作。兩個演出版獨立保存，工房與原圖鑑維持原本的選角。
+將單檔 HTML 下載到本機即可離線操作。演出版獨立保存，工房與原圖鑑維持原本的選角。
 
 ### 阿寶持圖版
 

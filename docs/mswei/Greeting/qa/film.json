@@ -1,0 +1,66 @@
+{
+  "html": "fb855dd3d7ea17139abe6447b4319a6ebadddbb1a509b2e7c6e93e5ae8c72e5d",
+  "model": "1a2d1d17f3d770716ed297098b59fb767982fa9daacd40709bb5c37c348e461b",
+  "encoding": {
+    "codec_name": "h264",
+    "width": 1080,
+    "height": 1350,
+    "r_frame_rate": "60/1",
+    "duration": "9.000000",
+    "nb_frames": "540",
+    "side_data_list": [
+      {}
+    ]
+  },
+  "expressions": [
+    {
+      "frame": 0,
+      "mouth": "smile",
+      "eyes": "open"
+    },
+    {
+      "frame": 19,
+      "mouth": "smile",
+      "eyes": "closed"
+    },
+    {
+      "frame": 27,
+      "mouth": "smile",
+      "eyes": "open"
+    },
+    {
+      "frame": 358,
+      "mouth": "laugh",
+      "eyes": "open"
+    },
+    {
+      "frame": 413,
+      "mouth": "laugh",
+      "eyes": "winkRight"
+    },
+    {
+      "frame": 426,
+      "mouth": "laugh",
+      "eyes": "open"
+    },
+    {
+      "frame": 455,
+      "mouth": "smile",
+      "eyes": "closed"
+    },
+    {
+      "frame": 464,
+      "mouth": "smile",
+      "eyes": "open"
+    }
+  ],
+  "played": {
+    "browser": "159.0.8154.108",
+    "width": 1080,
+    "height": 1350,
+    "duration": 9,
+    "last": 8.983333,
+    "dropped": 8
+  },
+  "sha256": "1644a328b46e5f7bc3c1faef66571c63057da0ea7c8deca49e6cb734a6cc417d"
+}

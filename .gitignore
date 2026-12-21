@@ -113,4 +113,9 @@ conda_vm/*
 !/motions/poses/standing/abao-tall-palms.vrma
 !/motions/poses/standing/abao-tall-relax.vrma
 !/models/xiaomi-tall-v10.vrm
+# Tall MsWei V1
+!/models/mswei-tall-v1.vrm
+!/motions/gestures/mswei-tall-wave.vrma
+!/motions/poses/standing/mswei-tall-palms.vrma
+!/motions/poses/standing/mswei-tall-relax.vrma
 sounds/

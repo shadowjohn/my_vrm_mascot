@@ -1,0 +1,46 @@
+{
+  "model": "1a2d1d17f3d770716ed297098b59fb767982fa9daacd40709bb5c37c348e461b",
+  "html": "fb855dd3d7ea17139abe6447b4319a6ebadddbb1a509b2e7c6e93e5ae8c72e5d",
+  "samples": 241,
+  "step": 1,
+  "rate": 60,
+  "columns": [
+    "frame",
+    "pairs",
+    "x",
+    "y",
+    "z",
+    "planeDepthMm"
+  ],
+  "triangles": {
+    "bob": 5363,
+    "shoulders": 18229,
+    "left": 19680,
+    "right": 19680,
+    "cuffL": 6463,
+    "cuffR": 6484,
+    "waist": 20960,
+    "pants": 20940,
+    "shirt": 2815,
+    "belt": 379
+  },
+  "contacts": {
+    "bob/shoulders": [],
+    "left/waist": [],
+    "left/shirt": [],
+    "left/belt": [],
+    "left/pants": [],
+    "right/waist": [],
+    "right/shirt": [],
+    "right/belt": [],
+    "right/pants": [],
+    "cuffL/waist": [],
+    "cuffL/shirt": [],
+    "cuffL/belt": [],
+    "cuffL/pants": [],
+    "cuffR/waist": [],
+    "cuffR/shirt": [],
+    "cuffR/belt": [],
+    "cuffR/pants": []
+  }
+}

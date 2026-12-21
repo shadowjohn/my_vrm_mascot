@@ -1,0 +1,353 @@
+{
+  "images": {
+    "MsWei-Atlas.png": "1a83f26419bbf65e05859028796da977a891585dcaf2152bc320b22b2628e8d4",
+    "MsWei.Eye.L.png": "570c74437bc060587d8cad77a556f372fd8a7e9631a2cfde91670609dcaea8b0",
+    "MsWei.Eye.R.png": "039a2a4a00cde6161cde0ef3bc05b93e41fd69d7f3b09f61e26511b385dd1252",
+    "MsWei.Smile.png": "718046157613a4365d8303d2dc13a402aadd2cbe39eca9e0eca20fba3205e1f6",
+    "peach.png": "66fd356eef9159517e710df2be9a4b78268f93df3d155a41b2ba151deca9e052",
+    "Wei-Ear.png": "dd82439d350f1a77feb3f24be8ff4e2ce6c6a85c5424d982e4e1c4bb7563c380",
+    "Wei-Ear.png.001": "dd82439d350f1a77feb3f24be8ff4e2ce6c6a85c5424d982e4e1c4bb7563c380",
+    "Wei-Gold.png": "238680505c4d9858a052365fb32b2391d91becd54adb1dd41614a87dac1e9cba",
+    "Wei-Gold.png.001": "238680505c4d9858a052365fb32b2391d91becd54adb1dd41614a87dac1e9cba",
+    "Wei-Gold.png.002": "238680505c4d9858a052365fb32b2391d91becd54adb1dd41614a87dac1e9cba"
+  },
+  "vrm": "MsWei-Multiview.vrm",
+  "sha256": "1a2d1d17f3d770716ed297098b59fb767982fa9daacd40709bb5c37c348e461b",
+  "blend_sha256": "378e39eea6b3bac143c22c435304938778f298815a2a71e2448eef6491a60d75",
+  "blender": "5.3.1",
+  "spec": "1.0",
+  "humanoid": 52,
+  "bones": 72,
+  "springs": 5,
+  "joint_count": 20,
+  "sphere_count": 4,
+  "chains": {
+    "MW_Bob_R": {
+      "bones": [
+        "MW_Bob_R_0",
+        "MW_Bob_R_1",
+        "MW_Bob_R_2",
+        "MW_Bob_R_3"
+      ],
+      "groups": [
+        "MW_Head"
+      ],
+      "joints_mm": [
+        [
+          -110.0,
+          1536.9998,
+          -8.0
+        ],
+        [
+          -125.0,
+          1492.9999,
+          -6.0
+        ],
+        [
+          -119.0,
+          1451.9999,
+          -14.0
+        ],
+        [
+          -99.0,
+          1418.9999,
+          -23.0
+        ]
+      ]
+    },
+    "MW_Sweep_R": {
+      "bones": [
+        "MW_Sweep_R_0",
+        "MW_Sweep_R_1",
+        "MW_Sweep_R_2",
+        "MW_Sweep_R_3"
+      ],
+      "groups": [
+        "MW_Head"
+      ],
+      "joints_mm": [
+        [
+          -72.0,
+          1534.9998,
+          -91.9999
+        ],
+        [
+          -90.0,
+          1486.9998,
+          -99.0
+        ],
+        [
+          -87.0,
+          1447.9998,
+          -97.0
+        ],
+        [
+          -66.9999,
+          1423.0,
+          -65.9999
+        ]
+      ]
+    },
+    "MW_Nape": {
+      "bones": [
+        "MW_Nape_0",
+        "MW_Nape_1",
+        "MW_Nape_2",
+        "MW_Nape_3"
+      ],
+      "groups": [
+        "MW_Head"
+      ],
+      "joints_mm": [
+        [
+          0.0,
+          1531.9998,
+          -118.9999
+        ],
+        [
+          0.0,
+          1483.9998,
+          -130.0
+        ],
+        [
+          0.0,
+          1446.9999,
+          -115.0
+        ],
+        [
+          0.0,
+          1420.9999,
+          -78.0
+        ]
+      ]
+    },
+    "MW_Sweep_L": {
+      "bones": [
+        "MW_Sweep_L_0",
+        "MW_Sweep_L_1",
+        "MW_Sweep_L_2",
+        "MW_Sweep_L_3"
+      ],
+      "groups": [
+        "MW_Head"
+      ],
+      "joints_mm": [
+        [
+          71.0,
+          1534.9998,
+          -87.9999
+        ],
+        [
+          90.0,
+          1487.0,
+          -98.9999
+        ],
+        [
+          82.9999,
+          1446.9998,
+          -94.9999
+        ],
+        [
+          67.9999,
+          1423.9998,
+          -60.0
+        ]
+      ]
+    },
+    "MW_Bob_L": {
+      "bones": [
+        "MW_Bob_L_0",
+        "MW_Bob_L_1",
+        "MW_Bob_L_2",
+        "MW_Bob_L_3"
+      ],
+      "groups": [
+        "MW_Head"
+      ],
+      "joints_mm": [
+        [
+          104.0,
+          1536.9998,
+          -16.0
+        ],
+        [
+          111.0,
+          1493.0,
+          -17.9999
+        ],
+        [
+          93.0,
+          1455.0002,
+          -34.9999
+        ],
+        [
+          88.0,
+          1427.0002,
+          -23.9998
+        ]
+      ]
+    }
+  },
+  "spheres": [
+    {
+      "bone": "head",
+      "centre_mm": [
+        0.0,
+        1515.0,
+        -12.0
+      ],
+      "radius_mm": 77.0
+    },
+    {
+      "bone": "neck",
+      "centre_mm": [
+        0.0,
+        1434.9997,
+        -21.0
+      ],
+      "radius_mm": 39.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        -92.0,
+        1324.9997,
+        -24.0
+      ],
+      "radius_mm": 59.0
+    },
+    {
+      "bone": "upperChest",
+      "centre_mm": [
+        92.0,
+        1324.9997,
+        -24.0
+      ],
+      "radius_mm": 59.0
+    }
+  ],
+  "mesh_weights": {
+    "Ankles": {
+      "vertices": 1778,
+      "spring_vertices": 0
+    },
+    "Arm.Left": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Arm.Right": {
+      "vertices": 9842,
+      "spring_vertices": 0
+    },
+    "Belt": {
+      "vertices": 230,
+      "spring_vertices": 0
+    },
+    "Blazer": {
+      "vertices": 37841,
+      "spring_vertices": 0
+    },
+    "Blouse": {
+      "vertices": 2135,
+      "spring_vertices": 0
+    },
+    "Face.Neck": {
+      "vertices": 4261,
+      "spring_vertices": 0
+    },
+    "Hair": {
+      "vertices": 16064,
+      "spring_vertices": 8257
+    },
+    "Pump.L": {
+      "vertices": 1861,
+      "spring_vertices": 0
+    },
+    "Pump.R": {
+      "vertices": 1860,
+      "spring_vertices": 0
+    },
+    "Trousers": {
+      "vertices": 36414,
+      "spring_vertices": 0
+    },
+    "Wei.Ear.L": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Wei.Ear.R": {
+      "vertices": 2114,
+      "spring_vertices": 0
+    },
+    "Wei.Hoop.L": {
+      "vertices": 1270,
+      "spring_vertices": 0
+    },
+    "Wei.Hoop.R": {
+      "vertices": 1270,
+      "spring_vertices": 0
+    },
+    "Wei.Triangle": {
+      "vertices": 2035,
+      "spring_vertices": 0
+    }
+  },
+  "expressions": {
+    "happy": [
+      "MsWei.Smile"
+    ],
+    "angry": [
+      "MsWei.Smile",
+      "MsWei.Eye.L",
+      "MsWei.Eye.R"
+    ],
+    "blink": [
+      "MsWei.Eye.L",
+      "MsWei.Eye.R"
+    ],
+    "blink_left": [
+      "MsWei.Eye.L"
+    ],
+    "blink_right": [
+      "MsWei.Eye.R"
+    ]
+  },
+  "max_joint_error_mm": 0.0004923132249462348,
+  "max_sphere_error_mm": 0.000241605970469729,
+  "groups": {
+    "MW_Head": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "weighted_spring_bones": [
+    "MW_Bob_L_0",
+    "MW_Bob_L_1",
+    "MW_Bob_L_2",
+    "MW_Bob_R_0",
+    "MW_Bob_R_1",
+    "MW_Bob_R_2",
+    "MW_Nape_0",
+    "MW_Nape_1",
+    "MW_Nape_2",
+    "MW_Sweep_L_0",
+    "MW_Sweep_L_1",
+    "MW_Sweep_L_2",
+    "MW_Sweep_R_0",
+    "MW_Sweep_R_1",
+    "MW_Sweep_R_2"
+  ],
+  "pose": {
+    "manual_root_rotation_radians": 0.12,
+    "max_displacement_mm": {
+      "MW_Bob_R": 11.6246,
+      "MW_Sweep_R": 11.0038,
+      "MW_Nape": 11.3154,
+      "MW_Sweep_L": 10.2941,
+      "MW_Bob_L": 11.4634
+    },
+    "reset_error_mm": 0.0
+  }
+}
