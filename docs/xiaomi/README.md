@@ -1,5 +1,7 @@
 # 小咪與靈感平板 · Pocket Spark
 
+長身版另見 [小咪的貓步 · V9](Pawstep/README.md)，下方保留 Q 版小咪與平板的演出。
+
 [看 16 秒配樂舞蹈](Xiaomi-Dance.mp4) · [離線互動舞台](Xiaomi-Dance.html) · [持平板站姿與原稿對照](Xiaomi-Idea.html)
 
 小咪左手拿著平板，踏步、抬膝、轉一圈，最後跳起來比 YA。原創配樂《Pocket Spark》為 120 BPM，32 拍循環。兩個 HTML 都能單檔下載，用 Chrome 離線開啟。互動舞台預設靜音，按「音樂」開聲。拖曳可轉動視角，也能暫停並拉動時間軸。

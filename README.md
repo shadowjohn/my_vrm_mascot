@@ -62,6 +62,10 @@ node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --ou
 
 [小咪的模型與動作](docs/xiaomi/README.md) 收錄空手母檔、持平板站姿、招呼和 16 秒配樂舞蹈《Pocket Spark》。可直接看 [舞蹈影片](docs/xiaomi/Xiaomi-Dance.mp4)，或下載 [互動舞台](docs/xiaomi/Xiaomi-Dance.html) 離線開啟，按「音樂」聽配樂。這組模型獨立保存，工房仍使用原有的兩種身形。
 
+### 小咪的貓步 · 長身版 V9
+
+[小咪 V9](docs/xiaomi/Pawstep/README.md) 收錄長身版 VRM、Blender 原檔和三組動作。打開 [16 秒配樂舞蹈](docs/xiaomi/Pawstep/Xiaomi-Pawstep.mp4) 看轉身和小跳，或下載 [離線舞台](docs/xiaomi/Pawstep/Xiaomi-Pawstep.html)，在背面視角切換馬尾與耳側捲髮的物理擺動。
+
 ### 四格角色工房
 
 小咪的[3.1 頭身 Q 版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi)和[六頭身版](http://127.0.0.1:8765/comic_studio.html?actor=xiaomi&style=tall)都戴著順著頭型的貓耳髮箍，搭配寬鬆落肩外套。高馬尾和腰間小熊會隨動作搖擺。兩版都以正偉的 170 公分為基準，場景身高為 159/170。工房選「動作」→「拿平板」可預覽左手持平板，切回「站立」即卸下。平板只在工房顯示，下載的 VRM 和試鏡都保留空手。

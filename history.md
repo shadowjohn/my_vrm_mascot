@@ -2,6 +2,11 @@
 
 ## 2026-12-21
 
+### 小咪長身版 V9 與《小咪的貓步》
+
+- 獨立收錄[小咪 V9、Blender 原檔及三組 VRMA](docs/xiaomi/Pawstep/README.md)。修整拇指、耳周、臉頸交界與馬尾接縫，馬尾和兩側捲髮共用五組彈簧骨。工房選角與 Q 版維持原樣。
+- 附 16 秒配樂舞蹈、離線互動舞台、編舞與運鏡原始碼。以 Blender 5.3.1 確認貼圖內嵌，三組動作均通過 52 根人形骨與 30 根手指骨檢查，Chrome 離線實測髮絲開關、慢放、定位和重播。
+
 ### 從 VRM 站姿拍成短片
 
 - 新增 [角色動畫](skills/vrm-character-animation/SKILL.md)、[多人攻防](skills/vrm-action-choreography/SKILL.md) 與 [動畫導演](skills/vrm-animation-director/SKILL.md)。共用同一套本機預覽和編碼工具，附跨欄、格擋反擊與原創配樂範例。原角色與影片保持獨立。

@@ -102,4 +102,9 @@ conda_vm/*
 !/motions/poses/standing/xiaomin-tall-show.vrma
 !/motions/poses/standing/zhengwei-q-show.vrma
 !/motions/poses/standing/zhengwei-tall-show.vrma
+# Xiaomi V9 and Pawstep
+!/models/xiaomi-tall-v9.vrm
+!/motions/dances/xiaomi-pawstep.vrma
+!/motions/poses/standing/xiaomi-tall-relax.vrma
+!/motions/poses/standing/xiaomi-tall-palms.vrma
 sounds/
