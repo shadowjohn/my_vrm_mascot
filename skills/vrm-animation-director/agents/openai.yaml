@@ -1,0 +1,4 @@
+interface:
+  display_name: "VRM 動畫導演"
+  short_description: "為 VRM 短片安排分鏡、運鏡與音效，逐格輸出並驗證成片"
+  default_prompt: "請用 $vrm-animation-director 為角色設計短片分鏡，先看關鍵格，再輸出有配樂和音效的影片。"

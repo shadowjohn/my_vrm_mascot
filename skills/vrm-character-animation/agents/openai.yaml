@@ -1,0 +1,4 @@
+interface:
+  display_name: "VRM 角色動畫 · 步態與持物"
+  short_description: "由既有 VRM 與站姿製作跑跳、舞蹈和持物表演，檢查足底與動作連續性"
+  default_prompt: "請用 $vrm-character-animation 讓小咪收起平板後助跑跳欄，再取回平板揮手，檢查腳底及握姿。"

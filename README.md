@@ -34,6 +34,24 @@ http://127.0.0.1:8765/
 
 [角色圖鑑與模型下載](docs/comic-cast/README.md) 收錄十人的 Q 版與長身版。完整取回專案後可直接開啟 [離線圖鑑](docs/comic-cast/index.html)，切換並排比較，點人物查看 3D 站姿。工房預設角色維持原樣。
 
+### 角色動畫與短片製作技能
+
+從 [原畫建模](skills/chibi-vrm-from-art/SKILL.md) 取得 VRM 和站姿後，依需求選擇下列技能。已有演員可直接從動作開始。
+
+| 想做的事 | 技能 | 可重跑的範例 |
+|---|---|---|
+| 跑跳、跳舞、揮手與握持道具 | [vrm-character-animation](skills/vrm-character-animation/SKILL.md) | 羽山跨欄、小咪平板握姿量測 |
+| 多人攻防、接招、閃避與壓軸 | [vrm-action-choreography](skills/vrm-action-choreography/SKILL.md) | 魏小姐出拳、大閔格擋反踢 |
+| 分鏡、運鏡、配樂與成片驗收 | [vrm-animation-director](skills/vrm-animation-director/SKILL.md) | [拍攝指令與自訂場景](skills/vrm-animation-director/references/render.md) |
+
+可在提示中指定專案內的 `SKILL.md`。如需用 `$vrm-animation-director` 等名稱觸發，將三個技能資料夾一起放進 Codex 使用者的 `skills` 目錄，保留同層結構，略過 `node_modules`。以下命令以專案根目錄為準，使用已安裝的 Chrome 與 Node.js 20 以上。
+
+```powershell
+npm ci --prefix skills/vrm-animation-director/scripts --ignore-scripts --no-audit --no-fund
+node skills/vrm-animation-director/scripts/render.mjs --verify all
+node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --out output/hurdle.png
+```
+
 ### 阿寶持圖版
 
 [阿寶與地圖 v8](docs/abao/README.md) 由灰階展臂稿製作，側辮、頭髮和外套有彈簧骨，雙手分別握著地圖和鉛筆。下載 [單檔預覽](docs/abao/Abao-Map-v8.html) 後直接開啟，可離線轉動、比對原稿並近看手勢和腰包。此演出版本與工房的空手角色分開保存。

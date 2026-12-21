@@ -2,6 +2,12 @@
 
 ## 2026-12-21
 
+### 從 VRM 站姿拍成短片
+
+- 新增 [角色動畫](skills/vrm-character-animation/SKILL.md)、[多人攻防](skills/vrm-action-choreography/SKILL.md) 與 [動畫導演](skills/vrm-animation-director/SKILL.md)。共用同一套本機預覽和編碼工具，附跨欄、格擋反擊與原創配樂範例。原角色與影片保持獨立。
+- 在乾淨副本安裝鎖定的套件，Chrome 離線載入十組 Q 版 VRM 與 VRMA。`--verify all` 量得小咪支撐期兩腳前後漂移皆小於 9 mm，亂序取樣一致。魏小姐右拳對大閔左格擋首碰間距約 0.915 m，錯開 Z 軸時沒有共同投影。
+- [範例指令](skills/vrm-animation-director/references/render.md) 產出兩支四秒的 1280×720、30 fps 有聲 MP4，逐支核對 120 幀、AAC 音軌與完整解碼並抽格檢視。另用自訂場景驗證小咪持平板跳舞與揮手，以及輸出檔同名、缺角色、音軌過短時拒絕交付。
+
 ### 十人 Q 版與長身版圖鑑
 
 - [雙版圖鑑](docs/comic-cast/README.md) 新增 8 位 Q 版和 10 位長身版，沿用阿寶持圖版與小咪靈感平板版。保留獨立的 VRM、VRMA、GLB、可編輯母檔、展示場景與離線預覽。

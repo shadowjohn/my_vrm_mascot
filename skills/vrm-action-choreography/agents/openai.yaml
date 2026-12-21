@@ -1,0 +1,4 @@
+interface:
+  display_name: "VRM 多人武打編排"
+  short_description: "以雙人接觸測量、攻防節奏和反應動作編排清晰的 VRM 群戲"
+  default_prompt: "用 $vrm-action-choreography 將這批 VRM 角色編成一段原創多人攻防戲，實測接觸距離並標出鏡頭交接點。"
