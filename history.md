@@ -2,6 +2,11 @@
 
 ## 2026-12-22
 
+### 誰還沒睡？與魏小姐的殺氣 · Q 版
+
+- 收錄[兩支家庭喜劇](docs/comic-cast/QComedy/README.md)的 1080p 和 720p 影片、封面、分鏡與[重拍腳本](scripts/q-comedy/README.md)。臥室戲用大閔的牙齒照亮棉被，客廳戲接續《午夜轉椅》的笑點。
+- 兩片分別為 25 秒（600 格）和 30 秒（720 格）。四個檔案皆完整解碼，同片兩種解析度的 AAC 封包一致。[驗收資料](docs/comic-cast/QComedy/qa/verified.json)保留影片與七個 Q 版模型的雜湊。
+
 ### 灰階五人組 · 大閔一家＋阿寶
 
 - 收錄[寬版與方形版](docs/comic-cast/GrayFamilyQ/README.md)、分鏡、[重拍腳本](scripts/gray-family-q/README.md)及驗收資料。五個特寫依序是二世、大閔、二世之一、阿寶與魏小姐。
