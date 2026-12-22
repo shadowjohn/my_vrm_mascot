@@ -1,0 +1,266 @@
+{
+  "episodes": [
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "24/1",
+          "duration": "40.000000",
+          "nb_frames": "960",
+          "side_data_list": [
+            {}
+          ]
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0",
+          "duration": "40.000000",
+          "nb_frames": "1876"
+        }
+      ],
+      "name": "EP05-Last-Meatball-Q.mp4",
+      "bytes": 75889549,
+      "sha256": "b5d7deae714575063029cf680e3512e3503e60855047e11f9529f86e7062b0f3",
+      "shots": [
+        1.38,
+        3.28,
+        5.25,
+        7.22,
+        9.24,
+        11.42,
+        13.35,
+        15.25,
+        18.61,
+        21.75,
+        24.47,
+        27.56,
+        30,
+        32.48,
+        35.06,
+        38.62
+      ]
+    },
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "24/1",
+          "duration": "30.000000",
+          "nb_frames": "720",
+          "side_data_list": [
+            {}
+          ]
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0",
+          "duration": "30.000000",
+          "nb_frames": "1408"
+        }
+      ],
+      "name": "EP08-Family-Retouch-Q.mp4",
+      "bytes": 35969430,
+      "sha256": "ebf54d380ede189e412784f10a3448949a2907cfa52320f6b7ccc2cfae4f86af",
+      "shots": [
+        1.2,
+        3.63,
+        4.87,
+        6.42,
+        8.89,
+        11.96,
+        13.27,
+        15.24,
+        17.31,
+        18.88,
+        20.91,
+        22.5,
+        23.83,
+        25.69,
+        27.96,
+        29.65
+      ]
+    },
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "24/1",
+          "duration": "30.000000",
+          "nb_frames": "720",
+          "side_data_list": [
+            {}
+          ]
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0",
+          "duration": "30.000000",
+          "nb_frames": "1408"
+        }
+      ],
+      "name": "EP03-Autograph-Q.mp4",
+      "bytes": 64880794,
+      "sha256": "1c782e214c583965929fdad6640342002d91ee8c6568e5ed65ae885e70ad3c4c",
+      "shots": [
+        1.3,
+        3.48,
+        5.72,
+        7.1,
+        9.55,
+        11.08,
+        12.94,
+        15.5,
+        17.42,
+        19.34,
+        21.02,
+        22.56,
+        24.75,
+        26.68,
+        27.93,
+        29.6
+      ]
+    }
+  ],
+  "reel": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "24/1",
+        "duration": "100.000000",
+        "nb_frames": "2400",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "duration": "100.000000",
+        "nb_frames": "4689"
+      },
+      {
+        "codec_name": "bin_data",
+        "r_frame_rate": "0/0",
+        "duration": "100.000000",
+        "nb_frames": "3"
+      }
+    ],
+    "chapters": [
+      {
+        "start_time": "0.000000",
+        "end_time": "40.000000",
+        "tags": {
+          "title": "EP05 最後一顆貢丸"
+        }
+      },
+      {
+        "start_time": "40.000000",
+        "end_time": "70.000000",
+        "tags": {
+          "title": "EP08 阿寶的 AI 修圖"
+        }
+      },
+      {
+        "start_time": "70.000000",
+        "end_time": "100.000000",
+        "tags": {
+          "title": "EP03 爸爸，簽個名"
+        }
+      }
+    ],
+    "name": "3WA-Family-05-08-03-720p.mp4",
+    "bytes": 58501197,
+    "sha256": "f891c59773b7d672e396a2f53281bd5b9bde870786ae5bb1cec983931fbcd892"
+  },
+  "series-share": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "24/1",
+        "duration": "100.000000",
+        "nb_frames": "2400",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "duration": "100.000000",
+        "nb_frames": "4689"
+      },
+      {
+        "codec_name": "bin_data",
+        "r_frame_rate": "0/0",
+        "duration": "100.000000",
+        "nb_frames": "3"
+      }
+    ],
+    "chapters": [
+      {
+        "start_time": "0.000000",
+        "end_time": "40.000000",
+        "tags": {
+          "title": "EP05 最後一顆貢丸"
+        }
+      },
+      {
+        "start_time": "40.000000",
+        "end_time": "70.000000",
+        "tags": {
+          "title": "EP08 阿寶的 AI 修圖"
+        }
+      },
+      {
+        "start_time": "70.000000",
+        "end_time": "100.000000",
+        "tags": {
+          "title": "EP03 爸爸，簽個名"
+        }
+      }
+    ],
+    "name": "3WA-Family-05-08-03-720p-share.mp4",
+    "bytes": 19165136,
+    "sha256": "9fc485cf0eb9c40ac95ae347670211193e43ef3a11ad0dd9b6ed751ad035affb",
+    "source_sha256": "f891c59773b7d672e396a2f53281bd5b9bde870786ae5bb1cec983931fbcd892",
+    "aac_sha256": "20fbd45e88e40dd02a1c17fe8cfe73e630ef7a39c96bff8381c04fc38449cbb4"
+  },
+  "models": {
+    "damin.vrm": "19beafdba9a728b8b1b226a08c3b366258ffe865fd294c1ca7f6675e38966619",
+    "mswei.vrm": "a6a7dfe93d1b10652126d6513ca0934cdc4a2a84a42e4cc94adc89fe82e34a83",
+    "second.vrm": "62d66121cd3a761ec39f076b5c81f33facd68215982ba05c2e9f6ab543e14e56",
+    "second-one.vrm": "74313e88b2b9df64a7ab048db2e42e126f3c818b86d54528f9c2406ad0034ace",
+    "abao.vrm": "767aaba241f11e442df325a124ae95e3cde8e637f4ad5b5ddd9b05fb5ead96f7",
+    "zhengwei.vrm": "cb9a91c23f89c4e5f2e702330ce8b307b94a86046bc32a48989c03ef9154af2c"
+  }
+}

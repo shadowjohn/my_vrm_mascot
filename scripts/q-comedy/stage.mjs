@@ -121,6 +121,7 @@ export function createStage(width,height){
    else {step(t-1/48,false);step(t,false)}
    prev=i
    c.save();film(t,i);c.restore()
+   if(t<3.3)window.episodeCard?.(c,t)
    c.fillStyle=vignette;c.fillRect(0,0,1600,900)
    if(t<.25)wash(c,'#0e1125',1-ease(t,0,.25))
    return out.toDataURL('image/jpeg',.97).split(',')[1]

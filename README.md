@@ -52,7 +52,7 @@ node skills/vrm-animation-director/scripts/render.mjs --verify all
 node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --out output/hurdle.png
 ```
 
-[大閔家的兩齣 Q 版喜劇](docs/comic-cast/QComedy/README.md) 收錄《誰還沒睡？》和《魏小姐的殺氣》。一支看大閔關燈後的笑容，一支看魏小姐如何讓四個玩家瞬間歸零。
+[《大閔家的日常》](docs/comic-cast/QComedy/README.md) 收錄五集 Q 版家庭喜劇。[三集連播](docs/comic-cast/QComedy/3WA-Family-05-08-03-720p-share.mp4) 從《最後一顆貢丸》開場，接著是《阿寶的 AI 修圖》和《爸爸，簽個名》。
 
 [《午夜轉椅 · Q 版》](docs/comic-cast/MidnightSwivelQ/README.md) 是一支 32 秒的深夜喜劇。大閔和魏小姐看著電視裡的井，阿寶也在井裡看著他們。
 

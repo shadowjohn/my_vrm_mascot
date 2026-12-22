@@ -2,6 +2,11 @@
 
 ## 2026-12-22
 
+### 大閔家的日常 · EP05、EP08、EP03
+
+- 收錄[三集 1080p 原片、兩版 720p 連播與分鏡](docs/comic-cast/QComedy/README.md)，播放順序為《最後一顆貢丸》、《阿寶的 AI 修圖》、《爸爸，簽個名》。[重拍流程](scripts/q-comedy/README.md)包含動作、合成台詞、配樂、音效與章節製作。
+- 兩版連播均為 100 秒、2,400 格，章節從第 0、40、70 秒開始。分享版經兩次編碼，保留原版 AAC 音軌，詳見[驗收資料](docs/comic-cast/QComedy/qa/series-verified.json)。
+
 ### 誰還沒睡？與魏小姐的殺氣 · Q 版
 
 - 收錄[兩支家庭喜劇](docs/comic-cast/QComedy/README.md)的 1080p 和 720p 影片、封面、分鏡與[重拍腳本](scripts/q-comedy/README.md)。臥室戲用大閔的牙齒照亮棉被，客廳戲接續《午夜轉椅》的笑點。
