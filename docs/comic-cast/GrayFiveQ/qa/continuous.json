@@ -1,0 +1,28 @@
+{
+  "3WA-Gray-Five-Q.mp4": {
+    "end": true,
+    "currentTime": 12.886009,
+    "duration": 12.886009,
+    "width": 1440,
+    "height": 1440,
+    "frames": 382,
+    "dropped": 3,
+    "startupDrops": 3,
+    "steadyDrops": 0,
+    "beforePlayDrops": 0,
+    "elapsedMs": 12951
+  },
+  "3WA-Gray-Five-Q-Wide.mp4": {
+    "end": true,
+    "currentTime": 12.886009,
+    "duration": 12.886009,
+    "width": 1440,
+    "height": 776,
+    "frames": 382,
+    "dropped": 1,
+    "startupDrops": 1,
+    "steadyDrops": 0,
+    "beforePlayDrops": 0,
+    "elapsedMs": 12968
+  }
+}

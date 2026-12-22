@@ -1,0 +1,277 @@
+{
+  "reference": {
+    "video": {
+      "codec_name": "av1",
+      "codec_type": "video",
+      "width": 720,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "avg_frame_rate": "30/1",
+      "time_base": "1/15360",
+      "start_time": "0.000000",
+      "duration_ts": 197632,
+      "duration": "12.866667",
+      "nb_frames": "386"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "44100",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "time_base": "1/44100",
+      "start_time": "0.000000",
+      "duration_ts": 568273,
+      "duration": "12.886009",
+      "nb_frames": "280"
+    },
+    "container": {
+      "duration": "12.886009",
+      "size": "473750"
+    },
+    "checksums": {
+      "aac_sha256": "773778c9a29abd19fea578f71c4d31818915aea587ffb32852cdc24a22e5d5e5",
+      "pcm_sha256": "f08dc10f2d68c259ed2b8d5120cc43b7d7db7a95d7117c56a6665c4b809100c5",
+      "packets": 280,
+      "first": {
+        "pts": -5058,
+        "dts": -5058,
+        "duration": 2048,
+        "size": "27",
+        "side_data_list": [
+          {
+            "skip_samples": 5058,
+            "discard_padding": 0
+          }
+        ]
+      },
+      "timing_sha256": "54d39bae854e2ce8d90e6b8735ea0a9346f1d1671c1320cd42dd55425ee352f3"
+    },
+    "active_y": [
+      166,
+      554
+    ]
+  },
+  "movies": {
+    "3WA-Gray-Five-Q.mp4": {
+      "video": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1440,
+        "height": 1440,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_time": "0.000000",
+        "duration_ts": 197632,
+        "duration": "12.866667",
+        "nb_frames": "386",
+        "side_data_list": [
+          {}
+        ]
+      },
+      "audio": {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_time": "0.000000",
+        "duration_ts": 568273,
+        "duration": "12.886009",
+        "nb_frames": "280"
+      },
+      "container": {
+        "duration": "12.886009",
+        "size": "2986053"
+      },
+      "checksums": {
+        "aac_sha256": "773778c9a29abd19fea578f71c4d31818915aea587ffb32852cdc24a22e5d5e5",
+        "pcm_sha256": "f08dc10f2d68c259ed2b8d5120cc43b7d7db7a95d7117c56a6665c4b809100c5",
+        "packets": 280,
+        "first": {
+          "pts": -5058,
+          "dts": -5058,
+          "duration": 2048,
+          "size": "27",
+          "side_data_list": [
+            {
+              "skip_samples": 5058,
+              "discard_padding": 0
+            }
+          ]
+        },
+        "timing_sha256": "54d39bae854e2ce8d90e6b8735ea0a9346f1d1671c1320cd42dd55425ee352f3"
+      },
+      "decoded": 386,
+      "chroma_min_max": [
+        128,
+        128
+      ],
+      "active_y": [
+        332,
+        1108
+      ],
+      "sha256": "74fa24233381827dfe89f0749ee134fcf6dcd6dcdcaa31792269b37b7b70940a"
+    },
+    "3WA-Gray-Five-Q-Wide.mp4": {
+      "video": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1440,
+        "height": 776,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_time": "0.000000",
+        "duration_ts": 197632,
+        "duration": "12.866667",
+        "nb_frames": "386",
+        "side_data_list": [
+          {}
+        ]
+      },
+      "audio": {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_time": "0.000000",
+        "duration_ts": 568273,
+        "duration": "12.886009",
+        "nb_frames": "280"
+      },
+      "container": {
+        "duration": "12.886009",
+        "size": "2960621"
+      },
+      "checksums": {
+        "aac_sha256": "773778c9a29abd19fea578f71c4d31818915aea587ffb32852cdc24a22e5d5e5",
+        "pcm_sha256": "f08dc10f2d68c259ed2b8d5120cc43b7d7db7a95d7117c56a6665c4b809100c5",
+        "packets": 280,
+        "first": {
+          "pts": -5058,
+          "dts": -5058,
+          "duration": 2048,
+          "size": "27",
+          "side_data_list": [
+            {
+              "skip_samples": 5058,
+              "discard_padding": 0
+            }
+          ]
+        },
+        "timing_sha256": "54d39bae854e2ce8d90e6b8735ea0a9346f1d1671c1320cd42dd55425ee352f3"
+      },
+      "decoded": 386,
+      "chroma_min_max": [
+        128,
+        128
+      ],
+      "sha256": "0944ca3a12e7a1ff41ae8c2680766ef8a64a2ef22369d894aa4cb5a3ed4f5276"
+    }
+  },
+  "chrome": {
+    "version": "159.0.8154.113",
+    "3WA-Gray-Five-Q.mp4": {
+      "width": 1440,
+      "height": 1440,
+      "duration": 12.886009,
+      "results": [
+        {
+          "from": 0,
+          "to": 0.666116,
+          "ended": false,
+          "frames": 20,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 3.5,
+          "to": 4.168756,
+          "ended": false,
+          "frames": 21,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 5.54,
+          "to": 6.364565,
+          "ended": false,
+          "frames": 26,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 9.15,
+          "to": 9.877592,
+          "ended": false,
+          "frames": 23,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 11.88,
+          "to": 12.886009,
+          "ended": true,
+          "frames": 26,
+          "dropped": 0,
+          "droppedTotal": 0
+        }
+      ]
+    },
+    "3WA-Gray-Five-Q-Wide.mp4": {
+      "width": 1440,
+      "height": 776,
+      "duration": 12.886009,
+      "results": [
+        {
+          "from": 0,
+          "to": 0.66758,
+          "ended": false,
+          "frames": 21,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 3.5,
+          "to": 4.183572,
+          "ended": false,
+          "frames": 22,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 5.54,
+          "to": 6.360071,
+          "ended": false,
+          "frames": 26,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 9.15,
+          "to": 9.881202,
+          "ended": false,
+          "frames": 24,
+          "dropped": 0,
+          "droppedTotal": 0
+        },
+        {
+          "from": 11.88,
+          "to": 12.886009,
+          "ended": true,
+          "frames": 26,
+          "dropped": 0,
+          "droppedTotal": 0
+        }
+      ]
+    }
+  }
+}

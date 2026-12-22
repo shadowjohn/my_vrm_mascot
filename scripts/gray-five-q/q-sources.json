@@ -1,0 +1,57 @@
+{
+ "Xiaohei": {
+  "label": "小黑",
+  "vrma": {
+   "path": "motions/poses/standing/xiaohei-q-show.vrma",
+   "sha256": "8cc74a1d4d60171dac12cf1e3806641a6c40df9b50eb73aee4a32ad1288b1eb0"
+  },
+  "vrm": {
+   "path": "models/xiaohei-q-show.vrm",
+   "sha256": "2f08dd422922bb7960e7b388794e8f06399480a63d78011c451637eb0aba09d5"
+  }
+ },
+ "Damin": {
+  "label": "大閔",
+  "vrma": {
+   "path": "motions/poses/standing/damin-q-show.vrma",
+   "sha256": "471dece271a6ddddda95612d3224f5ed8411aebd5cc3ef9681337379e98a1390"
+  },
+  "vrm": {
+   "path": "models/damin-q-show.vrm",
+   "sha256": "35fde5944fc95b9b2422f41b127270ab4589429c96cb1daafaf3a4cbc6cf4593"
+  }
+ },
+ "Zhengwei": {
+  "label": "正偉",
+  "vrma": {
+   "path": "motions/poses/standing/zhengwei-q-show.vrma",
+   "sha256": "ac9162b6a54339285e16e2f90fc058beaf0d96daa29fd51f57fd79d1c0db20fe"
+  },
+  "vrm": {
+   "path": "models/zhengwei-q-show.vrm",
+   "sha256": "4d32924ed3e7cb921bb43210ee4132f0873dce8d23dd2fac1e75fd720e6e167d"
+  }
+ },
+ "Hayama": {
+  "label": "羽山",
+  "vrma": {
+   "path": "motions/poses/standing/hayama-q-show.vrma",
+   "sha256": "9f158fdfb91a33a25c06d24c1eb1646475270462547f9ced6744f088c173fd96"
+  },
+  "vrm": {
+   "path": "models/hayama-q-show.vrm",
+   "sha256": "9835dc98ac5d37c8460d0a924386fad4ea27064a63496626403bf7c2275a31da"
+  }
+ },
+ "MsWei": {
+  "label": "魏小姐",
+  "vrma": {
+   "path": "motions/poses/standing/mswei-q-show.vrma",
+   "sha256": "d076b636e8bc18a8daf23f2c37bb56544791dcb0f0c83b11d0470f3f8eb8a288"
+  },
+  "vrm": {
+   "path": "models/mswei-q-show.vrm",
+   "sha256": "e66a44b2e2043792531b4f26ebc799e7e67a626df4dca3b8b2eeaa38f49b962d"
+  }
+ }
+}

@@ -1,0 +1,396 @@
+{
+  "source": {
+    "frames": 386,
+    "fps": 30,
+    "width": 720,
+    "height": 720,
+    "active": [
+      0,
+      166,
+      720,
+      388
+    ]
+  },
+  "convention": "Zero-based frames, inclusive ranges. All eye positions relative to the active 720x388 crop in source pixels. Eyes are estimated feature centers, ordered screen left to right.",
+  "intro": {
+    "first": 0,
+    "last": 112,
+    "step": [
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8,
+      9,
+      10,
+      11,
+      12,
+      12,
+      13,
+      14,
+      15,
+      16,
+      16,
+      17,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      24,
+      24,
+      25,
+      26,
+      28,
+      28,
+      29,
+      30,
+      31,
+      32,
+      32,
+      33,
+      34,
+      35,
+      36,
+      36,
+      37,
+      38,
+      39,
+      40,
+      40,
+      41,
+      42,
+      43,
+      44,
+      44,
+      44,
+      45,
+      47,
+      48,
+      48,
+      49,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      56,
+      57,
+      58,
+      59,
+      59,
+      60,
+      60,
+      62,
+      63,
+      64,
+      64,
+      64,
+      66,
+      66,
+      67,
+      68,
+      69,
+      69,
+      70,
+      72,
+      72,
+      72,
+      74,
+      75,
+      75,
+      76,
+      77,
+      78,
+      79,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      84,
+      85,
+      86,
+      87,
+      88,
+      88,
+      88,
+      89
+    ],
+    "stepCount": 89,
+    "dxPerStep": {
+      "leftEdge": -1.90901,
+      "middle": -1.6075,
+      "rightEdge": -1.95709
+    },
+    "zoom": 1,
+    "dy": 0,
+    "eyesAtStart": [
+      [
+        [
+          58,
+          136
+        ],
+        [
+          139,
+          180
+        ]
+      ],
+      [
+        [
+          185,
+          212
+        ],
+        [
+          249,
+          233
+        ]
+      ],
+      [
+        [
+          319,
+          49
+        ],
+        [
+          397,
+          41
+        ]
+      ],
+      [
+        [
+          467,
+          231
+        ],
+        [
+          564,
+          256
+        ]
+      ],
+      [
+        [
+          683,
+          161
+        ],
+        [
+          766,
+          65
+        ]
+      ]
+    ],
+    "notes": "Only pan and layer parallax observed. Left edge exits, right edge enters. No separate eye changes detected."
+  },
+  "hardCutAt": 113,
+  "mix": [
+    {
+      "first": 168,
+      "last": 190,
+      "incoming": [
+        0.0,
+        0.0337,
+        0.0624,
+        0.0968,
+        0.1334,
+        0.167,
+        0.2203,
+        0.2721,
+        0.2724,
+        0.3311,
+        0.3957,
+        0.3956,
+        0.4957,
+        0.5461,
+        0.5923,
+        0.6465,
+        0.7151,
+        0.7804,
+        0.7806,
+        0.8417,
+        0.9112,
+        0.9541,
+        1.0
+      ]
+    },
+    {
+      "first": 225,
+      "last": 239,
+      "incoming": [
+        0.0,
+        0.1654,
+        0.2487,
+        0.2533,
+        0.3365,
+        0.4198,
+        0.4933,
+        0.6034,
+        0.6034,
+        0.6906,
+        0.6906,
+        0.7774,
+        0.934,
+        0.934,
+        1.0
+      ]
+    },
+    {
+      "first": 285,
+      "last": 300,
+      "incoming": [
+        0.0,
+        0.185,
+        0.2731,
+        0.2734,
+        0.2734,
+        0.3669,
+        0.5535,
+        0.5535,
+        0.6434,
+        0.7328,
+        0.8048,
+        0.8784,
+        0.9458,
+        0.9478,
+        0.9977,
+        1.0
+      ]
+    },
+    {
+      "first": 343,
+      "last": 359,
+      "incoming": [
+        0.0,
+        0.079,
+        0.1481,
+        0.2455,
+        0.2455,
+        0.3222,
+        0.3266,
+        0.417,
+        0.5935,
+        0.5933,
+        0.6778,
+        0.7629,
+        0.763,
+        0.85,
+        0.9328,
+        0.9329,
+        1.0
+      ]
+    }
+  ],
+  "mixConvention": "For transition i from solo[i] to solo[i+1], use mix[i].incoming[frame-mix[i].first] for incoming opacity. Measured least-squares over active grayscale region.",
+  "solo": [
+    {
+      "introIndex": 2,
+      "first": 113,
+      "last": 168,
+      "eyes": [
+        [
+          360,
+          92
+        ],
+        [
+          583,
+          178
+        ]
+      ],
+      "notes": "Right heavy, downward and side tilt, heavy lids",
+      "zoom": 1,
+      "dx": 0,
+      "dy": 0,
+      "endpointMAE": 1.454
+    },
+    {
+      "introIndex": 4,
+      "first": 190,
+      "last": 225,
+      "eyes": [
+        [
+          210,
+          43
+        ],
+        [
+          508,
+          43
+        ]
+      ],
+      "notes": "Centered, pronounced wide grin, eyes wide",
+      "zoom": 1,
+      "dx": 0,
+      "dy": 0,
+      "endpointMAE": 0.671
+    },
+    {
+      "introIndex": 1,
+      "first": 239,
+      "last": 285,
+      "eyes": [
+        [
+          164,
+          70
+        ],
+        [
+          402,
+          87
+        ]
+      ],
+      "notes": "Left heavy, three-quarter toward right, chin raised",
+      "zoom": 1,
+      "dx": 0,
+      "dy": 0,
+      "endpointMAE": 1.367
+    },
+    {
+      "introIndex": 0,
+      "first": 300,
+      "last": 343,
+      "eyes": [
+        [
+          392,
+          124
+        ],
+        [
+          610,
+          126
+        ]
+      ],
+      "notes": "Right heavy, nearly frontal, half-lids",
+      "zoom": 1,
+      "dx": 0,
+      "dy": 0,
+      "endpointMAE": 0.643
+    },
+    {
+      "introIndex": 3,
+      "first": 359,
+      "last": 385,
+      "eyes": [
+        [
+          116,
+          135
+        ],
+        [
+          296,
+          137
+        ]
+      ],
+      "notes": "Left heavy, near frontal, chin lowered, gaze upward",
+      "zoom": 1,
+      "dx": 0,
+      "dy": 0,
+      "endpointMAE": 0.616
+    }
+  ]
+}

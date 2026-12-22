@@ -52,6 +52,8 @@ node skills/vrm-animation-director/scripts/render.mjs --verify all
 node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --out output/hurdle.png
 ```
 
+[《灰階五人組 · Q 版》](docs/comic-cast/GrayFiveQ/README.md) 有寬版與方形版。五人依序對鏡頭擺出表情，大閔負責露齒笑。
+
 ### 長身版表情舞台
 
 [十人站姿與 Q 版對照](docs/tall-cast-v1/index.html) · [七人表情表](docs/tall-cast-v1/Faces.html) · [羽山等七位長身版 V1 模型、動作與母檔](docs/tall-cast-v1/README.md)

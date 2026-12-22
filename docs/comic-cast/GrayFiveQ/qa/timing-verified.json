@@ -1,0 +1,229 @@
+{
+  "count": 386,
+  "mainCut": 113,
+  "mix": [
+    {
+      "first": 168,
+      "last": 190,
+      "maxWeightError": 0.0022125418663024865
+    },
+    {
+      "first": 225,
+      "last": 239,
+      "maxWeightError": 0.0022403506755828695
+    },
+    {
+      "first": 285,
+      "last": 300,
+      "maxWeightError": 0.004010224533081086
+    },
+    {
+      "first": 343,
+      "last": 359,
+      "maxWeightError": 0.0018893428802490009
+    }
+  ],
+  "opening": {
+    "Hayama": {
+      "layer": "leftEdge",
+      "roi": [
+        90,
+        152,
+        49,
+        53
+      ],
+      "frame": 40,
+      "x": -61,
+      "y": 0,
+      "target": -61.09,
+      "match": 0.9995,
+      "worstX": 0.456,
+      "worstY": 0,
+      "minMatch": 0.9851
+    },
+    "Zhengwei": {
+      "layer": "middle",
+      "roi": [
+        201,
+        207,
+        65,
+        55
+      ],
+      "frame": 112,
+      "x": -143,
+      "y": 0,
+      "target": -143.07,
+      "match": 0.9994,
+      "worstX": 0.505,
+      "worstY": 0,
+      "minMatch": 0.9818
+    },
+    "Xiaohei": {
+      "layer": "middle",
+      "roi": [
+        288,
+        28,
+        77,
+        58
+      ],
+      "frame": 112,
+      "x": -143,
+      "y": 0,
+      "target": -143.07,
+      "match": 0.9993,
+      "worstX": 0.495,
+      "worstY": 0,
+      "minMatch": 0.9833
+    },
+    "MsWei": {
+      "layer": "middle",
+      "roi": [
+        429,
+        197,
+        85,
+        78
+      ],
+      "frame": 112,
+      "x": -143,
+      "y": 0,
+      "target": -143.07,
+      "match": 0.9994,
+      "worstX": 0.505,
+      "worstY": 0,
+      "minMatch": 0.9847
+    },
+    "Damin": {
+      "layer": "rightEdge",
+      "roi": [
+        667,
+        116,
+        53,
+        71
+      ],
+      "frame": 112,
+      "x": -174,
+      "y": 0,
+      "target": -174.18,
+      "match": 0.9978,
+      "worstX": 0.498,
+      "worstY": 0,
+      "minMatch": 0.9848
+    }
+  },
+  "wide": {
+    "count": 386,
+    "mainCut": 113,
+    "mix": [
+      {
+        "first": 168,
+        "last": 190,
+        "maxWeightError": 0.0023201618194580442
+      },
+      {
+        "first": 225,
+        "last": 239,
+        "maxWeightError": 0.002114823293685897
+      },
+      {
+        "first": 285,
+        "last": 300,
+        "maxWeightError": 0.004105651569366486
+      },
+      {
+        "first": 343,
+        "last": 359,
+        "maxWeightError": 0.0018687731266021634
+      }
+    ],
+    "opening": {
+      "Hayama": {
+        "layer": "leftEdge",
+        "roi": [
+          90,
+          152,
+          49,
+          53
+        ],
+        "frame": 40,
+        "x": -61,
+        "y": 0,
+        "target": -61.09,
+        "match": 0.9994,
+        "worstX": 0.456,
+        "worstY": 0,
+        "minMatch": 0.9857
+      },
+      "Zhengwei": {
+        "layer": "middle",
+        "roi": [
+          201,
+          207,
+          65,
+          55
+        ],
+        "frame": 112,
+        "x": -143,
+        "y": 0,
+        "target": -143.07,
+        "match": 0.9993,
+        "worstX": 0.515,
+        "worstY": 0,
+        "minMatch": 0.9817
+      },
+      "Xiaohei": {
+        "layer": "middle",
+        "roi": [
+          288,
+          28,
+          77,
+          58
+        ],
+        "frame": 112,
+        "x": -143,
+        "y": 0,
+        "target": -143.07,
+        "match": 0.9993,
+        "worstX": 0.495,
+        "worstY": 0,
+        "minMatch": 0.9834
+      },
+      "MsWei": {
+        "layer": "middle",
+        "roi": [
+          429,
+          197,
+          85,
+          78
+        ],
+        "frame": 112,
+        "x": -143,
+        "y": 0,
+        "target": -143.07,
+        "match": 0.9993,
+        "worstX": 0.495,
+        "worstY": 0,
+        "minMatch": 0.9847
+      },
+      "Damin": {
+        "layer": "rightEdge",
+        "roi": [
+          667,
+          116,
+          53,
+          71
+        ],
+        "frame": 112,
+        "x": -174,
+        "y": 0,
+        "target": -174.18,
+        "match": 0.9981,
+        "worstX": 0.498,
+        "worstY": 0,
+        "minMatch": 0.9847
+      }
+    }
+  },
+  "betweenFilesLumaMAE": 0.2994,
+  "worstFrameLumaMAE": 0.6074,
+  "failures": []
+}
