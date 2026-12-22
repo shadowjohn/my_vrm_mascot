@@ -2,6 +2,11 @@
 
 ## 2026-12-22
 
+### 灰階五人組 · 大閔一家＋阿寶
+
+- 收錄[寬版與方形版](docs/comic-cast/GrayFamilyQ/README.md)、分鏡、[重拍腳本](scripts/gray-family-q/README.md)及驗收資料。五個特寫依序是二世、大閔、二世之一、阿寶與魏小姐。
+- 兩版均為 386 格。沿用前作的 AAC 音軌，已核對開場五人位移、第 113 格硬切及四次疊化。
+
 ### 午夜轉椅 · Q 版
 
 - 收錄[《午夜轉椅》](docs/comic-cast/MidnightSwivelQ/README.md)的 1080p 和 720p 成片、分鏡與[重拍腳本](scripts/well-night/README.md)。使用四格阿寶、魏小姐與大閔，將井景攝影機畫面投到客廳電視上，讓角色穿過螢幕交換位置。

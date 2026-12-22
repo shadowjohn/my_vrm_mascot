@@ -1,0 +1,57 @@
+{
+  "Second": {
+    "label": "二世",
+    "vrm": {
+      "path": "models/second-q-show.vrm",
+      "sha256": "ce978b295ebde3b7011b22ee1fa89b36c9e7c4f8cac17f88700b791be0526e80"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/second-q-show.vrma",
+      "sha256": "24d5ad73027cd41cfd4a48d08bc8d92ccc510fd51d0f0e9ed91134fbc4de2d0e"
+    }
+  },
+  "Damin": {
+    "label": "大閔",
+    "vrm": {
+      "path": "models/damin-q-show.vrm",
+      "sha256": "35fde5944fc95b9b2422f41b127270ab4589429c96cb1daafaf3a4cbc6cf4593"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/damin-q-show.vrma",
+      "sha256": "471dece271a6ddddda95612d3224f5ed8411aebd5cc3ef9681337379e98a1390"
+    }
+  },
+  "SecondOne": {
+    "label": "二世之一",
+    "vrm": {
+      "path": "models/second-one-q-show.vrm",
+      "sha256": "a4ff4d1d4095ca7f4dbda86e32d7308c90e03bb6d9760de78479d13b791108e2"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/second-one-q-show.vrma",
+      "sha256": "72b79111f756f6f7ffb17ebf4a3f8c8f1c27731124e131c19bff3bc50ca5a120"
+    }
+  },
+  "Abao": {
+    "label": "阿寶",
+    "vrm": {
+      "path": "models/abao-map-v8.vrm",
+      "sha256": "b780bc4389e6c787d5f71356ec4bcebbc002c4bb77dbf6a0281eb2850d5de979"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/abao-map-v8.vrma",
+      "sha256": "ab9d1a3f065dbcea3580e63128ffe1d58f61a8fd28b93ee7947fd6759a619197"
+    }
+  },
+  "MsWei": {
+    "label": "魏小姐",
+    "vrm": {
+      "path": "models/mswei-q-show.vrm",
+      "sha256": "e66a44b2e2043792531b4f26ebc799e7e67a626df4dca3b8b2eeaa38f49b962d"
+    },
+    "vrma": {
+      "path": "motions/poses/standing/mswei-q-show.vrma",
+      "sha256": "d076b636e8bc18a8daf23f2c37bb56544791dcb0f0c83b11d0470f3f8eb8a288"
+    }
+  }
+}
