@@ -155,20 +155,23 @@ def _hair(add, tall):
 
 
 def _short_fringe(add):
+    from q_hair import silver_weights, strand
     # 額前主束向角色右邊掠過眉梢。另一側露出耳釘和側辮。
     highlights = []
+    streaks = [(14,20,-.34,.19),(16,20,.06,.12),(18,21,.36,.07)]
     fringe = [
         _lock([(49,958,114,7,8),(37,986,130,25,22),(-8,990,145,47,35),
                (-66,955,154,53,36),(-124,899,147,44,35),(-189,845,113,35,32),
                (-213,794,85,24,25),(-207,748,60,14,17),(-184,722,49,1,2)],
-              (highlights,[(14,20,-.34,.19),(16,20,.06,.12),(18,21,.36,.07)])),
+              (highlights,streaks)),
         _lock([(41,953,139,6,5),(20,973,154,19,13),(-9,955,174,25,22),
                (-34,911,179,21,20),(-60,865,172,13,14),(-92,839,166,1,1)]),
         _lock([(29,960,121,8,8),(67,967,136,33,26),(117,935,136,43,30),
                (158,885,117,43,29),(188,846,82,31,26),(193,800,59,16,18),
                (178,770,51,1,1)], (highlights,[(9,13,.11,.18),(11,15,-.25,.095)])),
     ]
-    head._part(add,'SilverFringe',SILVER,fringe,hair=True)
+    head._part(add,'SilverFringe',SILVER,fringe,hair=True,
+               skin=silver_weights(fringe, ['HairSweep', 'HairBangs', None]))
     sides = [
         _lock([(-26,983,78,28,24),(-105,968,103,37,33),(-161,916,98,45,32),
                (-200,866,87,38,33),(-238,821,68,20,21),(-249,781,57,10,13),
@@ -176,14 +179,22 @@ def _short_fringe(add):
         _lock([(55,977,95,17,12),(106,966,98,36,33),(166,922,80,39,33),
                (203,879,62,22,25),(225,866,61,10,12),(246,874,48,1,1)]),
     ]
-    head._part(add,'SilverWaves','#92919e',sides,hair=True)
-    head._part(add,'SpikesGlints','#ddd9dc',highlights,hair=True)
+    head._part(add,'SilverWaves','#92919e',sides,hair=True,
+               skin=silver_weights(sides, ['HairCurl','HairFlick']))
+    # Match the three highlight ribbons to the same rings as their parent lock.
+    last_ring = (len(fringe[0][0])-2)//24 - 1
+    shine = [strand('HairSweep', row/last_ring) for first,last,_,_ in streaks
+             for row in range(first,last+1) for _ in range(2)]
+    shine.extend([{'head': 1.}]*sum(len(p) for p,_ in highlights[len(streaks):]))
+    head._part(add,'SpikesGlints','#ddd9dc',highlights,hair=True,skin=shine)
 
 
 def _short_braid(add):
     # 從左後腦繞過肩膀。三束各錯開三分之一週，穿過中央時輪流在外層。
-    curve = _curve([(113,734,-121,23),(154,665,-123,25),(173,638,-50,25),
-                    (179,635,26,25),(166,614,109,25),(150,580,159,24),
+    # Keep the plaits on the outside of the jaw as the head turns over
+    # the stationary shoulder. The front lock returns to the original tie.
+    curve = _curve([(113,734,-121,23),(172,663,-127,25),(219,627,-61,24),
+                    (237,620,27,22),(201,619,134,22),(150,580,168,24),
                     (140,534,175,21),(143,487,174,14)], steps=14)
     path = curve[:,:3]
     normal, across = _frame(path,(1,0,0))
@@ -196,22 +207,27 @@ def _short_braid(add):
         points, faces = tube(center, .94*size[:,0], 16)
         plaits.append((points, faces))
         # 髮根跟隨頭骨，繞肩後由胸部帶動，轉頭時辮尾不會穿過領口。
-        weights.extend(body._blend('chest','head', y-.36*z, 610,740) for x,y,z in points)
+        for x,y,z in points:
+            base = body._blend('chest','head', y-.36*z, 610,740)
+            # Preserve the original scalp contribution used by q_face.apply.
+            w = base.pop('chest', 0.)
+            if w:
+                swing = body._blend('chest','HairBraid', 621-y, 0, 111)
+                base.update({bone: w*a for bone,a in swing.items()})
+            weights.append(base)
     head._part(add,'SideBraid','#a09ca8',plaits,hair=True,skin=weights)
 
 
-def _tie_and_tail(add, tall):
+def _tie_and_tail(add):
     tie = rings([(144,y,175,r,.82*r) for y,r in [(472,23),(475,29),(488,30),(492,24)]])
-    head._part(add,'OrangeTie',ORANGE,[tie],skin='HairBraid' if tall else 'chest')
+    head._part(add,'OrangeTie',ORANGE,[tie],skin='HairBraid')
     tail = [_lock([(144,477,174,17,15),(141,458,177,29,21),(147,431,178,28,21),
                    (166,414,179,17,14),(194,412,180,8,7),(209,422,181,1,1)]),
             _lock([(138,466,175,11,9),(123,447,176,16,14),(126,421,177,14,11),
                    (138,406,176,8,6),(155,399,176,1,1)])]
     # 髮圈下緣留一段固定長度，末梢才跟隨第二節。
-    skin = 'chest'
-    if tall:
-        skin = [body._blend('HairTassel','HairBraid',y,413,465)
-                for points,_ in tail for x,y,z in points]
+    skin = [body._blend('HairTassel','HairBraid',y,413,465)
+            for points,_ in tail for x,y,z in points]
     head._part(add,'BraidTail',SILVER,tail,hair=True,skin=skin)
 
 
@@ -331,5 +347,5 @@ def build_character(add, tall=False):
         shoulder_braid(add)
     else:
         _short_braid(add)
-    _tie_and_tail(add, tall)
+    _tie_and_tail(add)
     _outfit(add, tall)

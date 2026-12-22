@@ -232,8 +232,9 @@ async function run() {
   const vrm = await loadComicModel(profile);
   const holdCamera = profile.defaults.camera ? createCameraGrip(vrm, tall) : null;
   const holdTablet = profile.id === 'xiaomi' ? createTabletGrip(vrm, tall, profile.height) : null;
-  const hair = profile.id === 'xiaomi' || (tall && ['mswei','abao'].includes(profile.id))
-    ? createStudioHair(vrm) : null;
+  const qHair = !tall && ['mswei','abao'].includes(profile.id);
+  const hair = ['xiaomi','mswei','abao'].includes(profile.id)
+    ? createStudioHair(vrm, {useModelSettings: qHair}) : null;
   const torso = tall && hair ? createStudioTorso(vrm) : null;
   const scene = new T.Scene();
   const floor = studioFloor();

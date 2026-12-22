@@ -42,7 +42,7 @@ class ComicCast(unittest.TestCase):
                 meshes = {m['name']:m for m in doc['meshes']}
                 self.assertFalse(parts.difference(meshes))
                 self.assertEqual('WrenchSteel' in meshes, actor == 'hayama')
-                self.assertEqual('VRMC_springBone' in doc['extensions'], actor in ('hayama','xiaomi'))
+                self.assertEqual('VRMC_springBone' in doc['extensions'], actor in ('hayama','xiaomi','abao','mswei'))
                 self.assertEqual(len(vrm['humanoid']['humanBones']), 51)
                 self.assertEqual(vrm['lookAt']['type'], 'expression')
                 faces = vrm['expressions']
@@ -71,6 +71,60 @@ class ComicCast(unittest.TestCase):
                     self.assertTrue((joints < len(skin['joints'])).all(), name)
                     self.assertFalse(joints[weights == 0].any(), name)
                     np.testing.assert_allclose(weights.sum(axis=1), 1., atol=1e-6, err_msg=name)
+
+                if actor in ('abao', 'mswei'):
+                    self.assertIn('VRMC_springBone', doc['extensionsUsed'])
+                    ext = doc['extensions']['VRMC_springBone']
+                    self.assertEqual(ext['specVersion'], '1.0')
+                    bones = [node['name'] for node in doc['nodes']]
+                    guards = {bones[c['node']]: c['shape']['sphere'] for c in ext['colliders']}
+                    self.assertEqual(set(guards), {'head', 'chest'})
+                    self.assertAlmostEqual(guards['chest']['radius'], .09)
+                    self.assertTrue(.16 < guards['head']['radius'] < .18)
+                    self.assertEqual(ext['colliderGroups'][0]['colliders'], [0, 1])
+                    expected = {
+                        'abao': {'HairBangs': [2.4], 'HairSweep': [2.0], 'HairCurl': [1.25],
+                                 'HairFlick': [1.4], 'HairBraid': [1.05, 1.4]},
+                        'mswei': {'HairBangs': [2.2], 'HairSweep': [2.5], 'HairBobRight': [1.4],
+                                  'HairBobLeft': [1.5], 'HairNape': [1.9]},
+                    }[actor]
+                    self.assertEqual(len(ext['springs']), len(expected))
+                    self.assertEqual({s['name'] for s in ext['springs']}, set(expected))
+                    def weight(mesh, bone):
+                        a = meshes[mesh]['primitives'][0]['attributes']
+                        index = skin['joints'].index(bones.index(bone))
+                        return (influences(a,'WEIGHTS_0','<f4') *
+                                (influences(a,'JOINTS_0','u1') == index)).sum(axis=1)
+                    for chain in ext['springs']:
+                        name = chain['name']
+                        self.assertEqual(chain['colliderGroups'], [0])
+                        nodes = chain['joints']
+                        self.assertEqual([j['stiffness'] for j in nodes[:-1]], expected[name])
+                        self.assertEqual(bones[nodes[0]['node']], name)
+                        for parent, child in zip(nodes, nodes[1:]):
+                            self.assertIn(child['node'], doc['nodes'][parent['node']]['children'])
+                            self.assertEqual(parent['gravityPower'], 0.)
+                            self.assertGreater(parent['dragForce'], 0.)
+                            self.assertLess(parent['dragForce'], 1.)
+                            self.assertGreater(parent['hitRadius'], 0.)
+                        if name == 'HairBraid':
+                            self.assertEqual([bones[j['node']] for j in nodes],
+                                             ['HairBraid','HairTassel','HairTasselTip'])
+                            self.assertEqual(nodes[0]['hitRadius'], .012)
+                    targets = (('SilverFringe','HairBangs'), ('SilverFringe','HairSweep'),
+                               ('SilverWaves','HairCurl'), ('SilverWaves','HairFlick'),
+                               ('SideBraid','HairBraid'), ('BraidTail','HairTassel')) if actor == 'abao' else (
+                               ('BobLocks','HairBangs'), ('BobLocks','HairSweep'),
+                               ('BobCut','HairBobRight'), ('BobCut','HairBobLeft'), ('BobCut','HairNape'))
+                    for mesh, bone in targets:
+                        w = weight(mesh, bone)
+                        self.assertGreater(w.max(), .98, bone)
+                        for lo, hi in ((.2, .4), (.6, .8)):
+                            self.assertTrue(((w > lo) & (w < hi)).any(), bone)
+                    if actor == 'abao':
+                        np.testing.assert_allclose(weight('OrangeTie','HairBraid'), 1.)
+                        for bone in ('HairBraid','HairTassel'):
+                            self.assertFalse(weight('ToolPouch',bone).any())
 
                 view = doc['bufferViews'][doc['accessors'][skin['inverseBindMatrices']]['bufferView']]
                 matrices = np.frombuffer(raw,dtype='<f4',count=16*len(skin['joints']),

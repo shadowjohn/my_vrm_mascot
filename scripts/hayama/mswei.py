@@ -135,7 +135,9 @@ def _bob(add, tall):
         h = y + 8*edge*np.sin(10*a)
         layers.append(np.vstack([head._xyz(x,h,z), head._xyz(.62*x,h+3,.58*z)[::-1]]))
     v, f = body._loft(layers, ribbon=True)
-    head._part(add, 'BobCut', '#542839' if tall else HAIR, [(v,f[:,::-1])], hair=True)
+    from q_hair import bob_shell
+    head._part(add, 'BobCut', '#542839' if tall else HAIR, [(v,f[:,::-1])], hair=True,
+               skin='head' if tall else bob_shell(layers))
 
     if tall:
         from tall_hair import bob_locks
@@ -147,8 +149,9 @@ def _bob(add, tall):
 
 def _short_locks(add):
     # 每束沿三次曲線掃出扁圓截面，迎光處用同一曲面上的細色帶。
-    locks, light = [], []
-    def lock(controls, width, depth, shine=False):
+    from q_hair import strand
+    locks, light, skin, glint_skin = [], [], [], []
+    def lock(bone, controls, width, depth, shine=False):
         def bezier(t):
             return np.column_stack(((1-t)**3, 3*t*(1-t)**2, 3*t*t*(1-t), t**3)) @ controls
         def surface(t, a):
@@ -163,27 +166,30 @@ def _short_locks(add):
                 depth*np.cos(a)[...,None]*outward[:,None,:])
         t = np.linspace(0, 1, 30)
         locks.append(head._grid(surface(t, head._angle(24)), closed=True, caps=True))
+        skin.extend(strand(bone,u) for u in t for _ in range(24))
         if shine:
             t = np.linspace(.29, .51, 10)
+            glint_skin.extend(strand(bone,u) for u in t for _ in range(2))
             a = .03+np.sin(np.linspace(.10, 3.04, 10))[:,None]*np.array([[-.12,.12]])
             p = surface(t, a)
             p += .05*(p-bezier(t)[:,None,:])
             light.append(head._grid(p))
 
     for s in (-1, 1):
-        lock([(s*142,971,4),(s*211,889,35),(s*310,679,54),(s*161,611,34)], 38, 59)
-        lock([(s*160,936,-31),(s*191,845,-89),(s*332,735,0),(s*268,654,-32)], 30, 51)
-        lock([(s*188,872,-89),(s*237,798,-151),(s*285,637,-106),(s*197,598,-62)], 34, 48)
-        lock([(s*60,977,-126),(s*119,861,-230),(s*206,618,-183),(s*86,600,-166)], 51, 36)
-    lock([(52,978,103),(-1,1084,87),(-158,955,131),(-206,788,93)], 46, 42)
-    lock([(43,967,112),(-12,1069,176),(-131,844,186),(-203,806,72)], 31, 32, True)
-    lock([(53,974,108),(6,1045,159),(-17,897,191),(-99,843,157)], 25, 29, True)
-    lock([(33,960,102),(104,1052,146),(135,877,176),(200,797,74)], 43, 47, True)
-    lock([(33,1018,-32),(4,990,-251),(-202,701,-276),(-59,597,-150)], 63, 41)
-    lock([(32,1008,-49),(123,915,-208),(145,671,-313),(6,602,-171)], 59, 45)
-    lock([(30,1021,-43),(45,954,-219),(-110,802,-312),(71,644,-211)], 62, 39)
-    head._part(add, 'BobLocks', HAIR, locks, hair=True)
-    head._part(add, 'SpikesGlints', '#9d5365', light, hair=True)
+        side = 'HairBobRight' if s < 0 else 'HairBobLeft'
+        lock(side, [(s*142,971,4),(s*211,889,35),(s*310,679,54),(s*161,611,34)], 38, 59)
+        lock(side, [(s*160,936,-31),(s*191,845,-89),(s*332,735,0),(s*268,654,-32)], 30, 51)
+        lock(side, [(s*188,872,-89),(s*237,798,-151),(s*285,637,-106),(s*197,598,-62)], 34, 48)
+        lock('HairNape', [(s*60,977,-126),(s*119,861,-230),(s*206,618,-183),(s*86,600,-166)], 51, 36)
+    lock('HairSweep', [(52,978,103),(-1,1084,87),(-158,955,131),(-206,788,93)], 46, 42)
+    lock('HairSweep', [(43,967,112),(-12,1069,176),(-131,844,186),(-203,806,72)], 31, 32, True)
+    lock('HairBangs', [(53,974,108),(6,1045,159),(-17,897,191),(-99,843,157)], 25, 29, True)
+    lock(None, [(33,960,102),(104,1052,146),(135,877,176),(200,797,74)], 43, 47, True)
+    lock('HairNape', [(33,1018,-32),(4,990,-251),(-202,701,-276),(-59,597,-150)], 63, 41)
+    lock('HairNape', [(32,1008,-49),(123,915,-208),(145,671,-313),(6,602,-171)], 59, 45)
+    lock('HairNape', [(30,1021,-43),(45,954,-219),(-110,802,-312),(71,644,-211)], 62, 39)
+    head._part(add, 'BobLocks', HAIR, locks, hair=True, skin=skin)
+    head._part(add, 'SpikesGlints', '#9d5365', light, hair=True, skin=glint_skin)
 
 
 def _clip(add, tall):

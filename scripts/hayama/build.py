@@ -12,6 +12,7 @@ from hands import finger_bones
 from head import HAIR_SPRINGS, build_head
 from tall import TallShape
 from tall_hair import SPRINGS, protect_braid
+import q_hair
 
 ROOT = Path(__file__).resolve().parents[2]
 # Name, relative scalp height, torso width and face width in Hayama units.
@@ -113,6 +114,8 @@ class Avatar:
         self.body_scale = np.array([width, 1., 1.])*height
         self.head_scale = np.array([face, 1., 1.])*height
         springs = SPRINGS.get(actor, ()) if tall else ()
+        if not tall and actor in q_hair.CHAINS:
+            springs = q_hair.springs(actor)
         if actor == 'hayama':
             from q_face import spring_scale
             def shift(pt):
@@ -141,7 +144,7 @@ class Avatar:
                     for name, parent, pos in skeleton()]
         def spring_point(point, root):
             xyz = np.asarray(point)/1000
-            if root == 'hips':
+            if root == 'hips' or (not tall and root == 'chest'):
                 # Keep the charm pivot on the hip seam when the torso is lengthened.
                 return self.tall.joint(root, xyz) if tall else self.fit(xyz)
             return self.tall.head(xyz) if tall else self.fit(xyz, head_only=True)
@@ -332,6 +335,10 @@ class Avatar:
         elif not self.tall:
             head_only = skin == 'head' if isinstance(skin, str) else all(row.get('head') == 1 for row in skin)
             head_only = head_only or name == 'Ponytail'
+            # Hair skinning must not change the Q sculpt's head/body scale.
+            if self.actor in q_hair.CHAINS and name in (
+                    'SilverFringe', 'SilverWaves', 'SpikesGlints', 'BobCut', 'BobLocks'):
+                head_only = True
             if self.actor == 'xiaomi':
                 rest = self.fit(v, head_only, name)
                 if morphs:
@@ -421,7 +428,10 @@ class Avatar:
         }}
         if self.springs:
             self.doc["extensions"]["VRMC_springBone"] = {"specVersion": "1.0", "springs": self.springs}
-            if self.actor == 'abao':
+            if not self.tall and self.actor in q_hair.CHAINS:
+                q_hair.protect(self.doc["extensions"]["VRMC_springBone"], self.actor,
+                               self.joints, self.fit)
+            elif self.actor == 'abao':
                 protect_braid(self.doc["extensions"]["VRMC_springBone"], self.joints['chest'])
             if self.actor == 'xiaomi':
                 from xiaomi import protect_bear

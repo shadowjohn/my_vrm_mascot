@@ -32,18 +32,21 @@ for (const time of [0, RUN_FROM, 1.873, 4.15, 1.873, 1.873, AUDITION_SECONDS, 0]
 }
 assert.equal(count, steps);
 const shape = {type:'capsule', radius:.05};
+const sphere = {type:'sphere',radius:.168};
 const settings = {hitRadius:.011};
 const scaled = {
-  colliders:[{shape}], joints:new Set([{bone, settings}]),
+  colliders:[{shape},{shape:sphere}], joints:new Set([{bone, settings}]),
   reset() { bone.quaternion.angle = 0; },
   update() {},
 };
 for (const ratio of [.85, 1.18, 1]) {
   bakeHayamaHair(scaled, () => {
     assert.equal(shape.radius,.05*ratio);
+    assert.equal(sphere.radius,.168*ratio);
     assert.equal(settings.hitRadius,.011*ratio);
   },ratio);
   assert.equal(shape.radius,.05);
+  assert.equal(sphere.radius,.168);
   assert.equal(settings.hitRadius,.011);
 }
 assert.throws(()=>bakeHayamaHair(scaled,()=>{ throw Error('pose'); },.85), /pose/);

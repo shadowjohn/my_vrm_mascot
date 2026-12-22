@@ -21,7 +21,7 @@ export async function loadComicModel(profile) {
       !expressions.every(name => vrm.expressionManager?.getExpression(name))) {
     throw new Error(profile.name+'模型的骨架或表情不符，請重建 '+file);
   }
-  if (['hayama','xiaomi'].includes(profile.id) && !vrm.springBoneManager?.joints.size) {
+  if (['hayama','xiaomi','abao','mswei'].includes(profile.id) && !vrm.springBoneManager?.joints.size) {
     throw new Error(profile.name+'缺少髮束彈性骨，請重建 '+file);
   }
   const spikes = [], dyes = [], camera = [];

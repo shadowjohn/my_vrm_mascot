@@ -5,7 +5,7 @@ import { AUDITION_SECONDS, RUN_FROM, SECONDARY_HZ } from './AuditionTimeline.js'
 function collisionScale(manager) {
   const radii = [];
   for (const {shape} of manager.colliders ?? []) {
-    if (shape.type === 'capsule') radii.push([shape, 'radius', shape.radius]);
+    if (shape.type === 'capsule' || shape.type === 'sphere') radii.push([shape, 'radius', shape.radius]);
   }
   for (const {settings} of manager.joints) {
     if (settings?.hitRadius) radii.push([settings, 'hitRadius', settings.hitRadius]);
@@ -28,11 +28,12 @@ export function bakeHayamaHair(manager, poseAt, scale = 1) {
 
 // The workshop owns this VRM. Its small gestures need a softer response
 // than the running clip, which loads a fresh copy of the exported rig.
-export function createStudioHair(vrm) {
+export function createStudioHair(vrm, {useModelSettings = false} = {}) {
   const manager = vrm.springBoneManager;
   if (!manager?.joints.size) return null;
   const resize = collisionScale(manager);
-  for (const {bone, settings} of manager.joints) {
+  // The short Q locks are already tuned for a 60 Hz solver.
+  if (!useModelSettings) for (const {bone, settings} of manager.joints) {
     const braid = bone.name === 'HairBraid' || bone.name === 'HairTassel';
     settings.stiffness *= braid ? .135 : .215;
     settings.dragForce = braid ? .115 : .14;
