@@ -52,6 +52,8 @@ node skills/vrm-animation-director/scripts/render.mjs --verify all
 node skills/vrm-animation-director/scripts/render.mjs --scene motion --at 2 --out output/hurdle.png
 ```
 
+[《午夜轉椅 · Q 版》](docs/comic-cast/MidnightSwivelQ/README.md) 是一支 32 秒的深夜喜劇。大閔和魏小姐看著電視裡的井，阿寶也在井裡看著他們。
+
 [《灰階五人組 · Q 版》](docs/comic-cast/GrayFiveQ/README.md) 有寬版與方形版。五人依序對鏡頭擺出表情，大閔負責露齒笑。
 
 ### 長身版表情舞台

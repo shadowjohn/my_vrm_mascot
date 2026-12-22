@@ -1,0 +1,41 @@
+{
+  "models": {
+    "models/abao.vrm": "767aaba241f11e442df325a124ae95e3cde8e637f4ad5b5ddd9b05fb5ead96f7",
+    "models/mswei.vrm": "a6a7dfe93d1b10652126d6513ca0934cdc4a2a84a42e4cc94adc89fe82e34a83",
+    "models/damin.vrm": "19beafdba9a728b8b1b226a08c3b366258ffe865fd294c1ca7f6675e38966619"
+  },
+  "videos": {
+    "Midnight-Swivel-Q.mp4": {
+      "sha256": "e94c98312acee47ab94bdaedfcb356fd32c1141648885ac24ee6de05879a3d60",
+      "bytes": 66780349,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "frames": 768,
+      "fps": "24/1",
+      "duration": 32.0,
+      "video": "h264",
+      "audio": "aac",
+      "hz": 48000,
+      "channels": 2,
+      "adts_sha256": "35b4a7ef45bf209fab2292be4f5d95268c9ba597cf7e8efa73e6e006a3fb7fa6"
+    },
+    "Midnight-Swivel-Q-720p.mp4": {
+      "sha256": "d1c8f614a568ada9316be2033842c082ea99b5b862ea0cb604f6183b0e22a646",
+      "bytes": 18287135,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 768,
+      "fps": "24/1",
+      "duration": 32.0,
+      "video": "h264",
+      "audio": "aac",
+      "hz": 48000,
+      "channels": 2,
+      "adts_sha256": "35b4a7ef45bf209fab2292be4f5d95268c9ba597cf7e8efa73e6e006a3fb7fa6"
+    }
+  }
+}

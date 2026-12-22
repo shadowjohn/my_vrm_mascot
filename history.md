@@ -2,6 +2,11 @@
 
 ## 2026-12-22
 
+### 午夜轉椅 · Q 版
+
+- 收錄[《午夜轉椅》](docs/comic-cast/MidnightSwivelQ/README.md)的 1080p 和 720p 成片、分鏡與[重拍腳本](scripts/well-night/README.md)。使用四格阿寶、魏小姐與大閔，將井景攝影機畫面投到客廳電視上，讓角色穿過螢幕交換位置。
+- 兩版完整解碼通過，各 768 格、32 秒，立體聲 AAC 封包一致。[驗收資料](docs/comic-cast/MidnightSwivelQ/qa/verified.json)附模型與影片雜湊。
+
 ### 四格 Q 版 · 阿寶側辮與魏小姐鮑伯頭
 
 - [阿寶](models/abao.vrm)的側辮、橘髮圈、辮尾共用三節點彈簧鏈，肩膀承托辮身，髮根跟頭轉。[魏小姐](models/mswei.vrm)分出瀏海、側分髮流、左右鮑伯和後腦髮尾。兩人各五組彈簧，以漸層權重銜接固定髮根，搭配頭、胸球形碰撞體和零重力。
