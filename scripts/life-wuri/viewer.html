@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:">
+<title>小禾 · 烏日候車日常</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#173e36;--paper:#fbf9f1;--ochre:#ae612d;--line:#234b3828}
+body{margin:0;color:var(--ink);font:15px/1.4 system-ui,'Microsoft JhengHei',sans-serif;overflow:hidden;user-select:none;background:#ede9de}
+main{position:fixed;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#fffdf7 0%,#fbf9f1 38%,#efece1 85%,#e8e5db)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+button{color:inherit;font:inherit;font-weight:650;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:2px solid #b85a27;outline-offset:2px}
+.ticket,.corner,footer,.hint{position:absolute;display:flex;align-items:center}
+.ticket{top:clamp(16px,3.8vh,42px);left:clamp(18px,3.6vw,66px);gap:16px;pointer-events:none}
+.stamp{display:grid;place-items:center;color:#fff8e3;background:var(--ink);width:56px;height:66px;border-radius:7px;clip-path:polygon(0 0,100% 0,100% 47%,94% 52%,100% 57%,100% 100%,0 100%,0 57%,6% 52%,0 47%)}
+.stamp svg{width:32px;margin-top:6px}
+.stamp span{font:700 10px monospace;letter-spacing:2px;padding-left:2px}
+h1{margin:0 0 5px;font-size:clamp(24px,2.3vw,35px);line-height:1.25;letter-spacing:.12em;font-weight:750}
+h1 small{font-size:12px;color:var(--ochre);font-weight:700;letter-spacing:.18em;margin-left:8px}
+.place{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:550;letter-spacing:.12em;color:#426455}
+.place i{display:inline-block;position:relative;width:26px;height:1px;background:var(--ochre)}
+.place i:after,.place i:before{content:'';position:absolute;background:var(--ochre);top:-2px;left:-1px;border-radius:50%;width:5px;height:5px}
+.place i:after{left:auto;right:-1px}
+.corner{top:clamp(16px,3.8vh,42px);right:clamp(18px,3.6vw,66px);gap:12px}
+.corner output{font:600 13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.corner button{background:#fffdf7a8;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.corner svg,.hint svg{width:20px;flex:none}
+footer{left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),clamp(15px,3.5vh,38px));padding:5px;gap:2px;border-radius:30px;background:#fffef8ee;box-shadow:0 5px 30px #233a2612,0 1px 3px #233a2610;border:1px solid #24453618}
+footer button{white-space:nowrap;min-height:41px;padding:0 21px;letter-spacing:.045em;border-radius:22px;font-size:14px}
+footer button:hover,.corner button:hover{background:#dee9dd}
+footer button[aria-pressed=true]{color:#fffdf3;background:var(--ink)}
+.hint{bottom:calc(clamp(15px,3.5vh,38px) + 16px);left:clamp(18px,3.6vw,66px);font-size:12px;letter-spacing:.1em;gap:9px;color:#547063;pointer-events:none}
+#status{position:absolute;top:50%;width:100%;text-align:center;font-weight:600;pointer-events:none}
+@media(max-width:880px){.hint{display:none}}
+@media(max-width:600px){
+ .ticket{gap:10px;top:20px}.stamp{width:40px;height:50px}.stamp svg{width:24px}.stamp span{font-size:8px}
+ h1{font-size:22px}h1 small{font-size:10px}.place{font-size:11px}.corner{gap:7px;top:20px}.corner button{width:36px;height:36px}
+ footer{bottom:max(20px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:390px}
+ footer button{font-size:14px;flex:1;padding:0 3px;letter-spacing:0}
+}
+@media(max-height:550px){.stamp,.place,.hint{display:none}.ticket,.corner{top:10px}h1{font-size:20px}.corner button{width:32px;height:32px}footer{bottom:9px;padding:3px}footer button{min-height:34px}}
+</style>
+<script type="importmap">__IMPORTS__</script>
+</head>
+<body>
+<main>
+<canvas tabindex="0" id="studio" aria-label="小禾的立體模型，可左右拖曳或按方向鍵旋轉"></canvas>
+<header class="ticket">
+<div class="stamp"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="4" width="22" height="23" rx="5"/><path d="M7 18h22M7 10h22m-11 0v8M12 27l-5 6m17-6 5 6M10 31h16"/><path stroke-linecap="round" stroke-width="3" d="M13 22h.2m9.6 0h.2"/></svg><span>01</span></div>
+<div><h1>小禾<small>XIAOHE</small></h1><div class="place">烏日站<i></i>候車日常</div></div>
+</header>
+<div class="corner"><output id="angle">0°</output><button id="restore" title="回到正面" aria-label="回到正面"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6M4 11a8.2 8.2 0 1 1 1.5 6"/></svg></button></div>
+<div class="hint"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 16C1 15 1 10 9 9m6 0c8 1 9 7-2 8M7 13l3 4-4 2m6-14v7"/></svg>拖曳旋轉</div>
+<footer aria-label="檢視角度">
+<button data-view="front" aria-pressed="true">正面</button>
+<button data-view="threequarter">斜面</button>
+<button data-view="side">側面</button>
+<button data-view="back">背面</button>
+<button data-view="face">近看</button>
+</footer>
+<div role="status" id="status">正在準備試鏡台…</div>
+</main>
+<script type="application/octet-stream" id="model">__MODEL__</script>
+<script type="module">__SCRIPT__</script>
+</body>
+</html>

@@ -1,5 +1,23 @@
 # My VRM Mascot — 開發歷程
 
+## 2026-12-24
+
+### 20 位旅客進駐烏日站
+
+- `scripts/life-wuri/station_pose.mjs` 驅動原生 52 骨的候車、坐姿和行走，保留四套穿搭。搭配相鄰 3wa_ride-wuri-life 的 `python -X utf8 -B scripts/build_wuri_life.py --zip`，建立 output/life-wuri/station/index.html 及 output/life-wuri/wuri-station-20.zip。
+- Chrome 本機驗證臺鐵烏日站與另設的高鐵台中站 P2 示意區，點人跟拍、換裝、暫停定位、手機寬度與缺檔後重試皆通過。Ride 四站試跑以本機 E8 和測試平面驗證近載遠隱。未轉接 LIFE-TC 的 19 骨動作，未驗實地位置或實體手機，未推送或部署。
+
+### 小禾的 2mv 首跑與烏日旅客試衣間
+
+- 小禾彩色正、左、背面送本機 Hunyuan3D-2mv，RTX 5060 Ti 以 seed 42 完成 88.6 秒推理。輸出 output/life-wuri/2mv-01/index.html，GLB 147,104 面、單一封閉表面。近看中間手指相黏、嘴形較淡，保留原始展掌 VRM。
+- [日常旅客](scripts/life-wuri/README.md) 另外製作 20 人、4 套各自建模的衣裝，新增 output/life-wuri/cast/index.html。80 份模型經 glTF Validator 零錯誤、零警告，Three VRM 逐檔載入確認 52 骨及 30 指骨，各人四套骨架一致。60 張 2304 × 2304 三視圖的 80 處手掌輪廓檢查通過。Chrome 離線切換全部穿搭、鍵盤與觸控模擬、故障回復及下載核對通過。交付 wuri-20-wardrobe.zip 與 wuri-20-views.zip。
+- 20 人未批次跑 2mv、未轉接 19 骨或實測站區動作。未測實體手機，未 commit、push 或部署。
+
+### 烏日候車旅客小禾・展掌 T-pose
+
+- 依 [scripts/life-wuri](scripts/life-wuri/README.md) 建立原創成人小禾，產物留在本機 output/life-wuri。具 52 根人形骨、30 根指骨，雙手展開、掌心朝前。另附離線旋轉檢視器，以及彩色和灰模各三張 2304 × 2304 透明正交圖。側面臉朝左，供 2mv 選用。
+- VRM 與三視圖檢查器通過，glTF Validator 0 錯誤、0 警告，VRM 擴充另由專案檢查器及 three-vrm 載入。桌機五鏡位、手機模擬、拖曳復位和離線載入通過。正、背面各掌的弧線抽測均可分辨五指。尚未送 2mv、未驗動作、未置換 LIFE 原模型、未提交或推送。
+
 ## 2026-12-22
 
 ### 大閔家的日常 · EP05、EP08、EP03
